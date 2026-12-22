@@ -3,10 +3,10 @@ Application qui permet de suivre l'apport calorique quotidiennement et le suivi 
 
 - `index.html` : l'application complète (un seul fichier, sans serveur ni dépendance).
 - `MODELE.md` : modèle de données, liste des écrans, sources nutritionnelles, format CSV.
-- `tests/` : tests automatiques (`node tests/lot1.cjs`, `lot2.cjs` et `lot3.cjs`, avec Playwright et Chromium).
+- `tests/` : tests automatiques (`node tests/lot1.cjs`, `lot2.cjs`, `lot3.cjs` et `lot4.cjs`, avec Playwright et Chromium).
 - `outils/` : scripts qui ont produit la table Ciqual et le lecteur de codes-barres intégrés à la page.
 
-Avancement : lot 1 (profil et calcul métabolique), lot 2 (journal alimentaire) et lot 3 (musculation, course et trail).
+Avancement : lot 1 (profil et calcul métabolique), lot 2 (journal alimentaire), lot 3 (musculation, course et trail) et lot 4 (bilan, poids, recalage et progression).
 
 Valeurs nutritionnelles : Anses, table Ciqual 2025 (Licence Ouverte) et Open Food Facts (licence ODbL). Lecture des codes-barres : ZXing (Apache 2.0). Dépense des séances : 2024 Adult Compendium of Physical Activities et équation de course de l'ACSM.
 

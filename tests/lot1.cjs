@@ -11,7 +11,7 @@ const captures = process.env.CAPTURES;
     if (sexe) await p.check(`input[name=sexe][value=${sexe}]`);
     await p.fill('#age', age); await p.fill('#tailleCm', taille); await p.fill('#poidsKg', poids); await p.fill('#masseGrassePct', mg);
     if (activite) await p.check(`input[name=facteurActivite][value="${activite}"]`);
-    await p.click('button[type=submit]');
+    await p.click('#form-profil button[type=submit]');
   };
   const texte = (p, id) => p.textContent('#' + id);
   const stocke = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('suivi.etat')));
@@ -89,7 +89,7 @@ const captures = process.env.CAPTURES;
 
   /* ---------- 3. Parcours complet à l'écran ---------- */
   verifier('Premier lancement : écran affiché', 'Ton profil', await p.textContent('main > section:not([hidden]) h1'));
-  await p.click('button[type=submit]');
+  await p.click('#form-profil button[type=submit]');
   verifier('Formulaire vide envoyé : nombre de messages', 5, await p.locator('.erreur:not(:empty)').count());
   verifier('... rien n\'est enregistré', null, await stocke(p));
   if (captures) await p.screenshot({ path: captures + '/1-erreurs.png', fullPage: true });
@@ -111,10 +111,10 @@ const captures = process.env.CAPTURES;
   verifier('Rechargement : cible conservée', '2 180', await texte(p, 'cible-kcal'));
 
   await p.click('[data-ecran=profil]');
-  await p.fill('#tailleCm', '181'); await p.click('button[type=submit]');
+  await p.fill('#tailleCm', '181'); await p.click('#form-profil button[type=submit]');
   verifier('Taille modifiée, poids identique : nombre de pesées', 1, (await stocke(p)).pesees.length);
   await p.click('[data-ecran=profil]');
-  await p.fill('#tailleCm', '180'); await p.fill('#masseGrassePct', '18'); await p.click('button[type=submit]');
+  await p.fill('#tailleCm', '180'); await p.fill('#masseGrassePct', '18'); await p.click('#form-profil button[type=submit]');
   verifier('Masse grasse 18 % : formule affichée', 'Formule de Katch-McArdle, car la masse grasse est renseignée (18 %).', await p.textContent('#etapes li:first-child p'));
 
   /* ---------- 4. Export et import ---------- */
@@ -189,7 +189,7 @@ const captures = process.env.CAPTURES;
   await p6.reload();
   await reglages(p6);
   verifier('Rechargement : objectif conservé', ['70', '2027-01-21'], [await p6.inputValue('#poidsCibleKg'), await p6.inputValue('#dateCible')]);
-  await p6.click('[data-ecran=profil]'); await p6.fill('#poidsKg', '69,8'); await p6.click('button[type=submit]');
+  await p6.click('[data-ecran=profil]'); await p6.fill('#poidsKg', '69,8'); await p6.click('#form-profil button[type=submit]');
   verifier('Poids passé à 69,8 kg : objectif atteint', 'Perte de graisse : 70 kg atteints', await texte(p6, 'cible-but'));
   await importer(p6, JSON.stringify(V1)); await p6.click('#import-valider');
   verifier('Import d\'une sauvegarde de la 1re version', [2, 'perte', -15], await p6.evaluate(() => [etat.version, etat.profils[0].objectif, etat.profils[0].ecartPct]));

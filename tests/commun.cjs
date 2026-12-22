@@ -1,9 +1,12 @@
 /* Outils partagés par les tests. Playwright et Chromium requis.
    Les valeurs attendues sont calculées à la main, indépendamment du code. */
+const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const PAGE = 'file://' + path.resolve(__dirname, '..', 'index.html');
+/* Adresse https simulée, comme en usage réel. En file://, Chromium relit parfois un stockage vide au rechargement. */
+const PAGE = 'https://suivi.test/';
+const HTML = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf-8');
 const lignes = [];
 let echecs = 0;
 const court = (v) => (typeof v === 'string' ? v : String(JSON.stringify(v))).replace(/[\u202f\u00a0]/g, ' ');
@@ -26,7 +29,7 @@ async function ouvrirPage(navigateur, { contexte = {}, avant, captures } = {}) {
   p.setDefaultTimeout(8000);
   p.erreurs = [];
   p.on('pageerror', (e) => p.erreurs.push(e.message));
-  await ctx.route(/^https?:/, (r) => r.abort());
+  await ctx.route(/^https?:/, (r) => (r.request().url() === PAGE ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: HTML }) : r.abort()));
   if (avant) await avant(p, ctx);
   await p.goto(PAGE);
   if (captures) await p.addStyleTag({ content: '#annonce { display: none !important }' });

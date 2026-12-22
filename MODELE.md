@@ -4,7 +4,7 @@
 
 1. **Les entrées sont stockées, les résultats sont recalculés.** Métabolisme, dépense, cible, macros, allure et moyenne sur 7 jours ne sont jamais enregistrés.
 2. **Tout est daté** (`AAAA-MM-JJ`, heure locale). Changer le profil crée une version datée : un jour passé garde les réglages qui étaient en vigueur.
-3. **Un seul poids de référence** : la dernière pesée à la date calculée.
+3. **Un seul poids de référence** : la moyenne des pesées des 7 derniers jours s'il y en a au moins 3, sinon la dernière pesée à la date calculée.
 4. **Une valeur nutritionnelle porte toujours sa source.**
 
 ## État enregistré (`localStorage`, clé `suivi.etat`)
@@ -18,7 +18,7 @@
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `dejeuner`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe` | 3 |
-| `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal`, `statut` (`propose`, `accepte`, `refuse`) | 4 |
+| `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
 
@@ -70,6 +70,23 @@ Dépense nette = (MET − 1) × poids du jour × durée en heures. Elle s'ajoute
 
 Entre deux vitesses, la valeur est interpolée. Hors de la table, le coût net par kilomètre de l'extrémité est conservé. La descente n'est pas créditée.
 
+## Recalage de la dépense
+
+1. **Période** : jusqu'à 28 jours, terminée hier. Elle repart de zéro après une décision, un changement d'écart d'au moins 5 points, d'activité ou de formule. Les 7 premiers jours d'un nouvel écart sont écartés dès qu'il reste 14 jours, car ils reflètent surtout l'eau.
+2. **Données exigées** : 80 % des jours notés (un jour compte à partir de la moitié du métabolisme de base), et 8 pesées réparties sur les deux tiers de la période (5 pour l'indice de 14 jours).
+3. **Écart** = kcal mangées par jour − pente des pesées (kg par jour) × 7 700 − dépense estimée. La pente est une droite des moindres carrés sur toutes les pesées.
+4. **Part retenue** = (10 % de la dépense)² ÷ ((10 % de la dépense)² + erreur type²). Plus les pesées sont dispersées, moins l'écart est retenu.
+5. **Limites** : correction totale bornée à ± 20 % de la dépense hors sport, ignorée sous 50 kcal, arrondie à 10. La cible ne descend jamais sous le métabolisme de base.
+6. **Effet** : à partir du jour où tu acceptes. Les jours passés gardent leur cible.
+
+Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, pesées bruitées de 0,6 kg, journal imprécis de 150 kcal) : l'erreur type sur la dépense passe d'environ 240 à 100-145 kcal selon la régularité des pesées. Une correction acceptée aggrave l'erreur dans 17 à 29 % des cas, d'où la validation manuelle.
+
+## Progression
+
+- **Charges** : 1RM estimé (Epley) = charge × (1 + répétitions ÷ 30), sur la meilleure série du jour. Peu fiable au-delà de 12 répétitions. Un exercice toujours fait au poids du corps est suivi en répétitions ; s'il est parfois lesté, le poids du corps est ajouté à la charge.
+- **Allures** : par nom de séance dès 2 sorties, et toutes courses confondues.
+- **Par semaine** : kilomètres, dénivelé, charge soulevée, sur 12 semaines.
+
 ## Écrans
 
 | Écran | Contenu | Lot |
@@ -80,10 +97,9 @@ Entre deux vitesses, la valeur est interpolée. Hors de la table, le coût net p
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
 | Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
-| Bilan | Mangé, dépensé, reste du jour | 4 |
-| Progression | Pesées, tendance sur 7 jours, charges et allures, recalage | 4 |
+| Bilan | Mangé, dépensé et reste du jour ; pesées et moyenne sur 7 jours ; recalage ; progression des charges, des allures et des totaux par semaine | 4 |
 
-Navigation en bas de l'écran : Journal, Séances et Réglages (Estimation, Profil, Données). Bilan et Progression s'ajouteront au lot 4.
+Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
 
 ## Décisions prises
 

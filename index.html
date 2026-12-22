@@ -16,7 +16,7 @@
 
 <style>
 /* ===== DEBUT MODULE : STYLES - COULEURS ===== */
-/* Couleurs reprises des disques de musculation : bleu 20 kg, jaune 15 kg, rouge 25 kg. */
+/* Couleurs reprises des disques de musculation : bleu 20 kg, jaune 15 kg, rouge 25 kg, vert 10 kg. */
 :root {
   color-scheme: light;
   --fond: #ffffff;
@@ -30,6 +30,7 @@
   --champ-creux: #16329c;
   --barre-base: #ffffff;
   --barre-activite: #8fa8f3;
+  --barre-seances: #35b56e;
   --repere: #f7c21b;
   --action: #1d3fbf;
   --action-encre: #ffffff;
@@ -55,6 +56,7 @@
     --champ-creux: #101d57;
     --barre-base: #f1f4ff;
     --barre-activite: #7690e6;
+    --barre-seances: #35b56e;
     --repere: #f7c21b;
     --action: #9db3ff;
     --action-encre: #0d1330;
@@ -230,7 +232,7 @@ fieldset { border: 0; }
 /* ===== DEBUT MODULE : STYLES - BARRE DU BAS ===== */
 body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .barre-bas {
-  position: fixed; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: fixed; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--fond); border-top: 1px solid var(--trait);
 }
 .barre-bas button {
@@ -331,6 +333,51 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .duree small { display: block; margin-top: 4px; font-size: 14px; color: var(--encre-2); }
 /* ===== FIN MODULE : STYLES - SEANCES ===== */
 
+/* ===== DEBUT MODULE : STYLES - BILAN ===== */
+#ecran-bilan .sur-champ { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
+.balance { position: relative; display: grid; gap: 14px; margin-top: 22px; }
+.balance p { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; font-weight: 600; }
+.balance .barre { display: flex; gap: 2px; height: 24px; }
+.balance .barre i { display: block; height: 100%; }
+.balance .barre i:last-child { border-radius: 0 4px 4px 0; }
+.balance .base { background: var(--barre-base); }
+.balance .activite { background: var(--barre-activite); }
+.balance .seances { background: var(--barre-seances); }
+.balance .piste-mange { position: relative; }
+.balance .repere { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--repere); box-shadow: 0 0 0 2px var(--champ); }
+.valeurs.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 359px) { .valeurs.trois dd:not(dd + dd) { font-size: 18px; } }
+.legendes.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pesee { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px 12px; align-items: end; }
+.pesee .bouton { grid-column: 1 / -1; }
+.graphique { position: relative; border-radius: 6px; }
+.graphique svg { display: block; width: 100%; touch-action: pan-y; }
+.graphique text { fill: var(--encre-2); font-size: 13px; }
+.graphique .fin, .graphique .nom-reference { paint-order: stroke; stroke: var(--fond); stroke-width: 4px; stroke-linejoin: round; }
+.graphique .fin { fill: var(--encre); font-weight: 700; font-size: 15px; }
+.graphique .grille { stroke: var(--trait); stroke-width: 1; opacity: .6; }
+.graphique .reference { stroke: var(--encre-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.graphique .courbe { fill: none; stroke: var(--action); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graphique .point { fill: var(--action); stroke: var(--fond); stroke-width: 2; }
+.graphique .mesure { fill: var(--encre-2); opacity: .55; }
+.graphique .colonne-barre { fill: var(--action); }
+.graphique .viseur-x { stroke: var(--encre-2); stroke-width: 1; }
+.bulle { position: absolute; top: 0; padding: 8px 12px; border-radius: 10px; background: var(--encre); color: var(--fond); font-size: 14px; line-height: 1.35; pointer-events: none; max-width: 210px; }
+.bulle strong { display: block; font-size: 16px; }
+.legende-graphique { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--encre-2); }
+.legende-graphique span { display: flex; align-items: center; gap: 7px; }
+.legende-graphique span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--encre-2); opacity: .55; }
+.legende-graphique .ligne-cle::before { width: 18px; height: 2px; border-radius: 1px; background: var(--action); opacity: 1; }
+.segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--fond-2); }
+.segments button { min-height: 44px; border: 0; border-radius: 9px; background: none; color: var(--encre-2); font: inherit; font-weight: 600; cursor: pointer; }
+.segments button[aria-pressed="true"] { background: var(--action); color: var(--action-encre); }
+details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: var(--action); cursor: pointer; }
+.tableau { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tableau th { text-align: left; font-weight: 600; color: var(--encre-2); }
+.tableau th, .tableau td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--trait); vertical-align: middle; }
+.tableau td:last-child:has(.retirer) { width: 44px; padding-right: 0; }
+/* ===== FIN MODULE : STYLES - BILAN ===== */
+
 /* ===== DEBUT MODULE : STYLES - DONNEES ===== */
 .inventaire div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--trait); }
 .inventaire dd { font-weight: 700; text-align: right; }
@@ -359,11 +406,71 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 <nav class="barre-bas" aria-label="Écrans">
   <button type="button" data-partie="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Journal</button>
   <button type="button" data-partie="seances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5"/></svg>Séances</button>
+  <button type="button" data-partie="bilan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M4.5 15l4.5-5 4 3 6.5-7.5"/></svg>Bilan</button>
   <button type="button" data-partie="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Réglages</button>
 </nav>
 <!-- ===== FIN MODULE : NAVIGATION ===== -->
 
 <main>
+<!-- ===== DEBUT MODULE : ECRAN BILAN ===== -->
+<section id="ecran-bilan" hidden>
+  <div class="sur-champ bande">
+    <div class="colonne">
+      <h1 id="bilan-titre"></h1>
+      <p class="cible"><span id="bilan-kcal"></span><small>kcal</small></p>
+      <p class="sous-cible" id="bilan-detail"></p>
+      <div class="balance" id="balance"></div>
+      <dl class="legendes trois" id="balance-legende"></dl>
+      <p class="sous-cible" id="bilan-semaine" style="margin-top:18px"></p>
+    </div>
+  </div>
+  <div class="bande">
+    <div class="colonne pile">
+      <h2>Poids</h2>
+      <dl class="valeurs trois" id="poids-valeurs"></dl>
+      <form class="pesee" id="form-pesee" novalidate>
+        <div class="champ"><label for="pesee-poids">Pesée (kg)</label><input id="pesee-poids" inputmode="decimal" autocomplete="off" aria-describedby="err-pesee"></div>
+        <div class="champ"><label for="pesee-date">Date</label><input type="date" id="pesee-date" aria-describedby="err-pesee"></div>
+        <p class="erreur" id="err-pesee" role="alert" style="grid-column:1/-1;margin:0"></p>
+        <button type="submit" class="bouton" id="pesee-valider">Noter la pesée</button>
+      </form>
+      <div class="segments" id="poids-periode" role="group" aria-label="Période affichée">
+        <button type="button" data-jours="30">1 mois</button><button type="button" data-jours="90">3 mois</button><button type="button" data-jours="0">Tout</button>
+      </div>
+      <div class="legende-graphique" id="poids-legende"><span>Pesée</span><span class="ligne-cle">Moyenne sur 7 jours</span></div>
+      <div class="graphique" id="poids-graphique" tabindex="0" role="group"></div>
+      <p class="discret" id="poids-aide"></p>
+      <details><summary>Voir et corriger les pesées</summary><table class="tableau" id="poids-tableau"></table></details>
+    </div>
+  </div>
+  <div class="bande teinte">
+    <div class="colonne pile">
+      <h2>Recalage de ta dépense</h2>
+      <p id="recalage-texte"></p>
+      <p id="recalage-suite" class="discret"></p>
+      <div class="actions" id="recalage-actions">
+        <button type="button" class="bouton" id="recalage-accepter"></button>
+        <button type="button" class="bouton second" id="recalage-refuser">Garder la cible actuelle</button>
+      </div>
+      <button type="button" class="bouton second" id="recalage-retirer">Retirer la correction en cours</button>
+    </div>
+  </div>
+  <div class="bande">
+    <div class="colonne pile">
+      <h2>Progression</h2>
+      <div class="champ" id="progression-champ"><label for="progression-choix">Suivre</label><select id="progression-choix"></select></div>
+      <dl class="valeurs trois" id="progression-valeurs"></dl>
+      <div class="graphique" id="progression-graphique" tabindex="0" role="group"></div>
+      <p class="discret" id="progression-aide"></p>
+      <details id="progression-details"><summary>Voir les chiffres</summary><table class="tableau" id="progression-tableau"></table></details>
+    </div>
+  </div>
+  <div class="bande" id="bloc-sauvegarde" style="padding-top:0" hidden>
+    <div class="colonne"><div class="message"><p id="sauvegarde-texte"></p><button type="button" class="bouton second petit" id="sauvegarde-exporter">Exporter maintenant</button></div></div>
+  </div>
+</section>
+<!-- ===== FIN MODULE : ECRAN BILAN ===== -->
+
 <!-- ===== DEBUT MODULE : ECRAN JOURNAL ===== -->
 <section id="ecran-journal" hidden>
   <div class="sur-champ bande">
@@ -891,6 +998,25 @@ const ML_PAR_METRE_MONTE = 0.9; /* équation de course de l'ACSM : 0,9 ml d'oxyg
 const ML_PAR_MET = 3.5;
 const VITESSE_MAX_KMH = 25;
 const PENTE_MAX_M_PAR_KM = 600;
+/* Lot 4 : tendance et recalage */
+const FENETRE_MOYENNE = 7;
+const PESEES_MIN_MOYENNE = 3;
+const JOURS_INDICE = 14;
+const JOURS_RECALAGE = 28;
+const JOURS_EAU = 7;               /* premiers jours d'un nouvel écart, écartés : ils reflètent surtout l'eau et le glycogène */
+const PART_JOURS_NOTES = 0.8;
+const PESEES_MIN_RECALAGE = 8;
+const PESEES_MIN_INDICE = 5;
+const ECART_EAU_POINTS = 5;         /* un changement d'écart d'au moins 5 points déplace de l'eau */
+const PART_JOUR_COMPLET = 0.5;     /* un jour noté sous la moitié du métabolisme de base est jugé incomplet */
+const BRUIT_PESEE_KG = 0.5;        /* variabilité minimale supposée d'une pesée à l'autre */
+const BRUIT_PERSISTANT = 1.4;      /* les variations d'eau durent plusieurs jours : la marge est élargie */
+const CORRECTION_MIN_KCAL = 50;
+const CORRECTION_MAX = 0.2;        /* part de la dépense hors sport */
+const SEMAINES_AFFICHEES = 12;
+const REPS_1RM_FIABLE = 12;
+const SAUT_POIDS_KG = 5;           /* au-delà, la pesée demande une confirmation */
+const PERTE_RAPIDE = 0.01;         /* part du poids perdue par semaine */
 const CLE_BROUILLON = 'suivi.brouillon';
 const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const MOTS_COURSE = /\b(fraction\p{L}*|ef|endurance|footing|course|trail|sortie|run|running|vma|seuil|tempo)(?![\p{L}\d])/iu;
@@ -942,21 +1068,22 @@ function calculerMacros({ cibleKcal, poidsKg, protGKg, lipGKg }) {
 }
 
 /* Bilan théorique d'un jour. « seances » : liste de { met, dureeMin }. */
-function calculerJour({ profil, age, poidsKg, seances = [] }) {
+/* « correctionKcal » : recalage accepté d'après les pesées (lot 4). */
+function calculerJour({ profil, age, poidsKg, correctionKcal = 0, seances = [] }) {
   const base = metabolismeBase({ ...profil, age, poidsKg });
   const horsSportKcal = base.kcal * profil.facteurActivite;
   const seancesKcal = seances.reduce((total, s) => total + depenseNetteSeance({ ...s, poidsKg }), 0);
-  const depenseKcal = horsSportKcal + seancesKcal;
+  const depenseKcal = horsSportKcal + correctionKcal + seancesKcal;
   const cible = calculerCible({ baseKcal: base.kcal, depenseKcal, ecartPct: profil.ecartPct });
   const macros = calculerMacros({ cibleKcal: cible.kcal, poidsKg, protGKg: profil.protGKg, lipGKg: profil.lipGKg });
   const kgParSemaine = (cible.kcal - depenseKcal) * 7 / KCAL_PAR_KG_CORPOREL;
-  return { base, horsSportKcal, seancesKcal, depenseKcal, cible, macros, kgParSemaine };
+  return { base, horsSportKcal, correctionKcal, seancesKcal, depenseKcal, cible, macros, kgParSemaine };
 }
 
 /* Projection jour par jour vers le poids visé, sans les séances. La dépense est recalculée à chaque nouveau poids.
    Avec Katch-McArdle, un quart du poids perdu ou pris est supposé maigre (PART_MAIGRE).
    « biais » : dépense réelle divisée par la dépense estimée. Renvoie jours = null si le poids visé n'est jamais atteint. */
-function projeterPoids({ profil, age, poidsKg, biais = 1 }) {
+function projeterPoids({ profil, age, poidsKg, correctionKcal = 0, biais = 1 }) {
   const sens = Math.sign(profil.poidsCibleKg - poidsKg);
   const maigreInitialKg = profil.masseGrassePct == null ? null : poidsKg * (1 - profil.masseGrassePct / 100);
   const masseGrasseA = (p) => (maigreInitialKg === null ? null : (1 - (maigreInitialKg + PART_MAIGRE * (p - poidsKg)) / p) * 100);
@@ -964,7 +1091,7 @@ function projeterPoids({ profil, age, poidsKg, biais = 1 }) {
   let poids = poidsKg;
   while (sens !== 0 && (profil.poidsCibleKg - poids) * sens > 1e-9) {
     const base = metabolismeBase({ sexe: profil.sexe, age, tailleCm: profil.tailleCm, poidsKg: poids, masseGrassePct: masseGrasseA(poids) });
-    const depenseKcal = base.kcal * profil.facteurActivite;
+    const depenseKcal = base.kcal * profil.facteurActivite + correctionKcal;
     const bilan = calculerCible({ baseKcal: base.kcal, depenseKcal, ecartPct: profil.ecartPct }).kcal - depenseKcal * biais;
     if (bilan * sens < 1 || courbe.length > HORIZON_JOURS) return { jours: null, courbe, masseGrasseFinalePct: null };
     poids += bilan / KCAL_PAR_KG_CORPOREL;
@@ -974,13 +1101,13 @@ function projeterPoids({ profil, age, poidsKg, biais = 1 }) {
 }
 
 /* Écart le plus doux qui atteint le poids visé en « jours ». Si aucun n'y parvient : le plus doux des plus rapides. */
-function ecartPourDelai({ profil, age, poidsKg, jours }) {
+function ecartPourDelai({ profil, age, poidsKg, correctionKcal = 0, jours }) {
   const { min, max } = OBJECTIFS[profil.objectif];
   const doux = profil.objectif === 'perte' ? max : min;
   const pas = profil.objectif === 'perte' ? -1 : 1;
   let meilleur = null;
   for (let e = doux; e >= min && e <= max; e += pas) {
-    const projection = projeterPoids({ profil: { ...profil, ecartPct: e }, age, poidsKg });
+    const projection = projeterPoids({ profil: { ...profil, ecartPct: e }, age, poidsKg, correctionKcal });
     if (projection.jours === null) continue;
     if (projection.jours <= jours) return { possible: true, ecartPct: e, jours: projection.jours };
     if (!meilleur || projection.jours < meilleur.jours) meilleur = { possible: false, ecartPct: e, jours: projection.jours, poidsADate: projection.courbe[jours] };
@@ -1010,6 +1137,36 @@ function metSeance(s) {
 const seriesDe = (s) => (s.exercices || []).flatMap((x) => x.series);
 const volumeKg = (series) => series.reduce((t, x) => t + x.reps * x.chargeKg, 0);
 /* ===== FIN MODULE : CALCUL DES SEANCES ===== */
+
+/* ===== DEBUT MODULE : CALCUL DES TENDANCES ===== */
+/* Droite des moindres carrés sur des points [jour, valeur]. « erreurPente » : erreur type de la pente. */
+function regression(points, bruitMinimal = 0) {
+  const n = points.length;
+  const mx = points.reduce((t, p) => t + p[0], 0) / n, my = points.reduce((t, p) => t + p[1], 0) / n;
+  const sxx = points.reduce((t, p) => t + (p[0] - mx) ** 2, 0);
+  const pente = points.reduce((t, p) => t + (p[0] - mx) * (p[1] - my), 0) / sxx;
+  const residu = n > 2 ? Math.sqrt(points.reduce((t, p) => t + (p[1] - my - pente * (p[0] - mx)) ** 2, 0) / (n - 2)) : 0;
+  return { pente, ordonnee: my - pente * mx, erreurPente: Math.max(residu, bruitMinimal) / Math.sqrt(sxx) };
+}
+/* Moyenne des pesées des 7 jours finissant à « date », ou null s'il y en a moins de 3 */
+function moyenne7(pesees, date) {
+  const debut = ajouterJours(date, 1 - FENETRE_MOYENNE);
+  const p = pesees.filter((x) => x.date >= debut && x.date <= date);
+  return p.length >= PESEES_MIN_MOYENNE ? p.reduce((t, x) => t + x.poidsKg, 0) / p.length : null;
+}
+/* Dépense réelle déduite de la balance : mangé − variation de poids × 7 700.
+   L'écart à l'estimation est pondéré : plus les pesées sont dispersées, moins il est retenu. */
+function calculerRecalage({ mangeKcal, depenseKcal, points }) {
+  const { pente, ordonnee, erreurPente } = regression(points, BRUIT_PESEE_KG);
+  const ecartKcal = mangeKcal - pente * KCAL_PAR_KG_CORPOREL - depenseKcal;
+  const margeKcal = erreurPente * BRUIT_PERSISTANT * KCAL_PAR_KG_CORPOREL;
+  const erreurFormule = INCERTITUDE * depenseKcal;
+  const part = erreurFormule ** 2 / (erreurFormule ** 2 + margeKcal ** 2);
+  return { ecartKcal, margeKcal: 1.96 * margeKcal, part, retenueKcal: ecartKcal * part, prevuKgJour: (mangeKcal - depenseKcal) / KCAL_PAR_KG_CORPOREL, observeKgJour: pente, departKg: ordonnee };
+}
+/* 1RM estimé, formule d'Epley : charge × (1 + répétitions ÷ 30) */
+const unRM = (chargeKg, reps) => (reps === 1 ? chargeKg : chargeKg * (1 + reps / 30));
+/* ===== FIN MODULE : CALCUL DES TENDANCES ===== */
 
 /* ===== DEBUT MODULE : CALCUL DES APPORTS ===== */
 /* Une valeur inconnue vaut null : elle n'est jamais comptée comme un zéro sans le signaler. */
@@ -1178,6 +1335,10 @@ function ajouterJours(texte, jours) {
 function joursEntre(debut, fin) {
   return Math.round((Date.parse(fin + 'T00:00:00Z') - Date.parse(debut + 'T00:00:00Z')) / 86400000);
 }
+const lundiDe = (date) => {
+  const [a, m, j] = date.split('-').map(Number);
+  return ajouterJours(date, -((new Date(a, m - 1, j).getDay() + 6) % 7));
+};
 function dureeLisible(jours) {
   if (jours < 14) return compter(jours, 'jour', 'jours');
   if (jours < 180) return compter(Math.round(jours / 7), 'semaine', 'semaines');
@@ -1487,6 +1648,11 @@ function verifierEtat(e) {
     const m = erreurSeance(s);
     if (m) refuser(`Séance n° ${i + 1} : ${m}`);
   });
+  e.calibrages.forEach((c, i) => {
+    const ok = c && typeof c.id === 'string' && [c.date, c.debut, c.fin].every(dateValide) && ['accepte', 'refuse', 'retire'].includes(c.statut)
+      && [c.correctionKcal, c.poidsPrevuKg, c.poidsObserveKg].every((v) => typeof v === 'number' && Number.isFinite(v)) && Math.abs(c.correctionKcal) <= 1500;
+    if (!ok) refuser(`Recalage n° ${i + 1} : valeurs invalides.`);
+  });
   if (e.programme) {
     const { texte, modifieLe } = e.programme;
     if (typeof texte !== 'string' || texte.length > 20000 || !dateValide(modifieLe)) refuser('Le programme de la semaine est illisible.');
@@ -1515,6 +1681,7 @@ function normaliser(e) {
   const propre = { ...etatVide(), ...e, reglages: { ...etatVide().reglages, ...(e.reglages || {}) } };
   propre.profils = [...e.profils].sort((a, b) => a.depuis.localeCompare(b.depuis));
   propre.pesees = [...e.pesees].sort((a, b) => a.date.localeCompare(b.date));
+  propre.calibrages = [...e.calibrages].sort((a, b) => a.date.localeCompare(b.date));
   if (!dateValide(propre.reglages.dernierExport)) propre.reglages.dernierExport = null;
   delete propre.exporteLe;
   return propre;
@@ -1556,6 +1723,16 @@ function enVigueur(liste, cle, date) {
 }
 const profilAu = (date) => enVigueur(etat.profils, 'depuis', date);
 const peseeAu = (date) => enVigueur(etat.pesees, 'date', date);
+/* Poids des calculs : moyenne sur 7 jours s'il y a au moins 3 pesées, sinon la dernière. Une journée d'eau ne déplace plus la cible. */
+function poidsAu(date) {
+  const moyenne = moyenne7(etat.pesees, date);
+  return moyenne === null ? { poidsKg: peseeAu(date).poidsKg, moyenne: false } : { poidsKg: moyenne, moyenne: true };
+}
+/* Recalage en vigueur à cette date, en kcal par jour */
+function correctionAu(date) {
+  const c = etat.calibrages.filter((x) => x.statut !== 'refuse' && x.date <= date).at(-1);
+  return c ? c.correctionKcal : 0;
+}
 const ageAu = (profil, date) => profil.age + anneesEntieres(profil.ageSaisiLe, date);
 
 function poser(liste, cle, element) {
@@ -1576,7 +1753,7 @@ function enregistrerFormulaire(v, date = dateLocale()) {
     age: ageInchange ? ancien.age : v.age,
     ageSaisiLe: ageInchange ? ancien.ageSaisiLe : date
   }, date);
-  /* Poids inchangé : pas de nouvelle pesée, sinon la tendance du lot 4 contiendrait des mesures fictives. */
+  /* Poids inchangé : pas de nouvelle pesée, sinon la tendance contiendrait des mesures fictives. Une vraie pesée identique se note dans le Bilan. */
   const derniere = peseeAu(date);
   if (!derniere || derniere.poidsKg !== v.poidsKg) poser('pesees', 'date', { date, poidsKg: v.poidsKg });
   return enregistrerEtat();
@@ -1595,13 +1772,13 @@ function creerLigne({ aliment, quantite, repas, date }) {
 const lignesDu = (date, repas = null) => etat.journal.filter((l) => l.date === date && (repas === null || l.repas === repas));
 
 const seancesDu = (date) => etat.seances.filter((s) => s.date === date);
-const kcalSeance = (s) => depenseNetteSeance({ met: metSeance(s), dureeMin: s.dureeMin, poidsKg: peseeAu(s.date).poidsKg });
+const kcalSeance = (s) => depenseNetteSeance({ met: metSeance(s), dureeMin: s.dureeMin, poidsKg: poidsAu(s.date).poidsKg });
 
 /* Cible du jour affiché, avec le profil, le poids et les séances de cette date.
    « gainSeancesKcal » : ce que les séances ajoutent à la cible, écart de l'objectif compris. */
 function bilanCible(date) {
   const profil = profilAu(date);
-  const jour = { profil, age: ageAu(profil, date), poidsKg: peseeAu(date).poidsKg };
+  const jour = { profil, age: ageAu(profil, date), poidsKg: poidsAu(date).poidsKg, correctionKcal: correctionAu(date) };
   const avec = calculerJour({ ...jour, seances: seancesDu(date).map((s) => ({ met: metSeance(s), dureeMin: s.dureeMin })) });
   return { ...avec, gainSeancesKcal: avec.cible.kcal - calculerJour(jour).cible.kcal };
 }
@@ -1640,12 +1817,121 @@ function alimentsConnus() {
   return etat.aliments.map((aliment) => ({ aliment, nom: aliment.nom, mots: decouper(aliment.nom + ' ' + aliment.marque), ...(usages.get(aliment.id) || vide) }))
     .sort((a, b) => b.fois - a.fois || b.date.localeCompare(a.date));
 }
+/* Dernier changement du profil qui modifie la formule de dépense : activité, ou masse grasse ajoutée ou retirée */
+const changementFormule = (date) => etat.profils.filter((p, i) => i && p.depuis <= date && (p.facteurActivite !== etat.profils[i - 1].facteurActivite || (p.masseGrassePct === null) !== (etat.profils[i - 1].masseGrassePct === null))).at(-1)?.depuis;
+/* Période qui sert au recalage, terminée hier : la journée en cours est incomplète.
+   Elle repart de zéro à chaque décision, à chaque vrai changement d'écart et à chaque changement de formule. */
+function analyserRecalage(date) {
+  const fin = ajouterJours(date, -1);
+  if (!etat.journal.length || !etat.pesees.length) return { etape: 'attente', jours: 0 };
+  const premierJour = etat.journal.reduce((t, l) => (l.date < t ? l.date : t), etat.journal[0].date);
+  const eau = etat.profils.filter((p, i) => p.depuis <= fin && Math.abs(p.ecartPct - (i ? etat.profils[i - 1].ecartPct : 0)) >= ECART_EAU_POINTS).at(-1);
+  const departs = [premierJour, etat.pesees[0].date, etat.calibrages.at(-1)?.date, eau?.depuis, changementFormule(date)].filter(Boolean);
+  const depart = departs.reduce((t, d) => (d > t ? d : t));
+  const jours = Math.max(0, joursEntre(depart, fin) + 1);
+  if (jours < JOURS_INDICE) return { etape: 'attente', jours };
+
+  let debut = depart;
+  const eauExclue = eau && eau.depuis === depart && jours - JOURS_EAU >= JOURS_INDICE;
+  if (eauExclue) debut = ajouterJours(debut, JOURS_EAU);
+  if (joursEntre(debut, fin) + 1 > JOURS_RECALAGE) debut = ajouterJours(fin, 1 - JOURS_RECALAGE);
+  const utiles = joursEntre(debut, fin) + 1;
+
+  const profil = profilAu(date), correctionActuelle = correctionAu(date);
+  const mange = new Map();
+  for (const l of etat.journal) if (l.date >= debut && l.date <= fin) mange.set(l.date, (mange.get(l.date) || 0) + (l.kcal || 0));
+  let depense = 0, mangeTotal = 0, notes = 0;
+  for (let i = 0; i < utiles; i++) {
+    const jour = ajouterJours(debut, i), p = profilAu(jour);
+    const j = calculerJour({ profil: p, age: ageAu(p, jour), poidsKg: poidsAu(jour).poidsKg, correctionKcal: correctionActuelle, seances: seancesDu(jour).map((s) => ({ met: metSeance(s), dureeMin: s.dureeMin })) });
+    depense += j.depenseKcal;
+    if ((mange.get(jour) || 0) >= PART_JOUR_COMPLET * j.base.kcal) { mangeTotal += mange.get(jour); notes++; }
+  }
+  /* La pesée du matin suit ce qui a été mangé la veille : celle d'aujourd'hui compte. */
+  const pesees = etat.pesees.filter((p) => p.date >= debut && p.date <= date);
+  const complet = jours >= JOURS_RECALAGE;
+  const besoin = { notes: Math.ceil(PART_JOURS_NOTES * utiles), pesees: complet ? PESEES_MIN_RECALAGE : PESEES_MIN_INDICE };
+  const etendue = pesees.length ? joursEntre(pesees[0].date, pesees.at(-1).date) : 0;
+  const commun = { jours, utiles, debut, fin, notes, pesees: pesees.length, besoin, eau: Boolean(eau && eau.depuis === depart && !eauExclue) };
+  if (notes < besoin.notes || pesees.length < besoin.pesees || etendue < utiles * 2 / 3) return { etape: 'incomplet', ...commun, etendueCourte: pesees.length >= besoin.pesees };
+
+  const calcul = calculerRecalage({ mangeKcal: mangeTotal / notes, depenseKcal: depense / utiles, points: pesees.map((p) => [joursEntre(debut, p.date), p.poidsKg]) });
+  const observeKg = calcul.departKg + calcul.observeKgJour * utiles, prevuKg = calcul.departKg + calcul.prevuKgJour * utiles;
+  const resultat = { ...commun, ...calcul, mangeKcal: mangeTotal / notes, observeKg, prevuKg };
+  if (!complet) return { etape: 'indice', ...resultat };
+
+  const jour = { profil, age: ageAu(profil, date), poidsKg: poidsAu(date).poidsKg };
+  const actuel = calculerJour({ ...jour, correctionKcal: correctionActuelle });
+  const plafond = CORRECTION_MAX * actuel.horsSportKcal;
+  const correctionKcal = Math.round(Math.max(-plafond, Math.min(plafond, correctionActuelle + calcul.retenueKcal)) / 10) * 10;
+  const nouveau = calculerJour({ ...jour, correctionKcal });
+  return { etape: Math.abs(correctionKcal - correctionActuelle) >= CORRECTION_MIN_KCAL ? 'propose' : 'stable', ...resultat, correctionKcal, changementKcal: correctionKcal - correctionActuelle, actuel, nouveau };
+}
+
+/* Suivis possibles : un par exercice, les allures, puis les totaux par semaine */
+function suivisPossibles() {
+  const chronologie = seancesRecentes().reverse();
+  const exercices = new Map();
+  for (const seance of chronologie.filter((x) => x.type === 'muscu')) {
+    for (const x of seance.exercices) {
+      const cle = cleExercice(x.nom);
+      if (!cle || !x.series.length) continue;
+      const suivi = exercices.get(cle) || { fois: [] };
+      suivi.nom = x.nom;
+      const derniere = suivi.fois.at(-1);
+      if (derniere && derniere.id === seance.id) derniere.series.push(...x.series);
+      else suivi.fois.push({ id: seance.id, date: seance.date, series: [...x.series] });
+      exercices.set(cle, suivi);
+    }
+  }
+  const suivis = [];
+  for (const [cle, { nom, fois }] of [...exercices].sort((a, b) => b[1].fois.length - a[1].fois.length || a[1].nom.localeCompare(b[1].nom))) {
+    const series = fois.flatMap((f) => f.series);
+    const auCorps = series.some((x) => x.chargeKg === 0), sansCharge = series.every((x) => x.chargeKg === 0);
+    const points = fois.map((f) => {
+      const corpsKg = auCorps && !sansCharge ? poidsAu(f.date).poidsKg : 0;
+      const valeurs = f.series.map((x) => ({ x, v: sansCharge ? x.reps : unRM(x.chargeKg + corpsKg, x.reps) }));
+      const { x, v } = valeurs.reduce((t, c) => (c.v > t.v ? c : t));
+      return { date: f.date, valeur: v, reps: x.reps, detail: `${x.reps} × ${x.chargeKg ? nombre(x.chargeKg, 2) + ' kg' : 'poids du corps'}` };
+    });
+    suivis.push({ cle: 'x:' + cle, groupe: 'Musculation', nom, points, genre: 'courbe',
+      format: (v) => (sansCharge ? compter(v, 'rép.', 'rép.') : nombre(v, 1) + ' kg'), axe: (v) => nombre(v, 1), mesure: sansCharge ? 'Répétitions' : '1RM estimé',
+      note: sansCharge ? 'Nombre de répétitions de ta meilleure série.'
+        : `1RM estimé : la charge que tu pourrais soulever une seule fois, d'après ta meilleure série du jour (formule d'Epley).${auCorps ? ' Ton poids du corps est compté dans la charge.' : ''}${points.some((x) => x.reps > REPS_1RM_FIABLE) ? ` Au-delà de ${REPS_1RM_FIABLE} répétitions, l'estimation est peu fiable.` : ''}` });
+  }
+  const courses = chronologie.filter((x) => x.type === 'course');
+  const suivreAllure = (cle, nom, liste) => suivis.push({ cle, groupe: 'Course et trail', nom, genre: 'courbe', inverse: true, mesure: 'Allure',
+    points: liste.map((x) => ({ date: x.date, valeur: x.dureeMin * 60 / x.course.distanceKm, detail: `${nombre(x.course.distanceKm, 1)} km${x.course.deniveleM ? `, ${nombre(x.course.deniveleM)} m D+` : ''}` })),
+    format: (v) => chrono(v) + ' min/km', axe: chrono, note: "Plus la courbe monte, plus tu cours vite. Compare des sorties du même type : le dénivelé et la distance ralentissent l'allure." });
+  const parNom = new Map();
+  for (const c of courses) parNom.set(c.nom.toLowerCase(), [...(parNom.get(c.nom.toLowerCase()) || []), c]);
+  for (const [nom, liste] of parNom) if (nom && liste.length > 1) suivreAllure('a:' + nom, `${liste.at(-1).nom} : allure`, liste);
+  if (courses.length) suivreAllure('a:', 'Toutes les courses : allure', courses);
+
+  const cumuler = (cle, nom, valeurDe, unite, note) => {
+    const concernees = chronologie.filter((x) => valeurDe(x) > 0);
+    if (!concernees.length) return;
+    const fin = lundiDe(dateLocale());
+    let debut = lundiDe(concernees[0].date);
+    if (joursEntre(debut, fin) >= SEMAINES_AFFICHEES * 7) debut = ajouterJours(fin, -7 * (SEMAINES_AFFICHEES - 1));
+    const points = [];
+    for (let l = debut; l <= fin; l = ajouterJours(l, 7)) {
+      const dimanche = ajouterJours(l, 6), faites = concernees.filter((x) => x.date >= l && x.date <= dimanche);
+      points.push({ date: l, valeur: faites.reduce((t, x) => t + valeurDe(x), 0), detail: compter(faites.length, 'séance', 'séances') });
+    }
+    suivis.push({ cle, groupe: 'Par semaine', nom, genre: 'colonnes', points, format: (v) => `${nombre(v, unite === 'km' ? 1 : 0)} ${unite}`, axe: (v) => nombre(v), mesure: 'Total', note });
+  };
+  cumuler('s:km', 'Kilomètres courus', (x) => (x.type === 'course' ? x.course.distanceKm : 0), 'km', 'Une colonne par semaine, du lundi au dimanche. La dernière est en cours.');
+  cumuler('s:dplus', 'Dénivelé positif', (x) => (x.type === 'course' ? x.course.deniveleM || 0 : 0), 'm', 'Une colonne par semaine, du lundi au dimanche. La dernière est en cours.');
+  cumuler('s:volume', 'Charge soulevée', (x) => volumeKg(seriesDe(x)), 'kg', 'Répétitions × charge, hors poids du corps. La dernière semaine est en cours.');
+  return suivis;
+}
 /* ===== FIN MODULE : STOCKAGE ===== */
 
 /* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
 const $ = (id) => document.getElementById(id);
 /* Espace insécable entre un nombre et son unité, et avant les deux-points. */
-const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/× /g, '×\u00a0');
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±]) /g, '$1\u00a0');
 const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
 function creer(balise, texte, ...enfants) {
   const el = document.createElement(balise);
@@ -1693,17 +1979,18 @@ function afficherEstimation() {
   const date = dateLocale();
   const profil = profilAu(date);
   if (!profil) return;
-  const poidsKg = peseeAu(date).poidsKg;
+  const { poidsKg, moyenne } = poidsAu(date);
+  const correctionKcal = correctionAu(date);
   const age = ageAu(profil, date);
-  const j = calculerJour({ profil, age, poidsKg });
+  const j = calculerJour({ profil, age, poidsKg, correctionKcal });
   const { base, cible, macros: m } = j;
-  const activiteKcal = j.horsSportKcal - base.kcal;
+  const activiteKcal = Math.max(0, j.horsSportKcal + correctionKcal - base.kcal);
 
   /* Cible et rythme */
   ecrire('cible-kcal', nombre(cible.kcal));
   const rythme = Math.abs(j.kgParSemaine) < 0.005 ? 'poids stable' : `${signe(j.kgParSemaine, 2)} kg par semaine`;
   ecrire('cible-rythme', `Dépense estimée ${nombre(j.depenseKcal)} kcal. En théorie : ${rythme}.`);
-  const projection = afficherObjectif({ profil, age, poidsKg, date });
+  const projection = afficherObjectif({ profil, age, poidsKg, correctionKcal, date });
 
   /* Barre d'énergie */
   const echelle = j.depenseKcal * 1.18;
@@ -1770,8 +2057,9 @@ function afficherEstimation() {
     : ["Formule de Mifflin-St Jeor, car la masse grasse n'est pas renseignée.",
        `10 × ${nombre(poidsKg, 1)} kg + 6,25 × ${nombre(profil.tailleCm, 1)} cm − 5 × ${age} ans ${base.constante > 0 ? '+ 5' : '− 161'}`];
   $('etapes').replaceChildren(
-    etape('Métabolisme de base', nombre(base.kcal) + ' kcal', ...detailBase),
+    etape('Métabolisme de base', nombre(base.kcal) + ' kcal', ...detailBase, ...(moyenne ? ['Poids : moyenne de tes pesées sur 7 jours.'] : [])),
     etape('Dépense hors sport', nombre(j.horsSportKcal) + ' kcal', `${nombre(base.kcal)} × facteur d'activité ${nombre(profil.facteurActivite, 1)}`),
+    ...(correctionKcal ? [etape("Recalage d'après tes pesées", signe(correctionKcal) + ' kcal', 'Correction que tu as acceptée. Elle se retire depuis le Bilan.')] : []),
     etape('Cible sans séance', nombre(cible.kcal) + ' kcal',
       `${nombre(j.depenseKcal)} ${facteurEcart} = ${nombre(cible.brute)}`,
       ...(cible.plancherActif ? [`Relevée au métabolisme de base : ${nombre(base.kcal)}`] : [])),
@@ -1785,7 +2073,7 @@ function afficherEstimation() {
     etape('Glucides', nombre(m.glucG) + ' g',
       `(${nombre(cible.kcal)} − ${nombre(m.protG)} g de protéines × 4 − ${nombre(m.lipG)} g de lipides × 9) ÷ 4`)
   );
-  ecrire('fiabilite', `Pour environ 2 adultes sur 10, davantage en cas d'obésité, la formule se trompe de plus de 10 %. Avec une marge de 10 %, ta dépense se situe entre ${nombre(j.depenseKcal * (1 - INCERTITUDE))} et ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal. L'application comparera la prévision à tes pesées : première indication après 14 jours, ajustement proposé après 28 jours (lot 4).`);
+  ecrire('fiabilite', `Pour environ 2 adultes sur 10, davantage en cas d'obésité, la formule se trompe de plus de 10 %. Avec une marge de 10 %, ta dépense se situe entre ${nombre(j.depenseKcal * (1 - INCERTITUDE))} et ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal. Le Bilan compare la prévision à tes pesées : premier indice après 14 jours, correction proposée après 28 jours.`);
 }
 
 function reglerObjectif(curseur, definitif) {
@@ -1819,7 +2107,7 @@ $('choix-objectif').append(...Object.entries(OBJECTIFS).map(([cle, o]) => {
 }));
 
 /* Affiche la section et renvoie la projection, ou null s'il n'y a pas de poids visé à atteindre. */
-function afficherObjectif({ profil, age, poidsKg, date }) {
+function afficherObjectif({ profil, age, poidsKg, correctionKcal, date }) {
   const o = OBJECTIFS[profil.objectif];
   $('form-objectif').elements.objectif.value = profil.objectif;
   ecrire('objectif-detail', o.detail);
@@ -1839,7 +2127,7 @@ function afficherObjectif({ profil, age, poidsKg, date }) {
     return null;
   }
 
-  const projection = projeterPoids({ profil, age, poidsKg });
+  const projection = projeterPoids({ profil, age, poidsKg, correctionKcal });
   if (projection.jours === null) {
     ecrire('cible-but', `${o.nom} : ${nombre(poidsKg, 1)} → ${but}`);
     ecrire('avis-objectif', `Avec cet écart, ${but} demanderaient plus de 5 ans. Augmente l'écart ou choisis une étape plus proche.`);
@@ -1865,7 +2153,7 @@ function afficherObjectif({ profil, age, poidsKg, date }) {
   if (profil.dateCible !== null) {
     const delai = joursEntre(date, profil.dateCible);
     const souhait = dateLisible(profil.dateCible);
-    const conseil = delai > 0 ? ecartPourDelai({ profil, age, poidsKg, jours: delai }) : null;
+    const conseil = delai > 0 ? ecartPourDelai({ profil, age, poidsKg, correctionKcal, jours: delai }) : null;
     const retard = projection.jours - delai;
     let texte;
     if (!conseil) texte = `La date souhaitée (${souhait}) est passée. Choisis-en une autre.`;
@@ -1878,7 +2166,7 @@ function afficherObjectif({ profil, age, poidsKg, date }) {
   }
 
   /* Marge : la même assiette, avec une dépense réelle 10 % plus haute ou plus basse que l'estimation */
-  const extremes = [1 - INCERTITUDE, 1 + INCERTITUDE].map((biais) => projeterPoids({ profil, age, poidsKg, biais }).jours);
+  const extremes = [1 - INCERTITUDE, 1 + INCERTITUDE].map((biais) => projeterPoids({ profil, age, poidsKg, correctionKcal, biais }).jours);
   const [tot, tard] = profil.objectif === 'perte' ? [extremes[1], extremes[0]] : extremes;
   const fin = tard === null ? "le poids visé pourrait ne jamais être atteint à cette cible" : `l'arrivée peut glisser jusqu'au ${dateLisible(ajouterJours(date, tard))}`;
   const gras = projection.masseGrasseFinalePct === null ? '' : ` Masse grasse estimée à l'arrivée : ${nombre(projection.masseGrasseFinalePct)} %, si un quart du poids ${profil.objectif === 'perte' ? 'perdu' : 'pris'} est de la masse maigre.`;
@@ -1903,7 +2191,7 @@ function calerSurDate() {
   const profil = profilAu(date);
   const jours = profil.dateCible ? joursEntre(date, profil.dateCible) : 0;
   if (profil.poidsCibleKg === null || jours <= 0) return;
-  const conseil = ecartPourDelai({ profil, age: ageAu(profil, date), poidsKg: peseeAu(date).poidsKg, jours });
+  const conseil = ecartPourDelai({ profil, age: ageAu(profil, date), poidsKg: poidsAu(date).poidsKg, correctionKcal: correctionAu(date), jours });
   if (conseil) modifierProfil({ ecartPct: conseil.ecartPct });
 }
 
@@ -1924,7 +2212,7 @@ $('poidsCibleKg').addEventListener('change', () => {
   const date = dateLocale();
   const profil = profilAu(date);
   const v = lireNombre($('poidsCibleKg').value);
-  const message = v === null ? '' : erreurPoidsCible({ objectif: profil.objectif, poidsCibleKg: v, poidsKg: peseeAu(date).poidsKg, tailleCm: profil.tailleCm });
+  const message = v === null ? '' : erreurPoidsCible({ objectif: profil.objectif, poidsCibleKg: v, poidsKg: poidsAu(date).poidsKg, tailleCm: profil.tailleCm });
   signalerErreur('poidsCibleKg', message);
   if (message) return;
   modifierProfil({ poidsCibleKg: v });
@@ -2041,10 +2329,17 @@ function creerListe(lignes) {
   return liste;
 }
 
-/* Remplace une partie de l'état (« journal », « seances » ou « programme »), enregistre, et propose d'annuler. */
+/* Remplace une partie de l'état (« journal », « seances », « programme », « pesees » ou « calibrages »), enregistre, et propose d'annuler. */
 function changerListe(liste, nouveau, message) {
   const avant = etat[liste];
-  const rafraichir = () => { afficherDonnees(); if (etat.profils.length) { afficherJournal(); afficherSeances(); } };
+  const rafraichir = () => {
+    afficherDonnees();
+    if (!etat.profils.length) return;
+    afficherJournal();
+    afficherSeances();
+    if (liste === 'pesees') remplirFormulaire(); /* sinon le profil garderait l'ancien poids, et l'enregistrer créerait une fausse pesée */
+    if (!$('ecran-bilan').hidden) afficherBilanDuJour();
+  };
   etat[liste] = nouveau;
   if (!enregistrerEtat()) { etat[liste] = avant; annoncer("Non enregistré : le stockage est plein ou bloqué"); rafraichir(); return false; }
   rafraichir();
@@ -2441,8 +2736,7 @@ const ouvrirPrevue = (x) => (x.type === 'course' ? ouvrirCourse(null, x.nom) : o
 
 function afficherSeances() {
   const aujourdhui = dateLocale();
-  const [a, m, j] = aujourdhui.split('-').map(Number);
-  const lundi = ajouterJours(aujourdhui, -((new Date(a, m - 1, j).getDay() + 6) % 7));
+  const lundi = lundiDe(aujourdhui);
   const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i));
   const semaine = etat.seances.filter((s) => s.date >= jours[0] && s.date <= jours[6]);
   const somme = (f) => semaine.reduce((t, s) => t + f(s), 0);
@@ -2664,7 +2958,7 @@ function actualiserMuscu(saisie = false) {
   if (muscuTentee) montrerErreursMuscu(controle);
   const { met } = controle.seance;
   const metRetenu = met === null ? INTENSITES[brut.intensite].met : met;
-  const poidsKg = peseeAu(dateValide(brut.date) ? brut.date : dateLocale()).poidsKg;
+  const { poidsKg } = poidsAu(dateValide(brut.date) ? brut.date : dateLocale());
   afficherBilan('muscu-bilan', [
     ['Séries', nombre(series.length), `${nombre(series.reduce((t, s) => t + s.reps, 0))} répétitions`],
     ['Volume', `${nombre(volumeKg(series))} kg`, 'répétitions × charge'],
@@ -2866,7 +3160,7 @@ function actualiserCourse() {
   const { distanceKm } = seance.course;
   const kmh = distanceKm / (seance.dureeMin / 60);
   if (courseTentee) montrerErreursCourse(erreurs);
-  const poidsKg = peseeAu(erreurs.date ? dateLocale() : seance.date).poidsKg;
+  const { poidsKg } = poidsAu(erreurs.date ? dateLocale() : seance.date);
   afficherBilan('course-bilan', [
     ['Allure', pret ? chrono(seance.dureeMin * 60 / distanceKm) : '–', pret ? `min par km, soit ${nombre(kmh, 1)} km/h` : 'distance et durée à remplir'],
     ['Dépense nette', pret ? `${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret ? `estimation à ${nombre(metSeance(seance), 1)} MET${kmh < MET_COURSE[0].kmh ? ', haute si tu as marché' : ''}` : '']
@@ -3034,6 +3328,369 @@ $('csv-valider').addEventListener('click', () => {
 });
 /* ===== FIN MODULE : IMPORT CSV DES SEANCES ===== */
 
+/* ===== DEBUT MODULE : GRAPHIQUES ===== */
+const HAUTEUR_GRAPHIQUE = 230;
+const PALIERS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+const PALIERS_ALLURE = [5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
+function svg(balise, attributs = {}, texte = '') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', balise);
+  for (const [cle, v] of Object.entries(attributs)) el.setAttribute(cle, v);
+  if (texte) el.textContent = texte;
+  return el;
+}
+/* « elements », par date croissante : { date, mesure, ligne, colonne, titre, lecture: [[valeur, nom]] }.
+   mesure = point isolé, ligne = valeur reliée (null : pas de valeur), colonne = barre depuis zéro. */
+function dessiner(id, { elements, resume, format, axe, inverse = false, reference = null, points = false }) {
+  const boite = $(id);
+  boite.setAttribute('aria-label', insecable(resume));
+  const valeurs = elements.flatMap((e) => [e.mesure, e.ligne, e.colonne]).filter((v) => v != null);
+  boite.hidden = !valeurs.length;
+  if (!valeurs.length || !boite.clientWidth) { boite.replaceChildren(); return; }
+  const colonnes = elements[0].colonne != null;
+  if (reference) valeurs.push(reference.valeur);
+  let bas = colonnes ? 0 : Math.min(...valeurs), haut = Math.max(...valeurs);
+  const paliers = inverse ? PALIERS_ALLURE : PALIERS;
+  const pas = paliers.find((p) => (haut - bas) / p <= 4) || paliers.at(-1);
+  bas = Math.floor(bas / pas + 1e-9) * pas;
+  haut = Math.ceil(haut / pas - 1e-9) * pas;
+  if (haut === bas) { haut += pas; if (!colonnes) bas -= pas; }
+  const graduations = Array.from({ length: Math.round((haut - bas) / pas) + 1 }, (_, i) => bas + i * pas);
+
+  const largeur = boite.clientWidth, h = HAUTEUR_GRAPHIQUE;
+  const marge = { haut: 26, bas: 28, gauche: Math.max(...graduations.map((g) => axe(g).length)) * 7.6 + 10, droite: 10 };
+  const duree = Math.max(1, joursEntre(elements[0].date, elements.at(-1).date));
+  const zone = largeur - marge.gauche - marge.droite;
+  const bande = zone / elements.length;
+  const x = (i) => marge.gauche + (colonnes ? bande * (i + 0.5) : elements.length === 1 ? zone / 2 : (zone - 8) * joursEntre(elements[0].date, elements[i].date) / duree + 4);
+  const y = (v) => { const part = (v - bas) / (haut - bas); return marge.haut + (inverse ? part : 1 - part) * (h - marge.haut - marge.bas); };
+
+  const dessin = svg('svg', { viewBox: `0 0 ${largeur} ${h}`, height: h, 'aria-hidden': 'true' });
+  for (const g of graduations) {
+    dessin.append(svg('line', { class: 'grille', x1: marge.gauche, x2: largeur - marge.droite, y1: y(g), y2: y(g) }), svg('text', { x: marge.gauche - 8, y: y(g) + 4, 'text-anchor': 'end' }, axe(g)));
+  }
+  /* Dates : début et fin, plus le milieu s'il reste de la place */
+  const reperes = elements.length === 1 ? [0] : elements.length > 4 && largeur > 300 ? [0, Math.floor((elements.length - 1) / 2), elements.length - 1] : [0, elements.length - 1];
+  const jourMois = (date) => { const [a, m, j] = date.split('-').map(Number); return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(duree > 330 ? { year: '2-digit' } : {}) }); };
+  const milieu = marge.gauche + zone / 2;
+  const places = reperes.map((i, n) => ({ i, x: x(i), ancre: elements.length === 1 ? 'middle' : n === 0 ? 'start' : n === reperes.length - 1 ? 'end' : 'middle' }))
+    .filter((r) => r.ancre !== 'middle' || elements.length === 1 || Math.abs(r.x - milieu) < zone * 0.18);
+  for (const r of places) dessin.append(svg('text', { x: r.ancre === 'start' ? marge.gauche : r.ancre === 'end' ? largeur - marge.droite : r.x, y: h - 6, 'text-anchor': r.ancre }, jourMois(elements[r.i].date)));
+
+  if (reference) {
+    dessin.append(svg('line', { class: 'reference', x1: marge.gauche, x2: largeur - marge.droite, y1: y(reference.valeur), y2: y(reference.valeur) }));
+  }
+  elements.forEach((e, i) => { if (e.mesure != null) dessin.append(svg('circle', { class: 'mesure', cx: x(i), cy: y(e.mesure), r: 3.5 })); });
+  if (colonnes) {
+    const l = Math.min(24, Math.max(3, bande - 2));
+    elements.forEach((e, i) => {
+      const hauteur = y(0) - y(e.colonne), r = Math.min(4, hauteur, l / 2), g = x(i) - l / 2;
+      if (hauteur > 0) dessin.append(svg('path', { class: 'colonne-barre', d: `M${g} ${y(0)}v${-(hauteur - r)}q0 ${-r} ${r} ${-r}h${l - 2 * r}q${r} 0 ${r} ${r}v${hauteur - r}z` }));
+    });
+  }
+  let trace = '', precedent = null;
+  elements.forEach((e, i) => {
+    if (e.ligne == null) return;
+    const coupe = precedent === null || (!points && joursEntre(elements[precedent].date, e.date) > FENETRE_MOYENNE);
+    trace += `${coupe ? 'M' : 'L'}${x(i).toFixed(1)} ${y(e.ligne).toFixed(1)}`;
+    precedent = i;
+  });
+  if (trace) dessin.append(svg('path', { class: 'courbe', d: trace }));
+  if (points && elements.length <= 25) elements.forEach((e, i) => dessin.append(svg('circle', { class: 'point', cx: x(i), cy: y(e.ligne), r: 5 })));
+  const nommer = (i, v) => {
+    const px = x(i), droite = px > largeur - 60, haute = y(v) - 13;
+    /* Courbe qui descend vers la fin : l'étiquette passe dessous, sinon elle la couvrirait. */
+    const voisins = elements.filter((e, n) => e.ligne != null && n !== i && px - x(n) < 75 && px >= x(n)).map((e) => y(e.ligne));
+    const dessous = haute < 12 || (voisins.some((v2) => v2 < y(v) - 4) && y(v) + 30 < h - marge.bas);
+    dessin.append(svg('text', { class: 'fin', x: droite ? largeur - marge.droite : px, y: dessous ? y(v) + 24 : haute, 'text-anchor': droite ? 'end' : px < marge.gauche + 40 ? 'start' : 'middle' }, insecable(format(v))));
+  };
+  if (precedent !== null) {
+    if (!points || elements.length > 25) dessin.append(svg('circle', { class: 'point', cx: x(precedent), cy: y(elements[precedent].ligne), r: 5 }));
+    nommer(precedent, elements[precedent].ligne);
+  } else if (colonnes) {
+    const max = elements.reduce((t, e, i) => (e.colonne > elements[t].colonne ? i : t), 0);
+    nommer(max, elements[max].colonne);
+  }
+  if (reference) dessin.append(svg('text', { class: 'nom-reference', x: marge.gauche + 6, y: y(reference.valeur) + (y(reference.valeur) > h / 2 ? -7 : 17) }, insecable(reference.nom)));
+
+  /* Lecture au doigt, à la souris ou aux flèches du clavier */
+  const viseur = svg('line', { class: 'viseur-x', y1: marge.haut - 6, y2: h - marge.bas, visibility: 'hidden' });
+  dessin.append(viseur);
+  const bulle = creer('div');
+  bulle.className = 'bulle';
+  bulle.hidden = true;
+  bulle.setAttribute('role', 'status');
+  boite.replaceChildren(dessin, bulle);
+  let actif = null;
+  const cacher = () => { actif = null; bulle.hidden = true; viseur.setAttribute('visibility', 'hidden'); };
+  const montrer = (i) => {
+    actif = i;
+    const e = elements[i];
+    bulle.replaceChildren(creer('span', e.titre), ...e.lecture.map(([valeur, nom]) => creer('div', '', creer('strong', valeur), creer('span', nom))));
+    bulle.hidden = false;
+    bulle.style.left = Math.max(0, Math.min(largeur - bulle.offsetWidth, x(i) + (x(i) > largeur / 2 ? -bulle.offsetWidth - 12 : 12))) + 'px';
+    for (const cle of ['x1', 'x2']) viseur.setAttribute(cle, x(i));
+    viseur.setAttribute('visibility', 'visible');
+  };
+  const viser = (evt) => {
+    const cible = evt.clientX - boite.getBoundingClientRect().left;
+    montrer(elements.reduce((t, _, i) => (Math.abs(x(i) - cible) < Math.abs(x(t) - cible) ? i : t), 0));
+  };
+  boite.onpointerdown = viser;
+  boite.onpointermove = viser;
+  boite.onpointerleave = (evt) => { if (evt.pointerType === 'mouse') cacher(); };
+  boite.onblur = cacher;
+  boite.onkeydown = (evt) => {
+    if (evt.key === 'Escape') cacher();
+    if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
+    evt.preventDefault();
+    montrer(actif === null ? elements.length - 1 : Math.max(0, Math.min(elements.length - 1, actif + (evt.key === 'ArrowLeft' ? -1 : 1))));
+  };
+}
+function remplirTableau(id, titres, lignes) {
+  const rangee = (balise, cellules) => creer('tr', '', ...cellules.map((c) => (c instanceof Node ? creer('td', '', c) : creer(balise, c))));
+  $(id).replaceChildren(creer('thead', '', rangee('th', titres)), creer('tbody', '', ...lignes.map((l) => rangee('td', l))));
+}
+/* ===== FIN MODULE : GRAPHIQUES ===== */
+
+/* ===== DEBUT MODULE : VUE BILAN ===== */
+let periodePoids = 90;
+let suiviChoisi = null;
+let poidsAConfirmer = null; /* pesée très différente de la précédente : à valider une seconde fois */
+
+function afficherBilanDuJour() {
+  const date = dateLocale();
+  afficherEnergie(date);
+  afficherPoids(date);
+  afficherRecalage(date);
+  afficherProgression();
+  const { dernierExport } = etat.reglages;
+  const anciennete = joursEntre(dernierExport || etat.profils[0].depuis, date);
+  $('bloc-sauvegarde').hidden = anciennete < (dernierExport ? 30 : 7);
+  ecrire('sauvegarde-texte', `${dernierExport ? `Dernière sauvegarde il y a ${compter(anciennete, 'jour', 'jours')}.` : 'Tes données ne sont sauvegardées nulle part ailleurs.'} Si tu perds ton téléphone ou vides le navigateur, elles disparaissent.`);
+}
+
+function afficherEnergie(date) {
+  const { base, horsSportKcal, correctionKcal, seancesKcal, depenseKcal, cible } = bilanCible(date);
+  const mangeKcal = totaliser(lignesDu(date)).kcal;
+  const horsSport = horsSportKcal + correctionKcal;
+  const repos = Math.min(base.kcal, horsSport);
+  ecrire('bilan-titre', "Mangé aujourd'hui");
+  ecrire('bilan-kcal', nombre(mangeKcal));
+  const ecart = mangeKcal - depenseKcal, reste = cible.kcal - mangeKcal;
+  ecrire('bilan-detail', !mangeKcal ? `Rien au journal pour l'instant. Ta cible est de ${nombre(cible.kcal)} kcal.`
+    : `${reste >= 0 ? `Il te reste ${nombre(reste)} kcal` : `Tu dépasses de ${nombre(-reste)} kcal`} pour ta cible de ${nombre(cible.kcal)}. Mangé moins dépensé : ${signe(ecart)} kcal, la dépense étant comptée sur la journée entière.`);
+
+  const echelle = Math.max(mangeKcal, depenseKcal, cible.kcal);
+  const barre = (parts) => {
+    const b = creer('div', '', ...parts.filter(([v]) => v > 0).map(([v, classe]) => { const i = creer('i'); i.className = classe; i.style.width = (v / echelle) * 100 + '%'; return i; }));
+    b.className = 'barre';
+    b.setAttribute('aria-hidden', 'true');
+    return b;
+  };
+  const repere = creer('span');
+  repere.className = 'repere';
+  repere.style.left = `min(${(cible.kcal / echelle) * 100}%, 100% - 2px)`;
+  const piste = creer('div', '', barre([[mangeKcal, 'base']]), repere);
+  piste.className = 'piste-mange piste';
+  $('balance').replaceChildren(
+    creer('div', '', creer('p', '', creer('span', 'Mangé'), creer('span', `cible ${nombre(cible.kcal)}`)), piste),
+    creer('div', '', creer('p', '', creer('span', 'Dépensé, environ'), creer('span', `${nombre(depenseKcal)} kcal`)), barre([[repos, 'base'], [horsSport - repos, 'activite'], [seancesKcal, 'seances']]))
+  );
+  $('balance-legende').replaceChildren(...[['Repos', repos, '--barre-base'], ['Activité', horsSport - repos, '--barre-activite'], ['Séances', seancesKcal, '--barre-seances']].map(([nom, v, couleur]) => {
+    const dt = creer('dt', nom);
+    dt.style.setProperty('--c', `var(${couleur})`);
+    return creer('div', '', dt, creer('dd', nombre(v)));
+  }));
+
+  /* Sept derniers jours terminés, sans les jours vides ou à moitié notés */
+  const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(date, -1 - i)).map((jour) => ({ mange: totaliser(lignesDu(jour)).kcal, b: bilanCible(jour) })).filter((x) => x.mange >= PART_JOUR_COMPLET * x.b.base.kcal);
+  const moyenne = (f) => jours.reduce((t, x) => t + f(x), 0) / jours.length;
+  ecrire('bilan-semaine', jours.length
+    ? `Sur les 7 jours précédents, ${compter(jours.length, 'jour noté', 'jours notés')} : ${nombre(moyenne((x) => x.mange))} kcal mangées et ${nombre(moyenne((x) => x.b.depenseKcal))} dépensées en moyenne, soit ${signe(moyenne((x) => x.mange - x.b.depenseKcal))} par jour.`
+    : 'La moyenne de la semaine apparaîtra après une journée notée en entier.');
+}
+
+function afficherPoids(date) {
+  const { pesees } = etat;
+  const profil = profilAu(date);
+  const moyenne = moyenne7(pesees, date);
+  const recentes = pesees.filter((p) => p.date > ajouterJours(date, -7) && p.date <= date).length;
+  const base28 = pesees.filter((p) => p.date > ajouterJours(date, -JOURS_RECALAGE) && p.date <= date);
+  const assez = base28.length >= PESEES_MIN_INDICE && joursEntre(base28[0].date, base28.at(-1).date) >= JOURS_INDICE - 1;
+  const parSemaine = assez ? regression(base28.map((p) => [joursEntre(base28[0].date, p.date), p.poidsKg])).pente * 7 : null;
+  const poids = poidsAu(date).poidsKg;
+  const vise = profil.poidsCibleKg;
+  afficherBilan('poids-valeurs', [
+    moyenne === null ? ['Dernière pesée', nombre(peseeAu(date).poidsKg, 1) + ' kg', dateCourte(peseeAu(date).date)] : ['Moyenne', nombre(moyenne, 1) + ' kg', `7 jours, ${compter(recentes, 'pesée', 'pesées')}`],
+    ['Tendance', parSemaine === null ? '?' : signe(parSemaine, 2) + ' kg', parSemaine === null ? 'dès 14 jours de pesées' : 'par semaine'],
+    vise === null ? ['Depuis le début', signe(poids - pesees[0].poidsKg, 1) + ' kg', dateCourte(pesees[0].date)] : ['Reste', nombre(Math.abs(vise - poids), 1) + ' kg', `pour ${nombre(vise, 1)} kg`]
+  ]);
+  $('pesee-date').max = date;
+  if (!$('pesee-date').value) $('pesee-date').value = date;
+
+  for (const b of $('poids-periode').children) b.setAttribute('aria-pressed', String(Number(b.dataset.jours) === periodePoids));
+  const visibles = pesees.filter((p) => p.date <= date && (!periodePoids || p.date > ajouterJours(date, -periodePoids)));
+  const elements = visibles.map((p) => ({ date: p.date, mesure: p.poidsKg, ligne: moyenne7(pesees, p.date) }));
+  for (const e of elements) {
+    e.titre = dateCourte(e.date);
+    e.lecture = [[nombre(e.mesure, 1) + ' kg', 'pesée'], ...(e.ligne === null ? [] : [[nombre(e.ligne, 1) + ' kg', 'moyenne sur 7 jours']])];
+  }
+  const kg = elements.map((e) => e.mesure);
+  const proche = vise !== null && kg.length && vise > Math.min(...kg) - 3 && vise < Math.max(...kg) + 3; /* sinon la courbe serait écrasée */
+  dessiner('poids-graphique', {
+    elements, format: (v) => nombre(v, 1) + ' kg', axe: (v) => nombre(v, 1), reference: proche ? { valeur: vise, nom: `Visé : ${nombre(vise, 1)} kg` } : null,
+    resume: `Poids, ${compter(elements.length, 'pesée', 'pesées')}${elements.length ? `, de ${nombre(kg[0], 1)} à ${nombre(kg.at(-1), 1)} kg` : ''}. Flèches gauche et droite pour lire chaque pesée.`
+  });
+  $('poids-legende').hidden = !elements.length;
+  const rapide = parSemaine !== null && parSemaine < -PERTE_RAPIDE * poids;
+  ecrire('poids-aide', !elements.length ? 'Aucune pesée sur cette période.'
+    : rapide ? `Tu perds plus de 1 % de ton poids par semaine. À ce rythme, le risque de perdre du muscle augmente : vise ${nombre(PERTE_RAPIDE * poids, 1)} kg par semaine au plus. La première semaine d'un déficit fait exception, car elle retire surtout de l'eau.`
+      : "Pèse-toi le matin à jeun, au moins 3 fois par semaine. Ta cible suit la moyenne sur 7 jours, qui atténue les variations d'eau.");
+  remplirTableau('poids-tableau', ['Date', 'Pesée', 'Moyenne', ''], [...elements].reverse().map((e) => {
+    const b = creer('button', '×');
+    b.type = 'button';
+    b.className = 'retirer';
+    b.setAttribute('aria-label', `Supprimer la pesée du ${dateLisible(e.date)}`);
+    b.addEventListener('click', () => {
+      if (etat.pesees.length === 1) { annoncer('Garde au moins une pesée : le calcul en a besoin'); return; }
+      changerListe('pesees', etat.pesees.filter((p) => p.date !== e.date), 'Pesée supprimée');
+    });
+    return [dateCourte(e.date), nombre(e.mesure, 1) + ' kg', e.ligne === null ? '' : nombre(e.ligne, 1) + ' kg', b];
+  }));
+}
+for (const b of $('poids-periode').children) b.addEventListener('click', () => { periodePoids = Number(b.dataset.jours); afficherPoids(dateLocale()); });
+
+function oublierConfirmation() {
+  poidsAConfirmer = null;
+  ecrire('pesee-valider', 'Noter la pesée');
+  signalerPesee('');
+}
+function signalerPesee(message, champ = 'pesee-poids') {
+  ecrire('err-pesee', message);
+  for (const id of ['pesee-poids', 'pesee-date']) if (message && id === champ) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+}
+for (const id of ['pesee-poids', 'pesee-date']) $(id).addEventListener('input', oublierConfirmation);
+$('form-pesee').addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  const date = $('pesee-date').value, poidsKg = lireNombre($('pesee-poids').value);
+  const erreurPoids = poidsKg === null ? 'Indique ton poids.' : erreurNombre('poidsKg', poidsKg);
+  if (erreurPoids) { signalerPesee(erreurPoids); $('pesee-poids').focus(); return; }
+  if (!dateValide(date)) { signalerPesee('Cette date est incomplète.', 'pesee-date'); return; }
+  if (date > dateLocale()) { signalerPesee('Cette date est à venir : note la pesée le jour même.', 'pesee-date'); return; }
+  const proche = etat.pesees.filter((p) => p.date !== date).reduce((t, p) => (!t || Math.abs(joursEntre(p.date, date)) < Math.abs(joursEntre(t.date, date)) ? p : t), null);
+  const cle = `${date} ${poidsKg}`;
+  if (proche && Math.abs(joursEntre(proche.date, date)) <= 14 && Math.abs(proche.poidsKg - poidsKg) > SAUT_POIDS_KG && poidsAConfirmer !== cle) {
+    signalerPesee(`${nombre(Math.abs(proche.poidsKg - poidsKg), 1)} kg d'écart avec la pesée du ${dateLisible(proche.date)} (${nombre(proche.poidsKg, 1)} kg). Si c'est exact, appuie encore.`);
+    poidsAConfirmer = cle;
+    ecrire('pesee-valider', 'Confirmer cette pesée');
+    return;
+  }
+  const remplacee = etat.pesees.some((p) => p.date === date);
+  const liste = [...etat.pesees.filter((p) => p.date !== date), { date, poidsKg }].sort((a, b) => a.date.localeCompare(b.date));
+  if (!changerListe('pesees', liste, remplacee ? 'Pesée remplacée' : 'Pesée notée')) return;
+  oublierConfirmation();
+  $('pesee-poids').value = '';
+  $('pesee-date').value = dateLocale();
+  document.activeElement.blur();
+});
+
+let recalageAffiche = null;
+function afficherRecalage(date) {
+  const a = analyserRecalage(date);
+  const correction = correctionAu(date);
+  recalageAffiche = a;
+  $('recalage-actions').hidden = a.etape !== 'propose';
+  $('recalage-retirer').hidden = correction === 0;
+  const kg = (v) => nombre(v, 1) + ' kg';
+  let texte, suite;
+  if (a.etape === 'attente') {
+    texte = `Ta dépense est estimée par une formule, qui peut se tromper d'environ 10 %. En comparant ta balance à ce que tu manges, l'application la corrige.`;
+    suite = `Premier indice après ${JOURS_INDICE} jours, correction proposée après ${JOURS_RECALAGE}. Tu en es à ${compter(a.jours, 'jour', 'jours')}. Note tous tes repas et pèse-toi au moins 3 fois par semaine.`;
+  } else if (a.etape === 'incomplet') {
+    texte = 'Il manque des données pour comparer ta balance à la prévision.';
+    suite = `Sur les ${a.utiles} derniers jours : ${compter(a.notes, 'jour noté', 'jours notés')} au journal sur ${a.besoin.notes} nécessaires, ${compter(a.pesees, 'pesée', 'pesées')} sur ${a.besoin.pesees}.${a.etendueCourte ? ' Tes pesées sont trop rapprochées : répartis-les sur toute la période.' : ''} Un jour compte s'il atteint la moitié de ton métabolisme de base.`;
+  } else {
+    const ecartKg = a.observeKg - a.prevuKg, margeKg = a.margeKcal * a.utiles / KCAL_PAR_KG_CORPOREL;
+    const constat = `Tendance de tes pesées sur ${a.utiles} jours : ${kg(a.observeKg)}. Prévision d'après tes repas et tes séances : ${kg(a.prevuKg)}.`;
+    const dansLaMarge = Math.abs(ecartKg) <= margeKg;
+    if (a.etape === 'indice') {
+      texte = `Premier indice. ${constat}`;
+      suite = `Écart de ${signe(ecartKg, 1)} kg, pour une marge d'erreur de ± ${kg(margeKg)}. ${a.eau ? "Tu as changé d'écart il y a peu : une partie vient de l'eau. " : ''}Ta cible ne change pas : la correction se décide après ${JOURS_RECALAGE} jours, tu en es à ${a.jours}.`;
+    } else if (a.etape === 'stable') {
+      texte = `Aucune correction utile. ${constat}`;
+      suite = `L'écart correspond à ${signe(a.ecartKcal)} kcal par jour, avec une marge de ± ${nombre(a.margeKcal)}. L'estimation actuelle convient.`;
+    } else {
+      const { actuel, nouveau } = a;
+      texte = `${constat} Ta dépense réelle semble plus ${a.changementKcal > 0 ? 'haute' : 'basse'} que l'estimation.`;
+      suite = `Écart mesuré : ${signe(a.ecartKcal)} kcal par jour, à ± ${nombre(a.margeKcal)} près. Correction proposée : ${signe(a.changementKcal)} kcal, réduite selon cette marge. Ta cible hors séances passerait de ${nombre(actuel.cible.kcal)} à ${nombre(nouveau.cible.kcal)} kcal${nouveau.cible.plancherActif ? ', le minimum fixé par ton métabolisme de base' : ''}. ${dansLaMarge ? "L'écart reste dans la marge d'erreur : attendre une semaine de plus est raisonnable." : a.changementKcal < 0 ? "Des aliments oubliés au journal donnent le même résultat : la correction les compense aussi." : 'Des quantités surestimées au journal donnent le même résultat.'}`;
+      ecrire('recalage-accepter', Math.round(nouveau.cible.kcal) === Math.round(actuel.cible.kcal) ? 'Corriger ma dépense' : `Passer à ${nombre(nouveau.cible.kcal)} kcal`);
+    }
+  }
+  if (correction) {
+    suite += ` Correction en cours : ${signe(correction)} kcal par jour.`;
+    if (changementFormule(date) > etat.calibrages.at(-1).date) suite += " Tu as changé ton activité ou ta masse grasse depuis : retire la correction si les deux font double emploi.";
+  }
+  ecrire('recalage-texte', texte);
+  ecrire('recalage-suite', suite);
+}
+function deciderRecalage(statut, message) {
+  const date = dateLocale();
+  const a = recalageAffiche;
+  const mesure = statut === 'retire' ? { debut: date, fin: date, poidsPrevuKg: poidsAu(date).poidsKg, poidsObserveKg: poidsAu(date).poidsKg, correctionKcal: 0 }
+    : { debut: a.debut, fin: a.fin, poidsPrevuKg: arrondir(a.prevuKg), poidsObserveKg: arrondir(a.observeKg), correctionKcal: a.correctionKcal };
+  changerListe('calibrages', [...etat.calibrages, { id: nouvelId(), date, ...mesure, statut }], message);
+}
+$('recalage-accepter').addEventListener('click', () => deciderRecalage('accepte', 'Cible corrigée'));
+$('recalage-refuser').addEventListener('click', () => deciderRecalage('refuse', `Cible gardée, nouvel examen dans ${JOURS_RECALAGE} jours`));
+$('recalage-retirer').addEventListener('click', () => deciderRecalage('retire', 'Correction retirée'));
+
+function afficherProgression() {
+  const suivis = suivisPossibles();
+  for (const id of ['progression-champ', 'progression-valeurs', 'progression-graphique', 'progression-details']) $(id).hidden = !suivis.length;
+  if (!suivis.length) { ecrire('progression-aide', 'Note une séance : tes charges, tes allures et tes totaux par semaine apparaîtront ici.'); return; }
+  const suivi = suivis.find((x) => x.cle === suiviChoisi) || suivis[0];
+  $('progression-choix').replaceChildren(...[...new Set(suivis.map((x) => x.groupe))].map((g) => {
+    const groupe = creer('optgroup', '', ...suivis.filter((x) => x.groupe === g).map((x) => { const o = creer('option', x.nom); o.value = x.cle; return o; }));
+    groupe.label = g;
+    return groupe;
+  }));
+  $('progression-choix').value = suivi.cle;
+
+  const { points, format, inverse } = suivi;
+  const dernier = points.at(-1), premier = points[0];
+  const mieux = (a, b) => (inverse ? a.valeur < b.valeur : a.valeur > b.valeur);
+  const record = points.reduce((t, x) => (mieux(x, t) ? x : t));
+  const enColonnes = suivi.genre === 'colonnes';
+  if (enColonnes) {
+    const finies = points.slice(0, -1);
+    afficherBilan('progression-valeurs', [
+      ['Cette semaine', format(dernier.valeur), dernier.detail],
+      ['Moyenne', finies.length ? format(finies.reduce((t, x) => t + x.valeur, 0) / finies.length) : '?', finies.length ? compter(finies.length, 'semaine', 'semaines') : 'dès 1 semaine'],
+      ['Maximum', format(record.valeur), 'sem. du ' + dateCourte(record.date).replace(/^\S+ /, '')]
+    ]);
+  } else {
+    const ecart = dernier.valeur - premier.valeur;
+    const evolution = inverse ? `${ecart <= 0 ? '−' : '+'}${chrono(Math.abs(ecart))}` : `${signe(ecart, 1)}${suivi.mesure === '1RM estimé' ? ' kg' : ''}`;
+    const court = (v) => (inverse ? chrono(v) : format(v));
+    afficherBilan('progression-valeurs', [
+      ['Dernière fois', court(dernier.valeur), dateCourte(dernier.date)],
+      ['Record', court(record.valeur), dateCourte(record.date)],
+      ['Évolution', points.length > 1 ? evolution : '?', points.length > 1 ? 'depuis le ' + dateCourte(premier.date).replace(/^\S+ /, '') : 'dès 2 séances']
+    ]);
+  }
+  const titre = (x) => (enColonnes ? 'Semaine du ' + dateCourte(x.date).replace(/^\S+ /, '') : dateCourte(x.date));
+  dessiner('progression-graphique', {
+    elements: points.map((x) => ({ date: x.date, [enColonnes ? 'colonne' : 'ligne']: x.valeur, titre: titre(x), lecture: [[format(x.valeur), x.detail]] })),
+    format, axe: suivi.axe, inverse, points: !enColonnes,
+    resume: `${suivi.nom}, ${suivi.mesure.toLowerCase()} : ${format(premier.valeur)} au début, ${format(dernier.valeur)} à la fin. Flèches gauche et droite pour lire chaque valeur.`
+  });
+  ecrire('progression-aide', suivi.note);
+  remplirTableau('progression-tableau', [enColonnes ? 'Semaine du' : 'Date', suivi.mesure, 'Détail'], [...points].reverse().slice(0, 60).map((x) => [enColonnes ? dateCourte(x.date).replace(/^\S+ /, '') : dateCourte(x.date), format(x.valeur), x.detail]));
+}
+$('progression-choix').addEventListener('change', () => { suiviChoisi = $('progression-choix').value; afficherProgression(); });
+$('sauvegarde-exporter').addEventListener('click', async () => { await exporter(); afficherBilanDuJour(); });
+/* ===== FIN MODULE : VUE BILAN ===== */
+
 /* ===== DEBUT MODULE : VUE PROFIL ===== */
 $('choix-activite').append(...NIVEAUX_ACTIVITE.map((n) => {
   const radio = creer('input');
@@ -3062,7 +3719,7 @@ function remplirFormulaire() {
   f.poidsKg.value = String(pesee.poidsKg).replace('.', ',');
   f.masseGrassePct.value = profil.masseGrassePct === null ? '' : String(profil.masseGrassePct).replace('.', ',');
   f.facteurActivite.value = String(profil.facteurActivite);
-  ecrire('aide-poids', `Pesée du ${dateLisible(pesee.date)}. Changer le poids enregistre une pesée du jour.`);
+  ecrire('aide-poids', `Pesée du ${dateLisible(pesee.date)}. Changer le poids enregistre une pesée du jour. Pour tes pesées régulières, passe par le Bilan.`);
 }
 
 function afficherErreurs(erreurs) {
@@ -3179,12 +3836,12 @@ $('alerte-telecharger').addEventListener('click', () => telecharger('suivi-illis
 /* ===== FIN MODULE : VUE DONNEES (EXPORT ET IMPORT JSON) ===== */
 
 /* ===== DEBUT MODULE : NAVIGATION ET DEMARRAGE ===== */
-const ECRANS = ['journal', 'seances', 'estimation', 'profil', 'donnees'];
-const EXIGENT_PROFIL = ['journal', 'seances', 'estimation'];
+const ECRANS = ['bilan', 'journal', 'seances', 'estimation', 'profil', 'donnees'];
+const EXIGENT_PROFIL = ['bilan', 'journal', 'seances', 'estimation'];
 
 function montrerEcran(nom) {
   if (EXIGENT_PROFIL.includes(nom) && !etat.profils.length) nom = 'profil';
-  const partie = nom === 'journal' || nom === 'seances' ? nom : 'reglages';
+  const partie = ['bilan', 'journal', 'seances'].includes(nom) ? nom : 'reglages';
   $('entete-reglages').hidden = partie !== 'reglages';
   for (const b of document.querySelectorAll('.barre-bas button')) {
     if (b.dataset.partie === partie) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -3195,6 +3852,7 @@ function montrerEcran(nom) {
     if (b.dataset.ecran === nom) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (b.dataset.ecran === 'estimation') b.disabled = !etat.profils.length;
   }
+  if (nom === 'bilan') afficherBilanDuJour();
   if (nom === 'journal') afficherJournal();
   if (nom === 'seances') { seancesVisibles = SEANCES_PAR_PAGE; afficherSeances(); }
   if (nom === 'estimation') afficherEstimation();
@@ -3224,6 +3882,14 @@ document.addEventListener('visibilitychange', () => {
   if (!$('ecran-estimation').hidden) afficherEstimation();
   if (!$('ecran-journal').hidden) afficherJournal();
   if (!$('ecran-seances').hidden) afficherSeances();
+  if (!$('ecran-bilan').hidden) afficherBilanDuJour();
+});
+/* Rotation du téléphone : les graphiques se redessinent à la nouvelle largeur. */
+let largeurConnue = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === largeurConnue) return; /* le clavier ne change que la hauteur */
+  largeurConnue = innerWidth;
+  if (!$('ecran-bilan').hidden) afficherBilanDuJour();
 });
 
 chargerEtat();
