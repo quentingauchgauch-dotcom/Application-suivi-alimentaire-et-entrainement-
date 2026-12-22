@@ -17,7 +17,7 @@
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `dejeuner`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
-| `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe` | 3 |
+| `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (4, 5, 6 ou 8), `allegee`, `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte) | 3, plan |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -48,13 +48,42 @@ Texte libre, relu à chaque affichage. Une ligne « jour : séance », puis une 
 Mardi : Haut du corps
 Développé couché : 3 × 10 à 60 kg
 Tractions : 4 × 6 PDC
-Dimanche : Sortie longue
+Jeudi : Force
+Squat : 3 × 6-8 à 80 kg, +5 kg
+Dimanche : Sortie longue 12 km, 300 m D+
 ```
 
 - `2 × 20 kg` se lit comme deux disques, soit 40 kg. `3 × 10 × 60 kg` se lit comme 3 séries de 10 à 60 kg.
-- Une séance sans exercice est une course si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
+- `6-8` est la plage de répétitions, `+5 kg` la marge de progression, `12 km` la distance de départ.
+- Une séance sans exercice est une course si elle porte une distance, ou si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
 - Une séance prévue est faite quand une séance du même nom est notée dans la semaine.
-- Préremplissage : dernière performance, sauf si le programme a été modifié depuis. Ce qui n'est pas précisé reste vide.
+- Préremplissage : charge de l'objectif. Les répétitions visées sont en gris dans le champ et ne comptent pas tant qu'elles ne sont pas saisies.
+
+## Plan sur plusieurs semaines
+
+Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et des séances notées : corriger une séance passée change la suite. Chaque exercice est suivi par nom de séance, donc le même exercice peut progresser différemment dans deux séances.
+
+**Musculation (double progression)**
+
+| Séance faite | Objectif suivant |
+|---|---|
+| Toutes les séries au maximum de la plage | Charge + marge, répétitions au minimum |
+| Toutes les séries dans la plage | Même charge, une répétition de plus par série |
+| Une série sous le minimum | Même charge, à refaire |
+| Deux fois de suite sous le minimum | Charge − 10 % |
+| Séries manquantes, ou séance non notée | Même objectif, reporté |
+| Plus de 28 jours sans l'exercice | Charge − 10 % |
+
+- La charge réellement soulevée sert de base, même si elle diffère de l'objectif. S'il y a plus de séries que prévu, les plus lourdes comptent. En dégressif, seule la première série décide.
+- Sans précision dans le programme : 3 séries ; 6 à 10 répétitions pour les gros mouvements à la barre et les tractions, 8 à 12 pour les machines et haltères, 10 à 15 pour l'isolation. Marge : 1 kg sous 10 kg, 2 kg sous 40 kg, puis 2,5 kg, et 5 kg dès 80 kg pour le bas du corps. Ces valeurs sont des choix de départ, modifiables par exercice.
+
+**Course**
+
+- Distance tenue à 95 % ou plus : marge choisie (5 % par défaut), une fois par semaine. Sinon, distance reportée. Le dénivelé suit en proportion.
+- Fractionné, VMA, seuil, tempo : distance gardée.
+- Plafond : 10 % de plus que la plus longue course des 30 derniers jours, d'après [Frandsen et coll., 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110). Aucune course depuis 30 jours : 70 % de la distance.
+
+**Cycle** : 6 semaines par défaut, puis un nouveau cycle démarre avec les objectifs atteints. Dernière semaine allégée, facultative : environ moitié des séries en bas de la plage, 60 % des distances, sans effet sur la progression.
 
 ## Dépense des séances
 
@@ -97,6 +126,7 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
 | Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
+| Plan (fenêtre de Séances) | Une semaine par page : objectif et variation par exercice, réalisé des semaines passées, prévision des suivantes ; réglages du cycle et de chaque exercice | Plan |
 | Bilan | Mangé, dépensé et reste du jour ; pesées et moyenne sur 7 jours ; recalage ; progression des charges, des allures et des totaux par semaine | 4 |
 
 Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
