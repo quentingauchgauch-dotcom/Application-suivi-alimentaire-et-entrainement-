@@ -11,13 +11,17 @@
 
 | Liste | Champs | Lot |
 |---|---|---|
-| racine | `application`, `version` (schéma : 1), `reglages.dernierExport` | 1 |
-| `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `ecartPct`, `protGKg`, `lipGKg` | 1 |
+| racine | `application`, `version` (schéma : 2), `reglages.dernierExport` | 1 |
+| `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien`), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` | `id`, `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG`, `fibresG` }, `source` { `type`, `ref` } | 2 |
 | `journal[]` | `id`, `date`, `repas`, `alimentId`, `quantite`, copie figée de `nom`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom`, `dureeMin`, `met`, `metSource`, puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } } ou `course` { `distanceKm`, `deniveleM` } | 3 |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal`, `statut` (`propose`, `accepte`, `refuse`) | 4 |
+
+Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
+
+La date d'arrivée est toujours recalculée, jamais enregistrée. `dateCible` est la date souhaitée.
 
 Le journal copie les valeurs au moment de la saisie : corriger un aliment ne réécrit pas les jours passés.
 
@@ -26,25 +30,25 @@ Le journal copie les valeurs au moment de la saisie : corriger un aliment ne ré
 | Écran | Contenu | Lot |
 |---|---|---|
 | Profil | Formulaire : sexe, âge, taille, poids, masse grasse, activité | 1 |
-| Estimation | Cible, écart, macros, détail du calcul, marge d'erreur | 1 |
-| Données | Export et import JSON (import CSV à partir du lot 2) | 1 |
+| Estimation | Cible, écart, objectif, poids visé et date d'arrivée, macros, détail du calcul, marge d'erreur | 1 |
+| Données | Export et import JSON | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
-| Aliments | Recherche, saisie, import CSV | 2 |
+| Aliments | Recherche, saisie | 2 |
 | Séances | Liste, saisie musculation, saisie course, import CSV | 3 |
 | Bilan | Mangé, dépensé, reste du jour | 4 |
 | Progression | Pesées, tendance sur 7 jours, charges et allures, recalage | 4 |
 
 Navigation finale, en bas de l'écran : Bilan, Journal, Séances, Progression, Réglages. Réglages regroupera Estimation, Profil et Données.
 
-## Formats CSV proposés
+## Décisions prises
+
+- Pas d'import CSV pour les aliments.
+- Recalage : première indication après 14 jours sans changer la cible, ajustement proposé après 28 jours, toujours soumis à validation.
+- Course et trail : le dénivelé positif (`deniveleM`, facultatif) compte dans la dépense.
+
+## Format CSV proposé pour les séances (lot 3)
 
 UTF-8, séparateur `;`, décimales avec virgule ou point, première ligne = en-têtes.
-
-**`aliments.csv`** : valeurs pour 100 g ou 100 ml. `source` est obligatoire.
-
-```csv
-nom;marque;unite;kcal;proteines;glucides;lipides;fibres;source
-```
 
 **`seances.csv`** : une ligne par série de musculation, ou une ligne par course. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance.
 

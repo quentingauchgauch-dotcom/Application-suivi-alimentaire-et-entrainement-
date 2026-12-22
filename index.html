@@ -173,7 +173,8 @@ fieldset { border: 0; }
 .sur-champ h1 { font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--champ-encre-2); }
 .cible { margin-top: 2px; font-size: clamp(68px, 22vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
 .cible small { font-size: 22px; font-weight: 600; letter-spacing: 0; margin-left: 6px; }
-.sous-cible { margin-top: 8px; font-size: 16px; color: var(--champ-encre-2); }
+.but { margin-top: 12px; font-size: 19px; line-height: 1.35; font-weight: 700; }
+.sous-cible { margin-top: 4px; font-size: 16px; color: var(--champ-encre-2); }
 .energie { position: relative; margin-top: 26px; padding-top: 30px; }
 .energie .barre { display: flex; gap: 2px; height: 24px; }
 .energie .barre i { display: block; height: 100%; }
@@ -186,8 +187,7 @@ fieldset { border: 0; }
 .legendes dt::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
 .legendes dd { font-size: 19px; font-weight: 700; }
 .sur-champ .tete-curseur { margin-top: 26px; }
-.graduations { position: relative; height: 20px; margin: 0 66px; font-size: 13px; color: var(--champ-encre-2); }
-.graduations span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.graduations { display: flex; justify-content: space-between; margin: 0 52px; font-size: 13px; color: var(--champ-encre-2); }
 .sur-champ .message { margin-top: 18px; }
 
 .barre-macros { display: flex; gap: 2px; height: 24px; }
@@ -208,6 +208,23 @@ fieldset { border: 0; }
 .etapes strong span { white-space: nowrap; }
 .etapes p { margin-top: 2px; font-size: 15px; color: var(--encre-2); overflow-wrap: anywhere; }
 /* ===== FIN MODULE : STYLES - ESTIMATION ===== */
+
+/* ===== DEBUT MODULE : STYLES - OBJECTIF ===== */
+.choix.deux.court label { grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 8px; font-size: 15px; line-height: 1.25; }
+@media (max-width: 359px) { .choix.deux.court { grid-template-columns: minmax(0, 1fr); } }
+.champ input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
+.arrivee { font-size: 26px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; }
+.frise { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; text-align: center; }
+.frise li { position: relative; font-size: 13px; line-height: 1.3; color: var(--encre-2); }
+.frise strong { display: block; padding-bottom: 26px; font-size: 16px; color: var(--encre); }
+.frise li::before { content: ""; position: absolute; top: 32px; left: -50%; width: 100%; height: 2px; background: var(--action); }
+.frise li:first-child::before { display: none; }
+.frise li::after {
+  content: ""; position: absolute; top: 28px; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%;
+  background: var(--action); box-shadow: 0 0 0 2px var(--fond);
+}
+.frise li:last-child::after { top: 24px; left: calc(50% - 9px); width: 18px; height: 18px; background: var(--repere); }
+/* ===== FIN MODULE : STYLES - OBJECTIF ===== */
 
 /* ===== DEBUT MODULE : STYLES - DONNEES ===== */
 .inventaire div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--trait); }
@@ -243,6 +260,7 @@ fieldset { border: 0; }
     <div class="colonne">
       <h1>Cible estimée, jour sans séance</h1>
       <p class="cible"><span id="cible-kcal"></span><small>kcal</small></p>
+      <p class="but" id="cible-but"></p>
       <p class="sous-cible" id="cible-rythme"></p>
 
       <div class="energie">
@@ -255,16 +273,54 @@ fieldset { border: 0; }
         <div style="--c:var(--barre-activite)"><dt>Activité hors sport</dt><dd id="energie-activite-kcal"></dd></div>
       </dl>
 
-      <div class="tete-curseur"><label for="ecart">Écart à la dépense</label><output id="ecart-valeur" for="ecart"></output></div>
-      <div class="curseur">
-        <button type="button" data-pas="-1" data-pour="ecart" aria-label="Diminuer l'écart">−</button>
-        <input type="range" id="ecart" data-champ="ecartPct" min="-20" max="15" step="1">
-        <button type="button" data-pas="1" data-pour="ecart" aria-label="Augmenter l'écart">+</button>
+      <div id="bloc-ecart">
+        <div class="tete-curseur"><label for="ecart">Écart à la dépense</label><output id="ecart-valeur" for="ecart"></output></div>
+        <div class="curseur">
+          <button type="button" data-pas="-1" data-pour="ecart" aria-label="Diminuer l'écart">−</button>
+          <input type="range" id="ecart" data-champ="ecartPct" min="-20" max="15" step="1">
+          <button type="button" data-pas="1" data-pour="ecart" aria-label="Augmenter l'écart">+</button>
+        </div>
+        <div class="graduations" aria-hidden="true"><span id="ecart-gauche"></span><span id="ecart-droite"></span></div>
       </div>
-      <div class="graduations" aria-hidden="true"><span style="left:0">Perte</span><span style="left:57.14%">Maintien</span><span style="left:100%">Prise</span></div>
       <p class="message" id="avis-plancher" role="status" hidden></p>
     </div>
   </div>
+
+  <!-- ===== DEBUT MODULE : SECTION OBJECTIF ===== -->
+  <div class="bande">
+    <form class="colonne pile" id="form-objectif" novalidate>
+      <h2>Ton objectif</h2>
+      <fieldset>
+        <legend class="lisible-seul-lecteur">Type d'objectif</legend>
+        <div class="choix deux court" id="choix-objectif"></div>
+        <p class="aide" id="objectif-detail"></p>
+      </fieldset>
+      <div class="grille-2" id="bloc-poids-vise">
+        <div class="champ">
+          <label for="poidsCibleKg">Poids visé (kg)</label>
+          <input id="poidsCibleKg" inputmode="decimal" autocomplete="off" aria-describedby="err-poidsCibleKg">
+          <p class="erreur" id="err-poidsCibleKg"></p>
+        </div>
+        <div class="champ">
+          <label for="dateCible">Pour le</label>
+          <input id="dateCible" type="date" aria-describedby="err-dateCible aide-date">
+          <p class="erreur" id="err-dateCible"></p>
+          <p class="aide" id="aide-date">Facultatif. Règle l'écart pour arriver à cette date.</p>
+        </div>
+      </div>
+      <div class="pile" id="projection" hidden>
+        <p class="arrivee" id="projection-arrivee"></p>
+        <ol class="frise" id="frise" aria-label="Étapes prévues"></ol>
+        <div class="message" id="avis-date" role="status" hidden>
+          <p id="avis-date-texte"></p>
+          <button type="button" class="bouton second" id="caler-date" hidden></button>
+        </div>
+        <p class="discret" id="projection-marge"></p>
+      </div>
+      <p class="message" id="avis-objectif" role="status" hidden></p>
+    </form>
+  </div>
+  <!-- ===== FIN MODULE : SECTION OBJECTIF ===== -->
 
   <div class="bande">
     <div class="colonne pile">
@@ -309,7 +365,7 @@ fieldset { border: 0; }
     <div class="colonne pile">
       <h2>Des estimations, à vérifier sur la balance</h2>
       <p id="fiabilite"></p>
-      <p class="discret">Le rythme en kg par semaine suppose 7 700 kcal par kg de poids. Cette approximation surestime la perte quand le régime dure.</p>
+      <p class="discret">Le rythme et la date supposent 7 700 kcal par kg de poids. Le corps réduit aussi ses dépenses pendant un régime&nbsp;: la fin est souvent plus lente que prévu.</p>
     </div>
   </div>
 </section>
@@ -394,7 +450,7 @@ fieldset { border: 0; }
 'use strict';
 
 /* ===== DEBUT MODULE : CONFIGURATION ===== */
-const VERSION_SCHEMA = 1;
+const VERSION_SCHEMA = 2; /* 2 : ajout du type d'objectif, du poids visé et de la date souhaitée */
 const CLE_STOCKAGE = 'suivi.etat';
 const CLE_ILLISIBLE = 'suivi.illisible';
 
@@ -403,13 +459,28 @@ const BORNES = {
   age: { min: 18, max: 100 },
   tailleCm: { min: 120, max: 230 },
   poidsKg: { min: 30, max: 300 },
+  poidsCibleKg: { min: 30, max: 300 },
   masseGrassePct: { min: 3, max: 60 },
   facteurActivite: { min: 1.2, max: 1.5 },
   ecartPct: { min: -20, max: 15 },
   protGKg: { min: 1.6, max: 2.2 },
   lipGKg: { min: 0.8, max: 1.5 }
 };
-const OBJECTIF_PAR_DEFAUT = { ecartPct: 0, protGKg: 1.8, lipGKg: 1 };
+/* min et max : plage du curseur d'écart. ecartPct et protGKg : valeurs proposées au choix de l'objectif. */
+const OBJECTIFS = {
+  perte: { nom: 'Perte de graisse', min: -20, max: -1, ecartPct: -15, protGKg: 2, poidsVise: true,
+    detail: 'Déficit calorique, avec des protéines hautes et de la musculation pour préserver le muscle.' },
+  prise: { nom: 'Prise de muscle', min: 1, max: 15, ecartPct: 10, protGKg: 1.8, poidsVise: true,
+    detail: 'Surplus modéré. Une partie du poids pris sera de la graisse.' },
+  recomposition: { nom: 'Recomposition', min: -10, max: 0, ecartPct: -5, protGKg: 2, poidsVise: false,
+    detail: 'Perdre de la graisse et gagner du muscle à poids presque stable. Les charges et le tour de taille renseignent mieux que la balance.' },
+  maintien: { nom: 'Maintien', min: 0, max: 0, ecartPct: 0, protGKg: 1.8, poidsVise: false,
+    detail: 'Manger autant que tu dépenses, pour garder ton poids.' }
+};
+const OBJECTIF_PAR_DEFAUT = { objectif: 'maintien', poidsCibleKg: null, dateCible: null, ecartPct: 0, protGKg: 1.8, lipGKg: 1 };
+const IMC_MINIMUM = 18.5;
+const PART_MAIGRE = 0.25;
+const HORIZON_JOURS = 1825;
 const KCAL_PAR_G = { proteines: 4, glucides: 4, lipides: 9 };
 const KCAL_PAR_KG_CORPOREL = 7700;
 const INCERTITUDE = 0.10;
@@ -474,6 +545,41 @@ function calculerJour({ profil, age, poidsKg, seances = [] }) {
   const kgParSemaine = (cible.kcal - depenseKcal) * 7 / KCAL_PAR_KG_CORPOREL;
   return { base, horsSportKcal, seancesKcal, depenseKcal, cible, macros, kgParSemaine };
 }
+
+/* Projection jour par jour vers le poids visé, sans les séances. La dépense est recalculée à chaque nouveau poids.
+   Avec Katch-McArdle, un quart du poids perdu ou pris est supposé maigre (PART_MAIGRE).
+   « biais » : dépense réelle divisée par la dépense estimée. Renvoie jours = null si le poids visé n'est jamais atteint. */
+function projeterPoids({ profil, age, poidsKg, biais = 1 }) {
+  const sens = Math.sign(profil.poidsCibleKg - poidsKg);
+  const maigreInitialKg = profil.masseGrassePct == null ? null : poidsKg * (1 - profil.masseGrassePct / 100);
+  const masseGrasseA = (p) => (maigreInitialKg === null ? null : (1 - (maigreInitialKg + PART_MAIGRE * (p - poidsKg)) / p) * 100);
+  const courbe = [poidsKg];
+  let poids = poidsKg;
+  while (sens !== 0 && (profil.poidsCibleKg - poids) * sens > 1e-9) {
+    const base = metabolismeBase({ sexe: profil.sexe, age, tailleCm: profil.tailleCm, poidsKg: poids, masseGrassePct: masseGrasseA(poids) });
+    const depenseKcal = base.kcal * profil.facteurActivite;
+    const bilan = calculerCible({ baseKcal: base.kcal, depenseKcal, ecartPct: profil.ecartPct }).kcal - depenseKcal * biais;
+    if (bilan * sens < 1 || courbe.length > HORIZON_JOURS) return { jours: null, courbe, masseGrasseFinalePct: null };
+    poids += bilan / KCAL_PAR_KG_CORPOREL;
+    courbe.push(poids);
+  }
+  return { jours: courbe.length - 1, courbe, masseGrasseFinalePct: masseGrasseA(profil.poidsCibleKg) };
+}
+
+/* Écart le plus doux qui atteint le poids visé en « jours ». Si aucun n'y parvient : le plus doux des plus rapides. */
+function ecartPourDelai({ profil, age, poidsKg, jours }) {
+  const { min, max } = OBJECTIFS[profil.objectif];
+  const doux = profil.objectif === 'perte' ? max : min;
+  const pas = profil.objectif === 'perte' ? -1 : 1;
+  let meilleur = null;
+  for (let e = doux; e >= min && e <= max; e += pas) {
+    const projection = projeterPoids({ profil: { ...profil, ecartPct: e }, age, poidsKg });
+    if (projection.jours === null) continue;
+    if (projection.jours <= jours) return { possible: true, ecartPct: e, jours: projection.jours };
+    if (!meilleur || projection.jours < meilleur.jours) meilleur = { possible: false, ecartPct: e, jours: projection.jours, poidsADate: projection.courbe[jours] };
+  }
+  return meilleur;
+}
 /* ===== FIN MODULE : CALCUL ===== */
 
 /* ===== DEBUT MODULE : DATES ET FORMATS ===== */
@@ -488,6 +594,19 @@ function dateValide(texte) {
 }
 function anneesEntieres(debut, fin) {
   return Math.max(0, Number(fin.slice(0, 4)) - Number(debut.slice(0, 4)) - (fin.slice(5) < debut.slice(5) ? 1 : 0));
+}
+function ajouterJours(texte, jours) {
+  const [a, m, j] = texte.split('-').map(Number);
+  return dateLocale(new Date(a, m - 1, j + jours));
+}
+/* Calcul en UTC : les changements d'heure ne faussent pas le nombre de jours. */
+function joursEntre(debut, fin) {
+  return Math.round((Date.parse(fin + 'T00:00:00Z') - Date.parse(debut + 'T00:00:00Z')) / 86400000);
+}
+function dureeLisible(jours) {
+  if (jours < 14) return compter(jours, 'jour', 'jours');
+  if (jours < 180) return compter(Math.round(jours / 7), 'semaine', 'semaines');
+  return `${nombre(jours / 30.44)} mois`;
 }
 function dateLisible(texte) {
   const [a, m, j] = texte.split('-').map(Number);
@@ -520,7 +639,8 @@ const LIBELLES = {
   facteurActivite: { le: "Le facteur d'activité", unite: '', exemple: '1,4' },
   ecartPct: { le: "L'écart", unite: '%', exemple: '-10' },
   protGKg: { le: "L'apport en protéines", unite: 'g/kg', exemple: '1,8' },
-  lipGKg: { le: "L'apport en lipides", unite: 'g/kg', exemple: '1' }
+  lipGKg: { le: "L'apport en lipides", unite: 'g/kg', exemple: '1' },
+  poidsCibleKg: { le: 'Le poids visé', unite: 'kg', exemple: '70' }
 };
 
 /* Renvoie un message d'erreur, ou '' si la valeur est acceptée. */
@@ -563,12 +683,42 @@ function validerFormulaire(brut) {
   return { valeurs, erreurs };
 }
 
+/* Poids visé face au poids actuel. Renvoie un message, ou '' si l'objectif est accepté. */
+function erreurPoidsCible({ objectif, poidsCibleKg, poidsKg, tailleCm }) {
+  const m = erreurNombre('poidsCibleKg', poidsCibleKg);
+  if (m) return m;
+  if (objectif === 'perte' && poidsCibleKg >= poidsKg) return `Pour une perte, vise moins que ton poids actuel (${nombre(poidsKg, 1)} kg).`;
+  if (objectif === 'prise' && poidsCibleKg <= poidsKg) return `Pour une prise, vise plus que ton poids actuel (${nombre(poidsKg, 1)} kg).`;
+  const metres = tailleCm / 100;
+  if (objectif === 'perte' && poidsCibleKg / metres ** 2 < IMC_MINIMUM) {
+    const minimum = Math.ceil(IMC_MINIMUM * metres ** 2 * 10) / 10;
+    return `Trop bas pour ta taille : l'IMC passerait sous ${nombre(IMC_MINIMUM, 1)}, seuil de maigreur. Minimum : ${nombre(minimum, 1)} kg.`;
+  }
+  return '';
+}
+function erreurDateCible(date, aujourdhui) {
+  if (!dateValide(date)) return 'Cette date est incomplète.';
+  if (date <= aujourdhui) return 'Choisis une date à venir.';
+  if (joursEntre(aujourdhui, date) > HORIZON_JOURS) return 'Choisis une date dans les 5 prochaines années.';
+  return '';
+}
+
+/* Version 1 -> 2 : le type d'objectif se déduit de l'écart déjà réglé. */
+function migrer(e) {
+  if (e.version >= 2 || !Array.isArray(e.profils)) return e;
+  const profils = e.profils.map((p) => p && {
+    ...p, objectif: p.ecartPct < 0 ? 'perte' : p.ecartPct > 0 ? 'prise' : 'maintien', poidsCibleKg: null, dateCible: null
+  });
+  return { ...e, version: 2, profils };
+}
+
 /* Contrôle complet d'un état lu (stockage ou import). Lève une erreur au premier problème. */
 function verifierEtat(e) {
   const refuser = (message) => { throw new Error(message); };
   if (!e || typeof e !== 'object' || e.application !== 'suivi') refuser("Ce fichier n'est pas une sauvegarde de cette application.");
   if (!Number.isInteger(e.version) || e.version < 1) refuser('La version de la sauvegarde est illisible.');
   if (e.version > VERSION_SCHEMA) refuser("Cette sauvegarde vient d'une version plus récente de l'application. Mets l'application à jour.");
+  e = migrer(e);
   for (const liste of ['profils', 'pesees', 'aliments', 'journal', 'seances', 'calibrages']) {
     if (!Array.isArray(e[liste])) refuser(`La liste « ${liste} » manque dans la sauvegarde.`);
   }
@@ -583,6 +733,13 @@ function verifierEtat(e) {
       const m = erreurNombre(champ, p[champ]);
       if (m) refuser(ou + m);
     }
+    const o = Object.hasOwn(OBJECTIFS, p.objectif) ? OBJECTIFS[p.objectif] : refuser(ou + 'objectif inconnu.');
+    if (p.ecartPct < o.min || p.ecartPct > o.max) refuser(`${ou}l'écart ne correspond pas à l'objectif « ${o.nom} ».`);
+    if (p.poidsCibleKg !== null) {
+      const m = erreurNombre('poidsCibleKg', p.poidsCibleKg);
+      if (m) refuser(ou + m);
+    }
+    if (p.dateCible !== null && !dateValide(p.dateCible)) refuser(ou + 'date souhaitée invalide.');
     if (p.masseGrassePct !== null) {
       const m = erreurNombre('masseGrassePct', p.masseGrassePct);
       if (m) refuser(ou + m);
@@ -734,6 +891,7 @@ function afficherEstimation() {
   ecrire('cible-kcal', nombre(cible.kcal));
   const rythme = Math.abs(j.kgParSemaine) < 0.005 ? 'poids stable' : `${signe(j.kgParSemaine, 2)} kg par semaine`;
   ecrire('cible-rythme', `Dépense estimée ${nombre(j.depenseKcal)} kcal. En théorie : ${rythme}.`);
+  const projection = afficherObjectif({ profil, age, poidsKg, date });
 
   /* Barre d'énergie */
   const echelle = j.depenseKcal * 1.18;
@@ -747,7 +905,13 @@ function afficherEstimation() {
   ecrire('energie-activite-kcal', signe(activiteKcal) + ' kcal');
 
   /* Curseurs */
+  const plage = OBJECTIFS[profil.objectif];
+  $('bloc-ecart').hidden = plage.min === plage.max;
+  $('ecart').min = plage.min;
+  $('ecart').max = plage.max;
   $('ecart').value = profil.ecartPct;
+  ecrire('ecart-gauche', plage.min < 0 ? 'Plus rapide' : 'Plus doux');
+  ecrire('ecart-droite', plage.min < 0 ? 'Plus doux' : 'Plus rapide');
   ecrire('ecart-valeur', signe(profil.ecartPct) + ' %');
   $('ecart').setAttribute('aria-valuetext', signe(profil.ecartPct) + ' %');
   $('prot').value = profil.protGKg;
@@ -797,10 +961,12 @@ function afficherEstimation() {
     etape('Cible', nombre(cible.kcal) + ' kcal',
       `${nombre(j.depenseKcal)} × (1 ${profil.ecartPct < 0 ? '−' : '+'} ${Math.abs(profil.ecartPct)} %) = ${nombre(cible.brute)}`,
       ...(cible.plancherActif ? [`Relevée au métabolisme de base : ${nombre(base.kcal)}`] : [])),
+    ...(projection && projection.jours ? [etape('Arrivée au poids visé', dureeLisible(projection.jours),
+      `Simulation jour par jour de ${nombre(poidsKg, 1)} à ${nombre(profil.poidsCibleKg, 1)} kg : écart du jour ÷ 7 700, puis nouveau calcul de la dépense au nouveau poids. Les séances ne sont pas comptées.`)] : []),
     etape('Glucides', nombre(m.glucG) + ' g',
       `(${nombre(cible.kcal)} − ${nombre(m.protG)} g de protéines × 4 − ${nombre(m.lipG)} g de lipides × 9) ÷ 4`)
   );
-  ecrire('fiabilite', `Pour environ 2 adultes sur 10, davantage en cas d'obésité, la formule se trompe de plus de 10 %. Avec une marge de 10 %, ta dépense se situe entre ${nombre(j.depenseKcal * (1 - INCERTITUDE))} et ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal. Après 14 jours de pesées, l'application comparera la prévision à ton poids réel et proposera un ajustement (lot 4).`);
+  ecrire('fiabilite', `Pour environ 2 adultes sur 10, davantage en cas d'obésité, la formule se trompe de plus de 10 %. Avec une marge de 10 %, ta dépense se situe entre ${nombre(j.depenseKcal * (1 - INCERTITUDE))} et ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal. L'application comparera la prévision à tes pesées : première indication après 14 jours, ajustement proposé après 28 jours (lot 4).`);
 }
 
 function reglerObjectif(curseur, definitif) {
@@ -822,6 +988,143 @@ for (const bouton of document.querySelectorAll('.curseur button')) {
 }
 /* ===== FIN MODULE : VUE ESTIMATION ===== */
 
+/* ===== DEBUT MODULE : VUE OBJECTIF ===== */
+$('choix-objectif').append(...Object.entries(OBJECTIFS).map(([cle, o]) => {
+  const radio = creer('input');
+  radio.type = 'radio';
+  radio.name = 'objectif';
+  radio.value = cle;
+  return creer('label', '', radio, creer('span', o.nom));
+}));
+
+/* Affiche la section et renvoie la projection, ou null s'il n'y a pas de poids visé à atteindre. */
+function afficherObjectif({ profil, age, poidsKg, date }) {
+  const o = OBJECTIFS[profil.objectif];
+  $('form-objectif').elements.objectif.value = profil.objectif;
+  ecrire('objectif-detail', o.detail);
+  $('bloc-poids-vise').hidden = !o.poidsVise;
+  $('dateCible').min = ajouterJours(date, 1);
+  $('projection').hidden = true;
+  $('avis-objectif').hidden = true;
+  if (!o.poidsVise) { ecrire('cible-but', o.nom); return null; }
+  if (profil.poidsCibleKg === null) { ecrire('cible-but', `${o.nom} : indique ton poids visé plus bas`); return null; }
+
+  const but = nombre(profil.poidsCibleKg, 1) + ' kg';
+  const reste = (profil.poidsCibleKg - poidsKg) * (profil.objectif === 'perte' ? -1 : 1);
+  if (reste <= 0) {
+    ecrire('cible-but', `${o.nom} : ${but} atteints`);
+    ecrire('avis-objectif', `Objectif atteint : tu es à ${nombre(poidsKg, 1)} kg pour ${but} visés. Choisis « Maintien », ou un nouveau poids visé.`);
+    $('avis-objectif').hidden = false;
+    return null;
+  }
+
+  const projection = projeterPoids({ profil, age, poidsKg });
+  if (projection.jours === null) {
+    ecrire('cible-but', `${o.nom} : ${nombre(poidsKg, 1)} → ${but}`);
+    ecrire('avis-objectif', `Avec cet écart, ${but} demanderaient plus de 5 ans. Augmente l'écart ou choisis une étape plus proche.`);
+    $('avis-objectif').hidden = false;
+    return null;
+  }
+  const arrivee = ajouterJours(date, projection.jours);
+  ecrire('cible-but', `${o.nom} : ${nombre(poidsKg, 1)} → ${but} vers le ${dateLisible(arrivee)}`);
+  $('projection').hidden = false;
+  ecrire('projection-arrivee', `${but} vers le ${dateLisible(arrivee)}, dans ${dureeLisible(projection.jours)}`);
+
+  /* Frise : cinq repères à intervalles de temps égaux */
+  const format = projection.jours > 300 ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' };
+  $('frise').replaceChildren(...[0, 0.25, 0.5, 0.75, 1].map((part) => {
+    const jour = Math.round(projection.jours * part);
+    const [a, m, j] = ajouterJours(date, jour).split('-').map(Number);
+    const poids = part === 1 ? profil.poidsCibleKg : projection.courbe[jour];
+    return creer('li', '', creer('strong', nombre(poids, 1)), new Date(a, m - 1, j).toLocaleDateString('fr-FR', format));
+  }));
+
+  /* Date souhaitée */
+  $('avis-date').hidden = profil.dateCible === null;
+  if (profil.dateCible !== null) {
+    const delai = joursEntre(date, profil.dateCible);
+    const souhait = dateLisible(profil.dateCible);
+    const conseil = delai > 0 ? ecartPourDelai({ profil, age, poidsKg, jours: delai }) : null;
+    const retard = projection.jours - delai;
+    let texte;
+    if (!conseil) texte = `La date souhaitée (${souhait}) est passée. Choisis-en une autre.`;
+    else if (!conseil.possible) texte = `Le ${souhait} est trop proche. Dans les limites de l'application, compte au plus tôt le ${dateLisible(ajouterJours(date, conseil.jours))}. À la date souhaitée, tu serais vers ${nombre(conseil.poidsADate, 1)} kg.${conseil.ecartPct === profil.ecartPct ? " L'écart est réglé au plus rapide." : ''}`;
+    else if (retard > 0) texte = `Avec cet écart, tu arrives ${dureeLisible(retard)} après le ${souhait}.`;
+    else texte = `Compatible avec ta date du ${souhait}${retard < 0 ? `, avec ${dureeLisible(-retard)} d'avance` : ''}.`;
+    ecrire('avis-date-texte', texte);
+    $('caler-date').hidden = !conseil || conseil.ecartPct === profil.ecartPct;
+    if (conseil) ecrire('caler-date', `Régler l'écart à ${signe(conseil.ecartPct)} %`);
+  }
+
+  /* Marge : la même assiette, avec une dépense réelle 10 % plus haute ou plus basse que l'estimation */
+  const extremes = [1 - INCERTITUDE, 1 + INCERTITUDE].map((biais) => projeterPoids({ profil, age, poidsKg, biais }).jours);
+  const [tot, tard] = profil.objectif === 'perte' ? [extremes[1], extremes[0]] : extremes;
+  const fin = tard === null ? "le poids visé pourrait ne jamais être atteint à cette cible" : `l'arrivée peut glisser jusqu'au ${dateLisible(ajouterJours(date, tard))}`;
+  const gras = projection.masseGrasseFinalePct === null ? '' : ` Masse grasse estimée à l'arrivée : ${nombre(projection.masseGrasseFinalePct)} %, si un quart du poids ${profil.objectif === 'perte' ? 'perdu' : 'pris'} est de la masse maigre.`;
+  ecrire('projection-marge', `Date indicative. Avec une erreur de 10 % sur ta dépense, elle peut avancer au ${dateLisible(ajouterJours(date, tot))}, mais ${fin}. Tes pesées permettront de corriger.${gras}`);
+  return projection;
+}
+
+function remplirObjectif() {
+  const profil = profilAu(dateLocale());
+  for (const id of ['poidsCibleKg', 'dateCible']) signalerErreur(id, '');
+  $('poidsCibleKg').value = profil && profil.poidsCibleKg !== null ? String(profil.poidsCibleKg).replace('.', ',') : '';
+  $('dateCible').value = (profil && profil.dateCible) || '';
+}
+function signalerErreur(id, message) {
+  ecrire('err-' + id, message);
+  if (message) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+}
+
+/* Avec un poids visé et une date à venir, l'écart se règle pour tenir la date, dans les limites. */
+function calerSurDate() {
+  const date = dateLocale();
+  const profil = profilAu(date);
+  const jours = profil.dateCible ? joursEntre(date, profil.dateCible) : 0;
+  if (profil.poidsCibleKg === null || jours <= 0) return;
+  const conseil = ecartPourDelai({ profil, age: ageAu(profil, date), poidsKg: peseeAu(date).poidsKg, jours });
+  if (conseil) modifierProfil({ ecartPct: conseil.ecartPct });
+}
+
+/* Réglages quittés pendant la session : revenir à un objectif choisi par erreur ne perd rien. */
+const reglagesParObjectif = {};
+for (const radio of document.querySelectorAll('input[name=objectif]')) {
+  radio.addEventListener('change', () => {
+    const { objectif, ecartPct, protGKg, poidsCibleKg, dateCible } = profilAu(dateLocale());
+    reglagesParObjectif[objectif] = { ecartPct, protGKg, poidsCibleKg, dateCible };
+    const o = OBJECTIFS[radio.value];
+    modifierProfil({ objectif: radio.value, ...(reglagesParObjectif[radio.value] || { ecartPct: o.ecartPct, protGKg: o.protGKg, poidsCibleKg: null, dateCible: null }) });
+    enregistrerEtat();
+    remplirObjectif();
+    afficherEstimation();
+  });
+}
+$('poidsCibleKg').addEventListener('change', () => {
+  const date = dateLocale();
+  const profil = profilAu(date);
+  const v = lireNombre($('poidsCibleKg').value);
+  const message = v === null ? '' : erreurPoidsCible({ objectif: profil.objectif, poidsCibleKg: v, poidsKg: peseeAu(date).poidsKg, tailleCm: profil.tailleCm });
+  signalerErreur('poidsCibleKg', message);
+  if (message) return;
+  modifierProfil({ poidsCibleKg: v });
+  calerSurDate();
+  enregistrerEtat();
+  afficherEstimation();
+});
+$('dateCible').addEventListener('change', () => {
+  const v = $('dateCible').value || null;
+  const message = v === null ? '' : erreurDateCible(v, dateLocale());
+  signalerErreur('dateCible', message);
+  if (message) return;
+  modifierProfil({ dateCible: v });
+  calerSurDate();
+  enregistrerEtat();
+  afficherEstimation();
+});
+$('caler-date').addEventListener('click', () => { calerSurDate(); enregistrerEtat(); afficherEstimation(); });
+$('form-objectif').addEventListener('submit', (evt) => { evt.preventDefault(); document.activeElement.blur(); });
+/* ===== FIN MODULE : VUE OBJECTIF ===== */
+
 /* ===== DEBUT MODULE : VUE PROFIL ===== */
 $('choix-activite').append(...NIVEAUX_ACTIVITE.map((n) => {
   const radio = creer('input');
@@ -836,6 +1139,7 @@ const formulaire = $('form-profil');
 const CHAMPS_FORMULAIRE = ['sexe', 'age', 'tailleCm', 'poidsKg', 'masseGrassePct', 'facteurActivite'];
 
 function remplirFormulaire() {
+  remplirObjectif();
   const date = dateLocale();
   const profil = profilAu(date);
   formulaire.reset();
