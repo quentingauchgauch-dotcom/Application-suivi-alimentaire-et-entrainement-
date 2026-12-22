@@ -12,10 +12,10 @@
 | Liste | Champs | Lot |
 |---|---|---|
 | racine | `application`, `version` (schéma : 2), `reglages.dernierExport` | 1 |
-| `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien`), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
+| `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien` ; affichés « Perte de graisse », « Prise de masse », « Prise de muscle et perte de graisse », « Maintien »), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
-| `aliments[]` | `id`, `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG`, `fibresG` }, `source` { `type`, `ref` } | 2 |
-| `journal[]` | `id`, `date`, `repas`, `alimentId`, `quantite`, copie figée de `nom`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
+| `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
+| `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `dejeuner`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom`, `dureeMin`, `met`, `metSource`, puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } } ou `course` { `distanceKm`, `deniveleM` } | 3 |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal`, `statut` (`propose`, `accepte`, `refuse`) | 4 |
 
@@ -25,6 +25,18 @@ La date d'arrivée est toujours recalculée, jamais enregistrée. `dateCible` es
 
 Le journal copie les valeurs au moment de la saisie : corriger un aliment ne réécrit pas les jours passés.
 
+## Sources des valeurs nutritionnelles
+
+| Source | Usage | Accès |
+|---|---|---|
+| Anses, table Ciqual 2025, 3 484 aliments, [doi:10.57745/RDMHWY](https://doi.org/10.57745/RDMHWY), Licence Ouverte | Aliments bruts et courants, pour 100 g de partie comestible. Énergie selon le règlement UE 1169/2011, protéines N × 6,25 : la règle des étiquettes | Intégrée à la page, hors ligne |
+| [Open Food Facts](https://fr.openfoodfacts.org), base collaborative, licence ODbL | Produits emballés, par nom ou code-barres. Le mot ou le code est envoyé à leur site | En ligne, sur demande |
+| Saisie personnelle | Étiquette recopiée à la main | Hors ligne |
+
+- Une valeur absente reste inconnue : elle est affichée « ? » et le total du jour est signalé incomplet.
+- « traces » et « < 0,5 » sont affichés tels quels et comptés 0 dans les totaux.
+- Un aliment sans énergie connue ne peut pas entrer au journal sans saisie de l'étiquette.
+
 ## Écrans
 
 | Écran | Contenu | Lot |
@@ -33,12 +45,12 @@ Le journal copie les valeurs au moment de la saisie : corriger un aliment ne ré
 | Estimation | Cible, écart, objectif, poids visé et date d'arrivée, macros, détail du calcul, marge d'erreur | 1 |
 | Données | Export et import JSON | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
-| Aliments | Recherche, saisie | 2 |
+| Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
 | Séances | Liste, saisie musculation, saisie course, import CSV | 3 |
 | Bilan | Mangé, dépensé, reste du jour | 4 |
 | Progression | Pesées, tendance sur 7 jours, charges et allures, recalage | 4 |
 
-Navigation finale, en bas de l'écran : Bilan, Journal, Séances, Progression, Réglages. Réglages regroupera Estimation, Profil et Données.
+Navigation en bas de l'écran : Journal et Réglages (Estimation, Profil, Données). Séances s'ajoutera au lot 3, Bilan et Progression au lot 4.
 
 ## Décisions prises
 

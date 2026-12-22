@@ -1,34 +1,12 @@
-/* Tests du lot 1. Lancer : node tests/lot1.cjs (Playwright et Chromium requis).
-   Les valeurs attendues ont été calculées à la main, indépendamment du code. */
-const path = require('path');
+/* Tests du lot 1 : profil, calculs, objectif, sauvegarde. Lancer : node tests/lot1.cjs */
 const fs = require('fs');
-const { chromium } = require('playwright');
-
-const PAGE = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const { chromium, court, verifier, terminer, ouvrirPage } = require('./commun.cjs');
 const captures = process.env.CAPTURES;
-const lignes = [];
-let echecs = 0;
-const court = (v) => (typeof v === 'string' ? v : JSON.stringify(v)).replace(/[\u202f\u00a0]/g, ' ');
-const abrege = (v) => (court(v).length > 160 ? court(v).slice(0, 80) + ' [...]' : court(v)); /* affichage seulement */
-function verifier(entree, attendu, obtenu, tolerance = 0.005) {
-  const ok = typeof attendu === 'number' ? Math.abs(attendu - obtenu) <= tolerance : court(attendu) === court(obtenu);
-  if (!ok) echecs++;
-  lignes.push(`| ${lignes.length + 1} | ${entree} | ${abrege(attendu)} | ${typeof obtenu === 'number' ? Number(obtenu.toFixed(4)) : abrege(obtenu)} | ${ok ? 'OK' : 'ECHEC'} |`);
-}
 
 (async () => {
   const navigateur = await chromium.launch();
-  const ouvrir = async (options = {}, avant) => {
-    const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', acceptDownloads: true, ...options });
-    const p = await ctx.newPage();
-    p.erreurs = [];
-    p.on('pageerror', (e) => p.erreurs.push(e.message));
-    p.on('console', (m) => m.type() === 'error' && p.erreurs.push(m.text()));
-    if (avant) await avant(p, ctx);
-    await p.goto(PAGE);
-    if (captures) await p.addStyleTag({ content: '#annonce { display: none }' });
-    return p;
-  };
+  const ouvrir = (contexte = {}, avant) => ouvrirPage(navigateur, { contexte, avant, captures });
+  const reglages = (p) => p.click('[data-partie=reglages]');
   const remplir = async (p, { sexe, age, taille, poids, mg = '', activite }) => {
     if (sexe) await p.check(`input[name=sexe][value=${sexe}]`);
     await p.fill('#age', age); await p.fill('#tailleCm', taille); await p.fill('#poidsKg', poids); await p.fill('#masseGrassePct', mg);
@@ -129,6 +107,7 @@ function verifier(entree, attendu, obtenu, tolerance = 0.005) {
   await regler(p, 'ecart', -10);
   if (captures) { await p.screenshot({ path: captures + '/2-estimation.png', fullPage: true }); }
   await p.reload();
+  await reglages(p);
   verifier('Rechargement : cible conservée', '2 180', await texte(p, 'cible-kcal'));
 
   await p.click('[data-ecran=profil]');
@@ -168,10 +147,10 @@ function verifier(entree, attendu, obtenu, tolerance = 0.005) {
   const p3 = await ouvrir({}, (x) => x.clock.install({ time: new Date(2026, 0, 10, 23, 30) }));
   await remplir(p3, { sexe: 'femme', age: '40', taille: '165', poids: '60', activite: 1.3 });
   verifier('Enregistrement à 23 h 30 : date de la pesée', '2026-01-10', (await stocke(p3)).pesees[0].date);
-  await p3.clock.setFixedTime(new Date(2026, 1, 1, 9)); await p3.reload();
+  await p3.clock.setFixedTime(new Date(2026, 1, 1, 9)); await p3.reload(); await reglages(p3);
   await p3.check('input[name=objectif][value=perte]');
   verifier('Objectif changé le 1er février : versions du profil', [['2026-01-10', 'maintien', 0], ['2026-02-01', 'perte', -15]], (await stocke(p3)).profils.map((x) => [x.depuis, x.objectif, x.ecartPct]));
-  await p3.clock.setFixedTime(new Date(2027, 0, 10, 9)); await p3.reload();
+  await p3.clock.setFixedTime(new Date(2027, 0, 10, 9)); await p3.reload(); await reglages(p3);
   await p3.click('[data-ecran=profil]');
   verifier('Un an plus tard : âge affiché', '41', await p3.inputValue('#age'));
 
@@ -181,6 +160,7 @@ function verifier(entree, attendu, obtenu, tolerance = 0.005) {
     await x.clock.setFixedTime(new Date(2026, 11, 22, 10));
     await x.addInitScript((v1) => { if (!localStorage.getItem('suivi.etat')) localStorage.setItem('suivi.etat', v1); }, JSON.stringify(V1));
   });
+  await reglages(p6);
   const saisir = async (id, v) => { await p6.fill('#' + id, v); await p6.dispatchEvent('#' + id, 'change'); };
   verifier('Données de la 1re version du lot 1 : reprises sans perte', ['2 059', 'Perte de graisse : indique ton poids visé plus bas', false], [court(await texte(p6, 'cible-kcal')), court(await texte(p6, 'cible-but')), await p6.isVisible('#alerte')]);
   await saisir('poidsCibleKg', '80');
@@ -200,10 +180,14 @@ function verifier(entree, attendu, obtenu, tolerance = 0.005) {
   await p6.click('#caler-date');
   verifier('Bouton « Régler l\'écart » après un curseur déplacé', '−20 %', await texte(p6, 'ecart-valeur'));
   await p6.check('input[name=objectif][value=prise]');
-  verifier('Passage à « Prise de muscle » : écart, poids visé vidé', ['+10 %', ''], [court(await texte(p6, 'ecart-valeur')), await p6.inputValue('#poidsCibleKg')]);
+  verifier('Passage à « Prise de masse » : écart, poids visé vidé', ['+10 %', ''], [court(await texte(p6, 'ecart-valeur')), await p6.inputValue('#poidsCibleKg')]);
+  await p6.check('input[name=objectif][value=perte]');
+  await p6.check('input[name=objectif][value=recomposition]');
+  verifier('« Prise de muscle et perte de graisse » : écart, protéines, sans poids visé', ['Prise de muscle et perte de graisse', '−5 %', '2 g/kg', false], [court(await texte(p6, 'cible-but')), court(await texte(p6, 'ecart-valeur')), court(await texte(p6, 'prot-valeur')), await p6.isVisible('#poidsCibleKg')]);
   await p6.check('input[name=objectif][value=perte]');
   verifier('Retour à « Perte » : réglages retrouvés', ['−20 %', '70', '2027-01-21'], [court(await texte(p6, 'ecart-valeur')), await p6.inputValue('#poidsCibleKg'), await p6.inputValue('#dateCible')]);
   await p6.reload();
+  await reglages(p6);
   verifier('Rechargement : objectif conservé', ['70', '2027-01-21'], [await p6.inputValue('#poidsCibleKg'), await p6.inputValue('#dateCible')]);
   await p6.click('[data-ecran=profil]'); await p6.fill('#poidsKg', '69,8'); await p6.click('button[type=submit]');
   verifier('Poids passé à 69,8 kg : objectif atteint', 'Perte de graisse : 70 kg atteints', await texte(p6, 'cible-but'));
@@ -239,8 +223,6 @@ function verifier(entree, attendu, obtenu, tolerance = 0.005) {
   }
   verifier('Erreurs JavaScript sur tous les parcours', [], [p, p2, p3, p4, p5, p6].flatMap((x) => x.erreurs));
 
-  console.log('| N° | Entrée | Attendu | Obtenu | État |\n|---|---|---|---|---|\n' + lignes.join('\n'));
-  console.log(`\n${lignes.length - echecs} tests réussis sur ${lignes.length}.`);
+  terminer();
   await navigateur.close();
-  process.exit(echecs ? 1 : 0);
 })();

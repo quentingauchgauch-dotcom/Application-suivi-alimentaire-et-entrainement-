@@ -1,0 +1,528 @@
+{
+ "count": 227,
+ "hits": [
+  {
+   "code": "3250393486777",
+   "brands": [
+    "xx:Netto"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 52.0,
+    "energy-kj_100g": 224.0,
+    "fat_100g": 0.0,
+    "carbohydrates_100g": 4.1,
+    "proteins_100g": 8.9
+   },
+   "product_name": "Skyr nature 850g",
+   "product_name_fr": "Skyr nature 850g",
+   "_score": 17.355923
+  },
+  {
+   "code": "3329770077003",
+   "brands": [
+    "xx:Yoplait"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 57.0,
+    "energy-kj_100g": 241.0,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 3.6,
+    "proteins_100g": 9.5
+   },
+   "product_name": "Skyr nature 0%",
+   "product_name_fr": "Skyr nature 0%",
+   "_score": 17.303425
+  },
+  {
+   "code": "3250393483998",
+   "brands": [
+    "xx:Netto"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 53.9,
+    "energy-kj_100g": 225.0,
+    "fat_100g": 0.1,
+    "carbohydrates_100g": 4.4,
+    "proteins_100g": 8.6
+   },
+   "product_name": "Skyr nature 450g",
+   "product_name_fr": "Skyr nature 450g",
+   "_score": 16.967422
+  },
+  {
+   "code": "3023290032282",
+   "brands": [
+    "xx:Siggi's"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 140.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 52.0,
+    "energy-kj_100g": 221.0,
+    "fat_100g": 0.0,
+    "carbohydrates_100g": 3.5,
+    "proteins_100g": 9.5
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 16.837418
+  },
+  {
+   "code": "3661344723290",
+   "brands": [
+    "xx:LES 2 VACHES"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 120.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 57.5,
+    "energy-kj_100g": 244.0,
+    "fat_100g": 0.2,
+    "carbohydrates_100g": 3.9,
+    "proteins_100g": 10.0
+   },
+   "product_name": "Skyr bio nature",
+   "product_name_fr": "Skyr bio nature",
+   "_score": 16.095825
+  },
+  {
+   "code": "3250392712525",
+   "brands": [
+    "xx:paturages"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 52.9,
+    "energy-kj_100g": 225.0,
+    "fat_100g": 0.1,
+    "carbohydrates_100g": 4.4,
+    "proteins_100g": 8.6
+   },
+   "product_name": "skyr nature 460g",
+   "product_name_fr": "skyr nature 460g",
+   "_score": 15.707868
+  },
+  {
+   "code": "3329770085176",
+   "brands": [
+    "xx:Yoplait"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 57.0,
+    "energy-kj_100g": 240.83,
+    "fat_100g": 0.49,
+    "carbohydrates_100g": 3.6,
+    "proteins_100g": 9.5
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 15.707868
+  },
+  {
+   "code": "3701002406407",
+   "brands": [
+    "xx:La Pâturière"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 54.0,
+    "energy-kj_100g": 228.1,
+    "fat_100g": 0.1,
+    "carbohydrates_100g": 4.2,
+    "proteins_100g": 9.0
+   },
+   "product_name": "Skyr Nature au Lait de Brebis",
+   "product_name_fr": "Skyr Nature au Lait de Brebis",
+   "_score": 15.534355
+  },
+  {
+   "code": "3250393447358",
+   "brands": [
+    "xx:Paturages"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 125.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 56.7,
+    "energy-kj_100g": 240.0,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.3,
+    "proteins_100g": 8.5
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 14.848814
+  },
+  {
+   "code": "3596710539093",
+   "brands": [
+    "xx:auchan"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 57.0,
+    "energy-kj_100g": 243.0,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.4,
+    "proteins_100g": 8.8
+   },
+   "product_name": "Skyr nature 0%nature",
+   "product_name_fr": "Skyr nature 0%nature",
+   "_score": 14.5635395
+  },
+  {
+   "code": "3033491454080",
+   "brands": [
+    "xx:danone"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 120.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 57.5,
+    "energy-kj_100g": 244.0,
+    "fat_100g": 0.2,
+    "carbohydrates_100g": 3.9,
+    "proteins_100g": 10.0
+   },
+   "product_name": "SKYR",
+   "product_name_fr": "SKYR",
+   "_score": 14.548342
+  },
+  {
+   "code": "3770014396006",
+   "brands": [
+    "xx:Puffy's"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 63.0,
+    "energy-kj_100g": 270.0,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.6,
+    "proteins_100g": 10.0
+   },
+   "product_name": "SKYR",
+   "product_name_fr": "SKYR",
+   "_score": 14.548342
+  },
+  {
+   "code": "3222477622548",
+   "brands": [
+    "xx:Casino"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 90.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 52.0,
+    "energy-kj_100g": 219.0,
+    "fat_100g": 0.0,
+    "carbohydrates_100g": 3.2,
+    "proteins_100g": 9.7
+   },
+   "product_name": "SKYR Nature",
+   "product_name_fr": "SKYR Nature",
+   "_score": 13.881493
+  },
+  {
+   "code": "5690527904001",
+   "brands": [
+    "xx:isey"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 170.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 61.0,
+    "energy-kj_100g": 257.3,
+    "fat_100g": 0.2,
+    "carbohydrates_100g": 3.7,
+    "proteins_100g": 11.0
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.881493
+  },
+  {
+   "code": "3329770073265",
+   "brands": [
+    "xx:YOPLAIT SKYR"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 56.0,
+    "energy-kj_100g": 238.0,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 3.6,
+    "proteins_100g": 9.3
+   },
+   "product_name": "Skyr",
+   "product_name_fr": "Skyr",
+   "_score": 13.405909
+  },
+  {
+   "code": "3560071563370",
+   "brands": [
+    "xx:Carrefour"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 55.0,
+    "energy-kj_100g": 234.0,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.0,
+    "proteins_100g": 9.3
+   },
+   "product_name": "Skyr",
+   "product_name_fr": "Skyr",
+   "_score": 13.405909
+  },
+  {
+   "code": "0059749969154",
+   "brands": [
+    "xx:irresistibles"
+   ],
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 80.0,
+    "energy-kj_100g": 336.285714285717,
+    "fat_100g": 2.0,
+    "carbohydrates_100g": 4.5714285714286,
+    "proteins_100g": 10.857142857143
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "0600102135251",
+   "product_name": "skyr nature",
+   "product_name_fr": "skyr nature",
+   "_score": 13.352947,
+   "nutriments": {}
+  },
+  {
+   "code": "2006050196166",
+   "brands": [
+    "xx:aldi",
+    "xx:Milsani"
+   ],
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 58.0,
+    "energy-kj_100g": 263.3,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.9,
+    "proteins_100g": 9.5
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "2007358016798",
+   "brands": [
+    "xx:light-free"
+   ],
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 56.0,
+    "energy-kj_100g": 236.6,
+    "fat_100g": 0.1,
+    "carbohydrates_100g": 3.4,
+    "proteins_100g": 10.3
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "2250394048029",
+   "brands": [
+    "xx:Pâturages"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 50.0,
+    "energy-kj_100g": 211.0,
+    "fat_100g": 0.0,
+    "carbohydrates_100g": 3.7,
+    "proteins_100g": 8.5
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "2446223016530",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 50.0,
+    "energy-kj_100g": 225.9,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 3.1,
+    "proteins_100g": 9.1
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "27021286",
+   "brands": [
+    "xx:milsani"
+   ],
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 69.0,
+    "energy-kj_100g": 302.4,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 5.7,
+    "proteins_100g": 11.0
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "2848805019357",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 50.0,
+    "energy-kj_100g": 225.9,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 3.1,
+    "proteins_100g": 9.1
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "3023290095782",
+   "brands": [
+    "xx:Siggi’s"
+   ],
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 54.0,
+    "energy-kj_100g": 229.5,
+    "fat_100g": 0.0,
+    "carbohydrates_100g": 4.0,
+    "proteins_100g": 9.5
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "3033492076854",
+   "brands": [
+    "xx:danone"
+   ],
+   "serving_quantity": 120.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 51.0,
+    "energy-kj_100g": 214.5,
+    "fat_100g": 0.1,
+    "carbohydrates_100g": 3.4,
+    "proteins_100g": 9.0
+   },
+   "product_name": "Skyr L’onctueux Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "3262970808735",
+   "brands": [
+    "xx:Alsace lait"
+   ],
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 60.0,
+    "energy-kj_100g": 271.8,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.9,
+    "proteins_100g": 10.0
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "3266191061566",
+   "brands": [
+    "xx:La Vie Claire"
+   ],
+   "product_quantity_unit": "g",
+   "serving_quantity": 100.0,
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 63.0,
+    "energy-kj_100g": 266.7,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 4.6,
+    "proteins_100g": 10.0
+   },
+   "product_name": "SKYR NATURE",
+   "product_name_fr": "SKYR NATURE",
+   "_score": 13.352947
+  },
+  {
+   "code": "3329770092136",
+   "product_quantity_unit": "g",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 56.0,
+    "energy-kj_100g": 237.8,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 3.6,
+    "proteins_100g": 9.3
+   },
+   "product_name": "Skyr nature",
+   "product_name_fr": "Skyr nature",
+   "_score": 13.352947
+  },
+  {
+   "code": "3329770092259",
+   "nutrition_data_per": "100g",
+   "nutriments": {
+    "energy-kcal_100g": 56.0,
+    "energy-kj_100g": 237.8,
+    "fat_100g": 0.5,
+    "carbohydrates_100g": 3.6,
+    "proteins_100g": 9.3
+   },
+   "product_name": "Skyr Nature",
+   "product_name_fr": "Skyr Nature",
+   "_score": 13.352947
+  }
+ ]
+}

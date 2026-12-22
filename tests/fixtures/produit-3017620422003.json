@@ -1,0 +1,21 @@
+{
+ "code": "3017620422003",
+ "product": {
+  "brands": "Ferrero, Nutella",
+  "code": "3017620422003",
+  "nutriments": {
+   "carbohydrates_100g": 57.5,
+   "energy-kcal_100g": 539,
+   "energy-kj_100g": 2252,
+   "fat_100g": 30.9,
+   "proteins_100g": 6.3
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Nutella",
+  "product_name_fr": "Nutella"
+ },
+ "status": 1,
+ "status_verbose": "product found"
+}
