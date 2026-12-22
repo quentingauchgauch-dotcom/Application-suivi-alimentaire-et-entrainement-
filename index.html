@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<!-- ===== DEBUT MODULE : EN-TETE ===== -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi calories et entraînement</title>
+<meta name="description" content="Suivi personnel des calories, des macros et de l'entraînement. Les données restent sur l'appareil.">
+<meta name="theme-color" content="#1d3fbf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#182a75" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Suivi">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231d3fbf'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23f7c21b'/%3E%3C/svg%3E">
+<!-- ===== FIN MODULE : EN-TETE ===== -->
+
+<style>
+/* ===== DEBUT MODULE : STYLES - COULEURS ===== */
+/* Couleurs reprises des disques de musculation : bleu 20 kg, jaune 15 kg, rouge 25 kg. */
+:root {
+  color-scheme: light;
+  --fond: #ffffff;
+  --fond-2: #eef1fb;
+  --encre: #11152a;
+  --encre-2: #4c5370;
+  --trait: #c9cfe4;
+  --champ: #1d3fbf;
+  --champ-encre: #ffffff;
+  --champ-encre-2: #d6defa;
+  --champ-creux: #16329c;
+  --barre-base: #ffffff;
+  --barre-activite: #8fa8f3;
+  --repere: #f7c21b;
+  --action: #1d3fbf;
+  --action-encre: #ffffff;
+  --proteines: #2a5bd7;
+  --glucides: #e0a800;
+  --lipides: #c93a3a;
+  --erreur: #b3261e;
+  --erreur-fond: #fdeceb;
+  --avis-fond: #fff3cc;
+  --avis-encre: #3d2f00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fond: #10131f;
+    --fond-2: #1b2033;
+    --encre: #eef0fa;
+    --encre-2: #aab1cd;
+    --trait: #3a415c;
+    --champ: #182a75;
+    --champ-encre: #ffffff;
+    --champ-encre-2: #c5d0f7;
+    --champ-creux: #101d57;
+    --barre-base: #f1f4ff;
+    --barre-activite: #7690e6;
+    --repere: #f7c21b;
+    --action: #9db3ff;
+    --action-encre: #0d1330;
+    --proteines: #4f7df0;
+    --glucides: #c79400;
+    --lipides: #e0564a;
+    --erreur: #ff9d94;
+    --erreur-fond: #3a1a1a;
+    --avis-fond: #3b3110;
+    --avis-encre: #ffe9a6;
+  }
+}
+/* ===== FIN MODULE : STYLES - COULEURS ===== */
+
+/* ===== DEBUT MODULE : STYLES - BASE ===== */
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--fond); color: var(--encre);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums; overflow-x: clip;
+}
+[hidden] { display: none !important; }
+h1, h2, h3, p, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; }
+h1 { font-size: 32px; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; }
+h2 { font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+fieldset { border: 0; }
+.bande {
+  padding: 28px max(20px, env(safe-area-inset-right, 0px)) 28px max(20px, env(safe-area-inset-left, 0px));
+}
+.colonne { max-width: 600px; margin-inline: auto; }
+.pile > * + * { margin-top: 20px; }
+.discret { color: var(--encre-2); font-size: 15px; }
+:focus-visible { outline: 3px solid var(--repere); outline-offset: 2px; }
+.lisible-seul-lecteur {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+/* ===== FIN MODULE : STYLES - BASE ===== */
+
+/* ===== DEBUT MODULE : STYLES - NAVIGATION ET MESSAGES ===== */
+.entete {
+  background: var(--champ); color: var(--champ-encre);
+  padding-top: max(14px, env(safe-area-inset-top, 0px)); padding-bottom: 14px;
+}
+.onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--champ-creux); }
+.onglets button {
+  min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--champ-encre-2);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.onglets button[aria-current="page"] { background: #ffffff; color: #11152a; }
+.onglets button:disabled { opacity: .5; cursor: default; }
+.message { padding: 12px 14px; border-radius: 10px; font-size: 15px; background: var(--avis-fond); color: var(--avis-encre); }
+.message.grave { background: var(--erreur-fond); color: var(--erreur); }
+.message button { margin-top: 8px; }
+#alerte { border-radius: 0; }
+#annonce {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 40px); padding: 12px 18px; border-radius: 12px;
+  background: var(--encre); color: var(--fond); font-weight: 600; pointer-events: none;
+  opacity: 0; transition: opacity .2s;
+}
+#annonce.visible { opacity: 1; }
+/* ===== FIN MODULE : STYLES - NAVIGATION ET MESSAGES ===== */
+
+/* ===== DEBUT MODULE : STYLES - FORMULAIRES ===== */
+.grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+.champ label, .legende { display: block; font-weight: 600; margin-bottom: 6px; }
+.champ input {
+  width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--trait); border-radius: 10px;
+  background: var(--fond); color: var(--encre); font: inherit; font-size: 18px;
+}
+.champ input[aria-invalid="true"] { border-color: var(--erreur); }
+.aide { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--encre-2); }
+.erreur { margin-top: 6px; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--erreur); }
+.erreur:empty { display: none; }
+.choix { display: grid; gap: 8px; }
+.choix.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choix label {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
+  min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--trait); border-radius: 10px; cursor: pointer; font-weight: 600;
+}
+.choix label:has(input:checked) { border-color: var(--action); background: var(--fond-2); }
+.choix input { width: 20px; height: 20px; margin: 0; accent-color: var(--action); }
+.choix small { grid-column: 2; font-size: 14px; font-weight: 400; color: var(--encre-2); }
+.bouton {
+  min-height: 48px; padding: 10px 20px; border: 1.5px solid var(--action); border-radius: 12px;
+  background: var(--action); color: var(--action-encre); font: inherit; font-weight: 700; cursor: pointer;
+}
+.bouton.second { background: none; color: var(--action); }
+.bouton.large { width: 100%; }
+/* ===== FIN MODULE : STYLES - FORMULAIRES ===== */
+
+/* ===== DEBUT MODULE : STYLES - CURSEURS ===== */
+.curseur { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.curseur button {
+  width: 44px; height: 44px; border: 1.5px solid var(--trait); border-radius: 50%; background: none; color: inherit;
+  font: inherit; font-size: 22px; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.curseur input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+.curseur input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--trait); }
+.curseur input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--trait); }
+.curseur input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: var(--action);
+}
+.curseur input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--action); }
+.tete-curseur { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+.sur-champ .curseur button { border-color: var(--barre-activite); }
+.sur-champ .curseur input::-webkit-slider-runnable-track { background: var(--barre-activite); }
+.sur-champ .curseur input::-moz-range-track { background: var(--barre-activite); }
+.sur-champ .curseur input::-webkit-slider-thumb { background: var(--repere); }
+.sur-champ .curseur input::-moz-range-thumb { background: var(--repere); }
+/* ===== FIN MODULE : STYLES - CURSEURS ===== */
+
+/* ===== DEBUT MODULE : STYLES - ESTIMATION ===== */
+.sur-champ { background: var(--champ); color: var(--champ-encre); padding-top: 14px; padding-bottom: 32px; }
+.sur-champ h1 { font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--champ-encre-2); }
+.cible { margin-top: 2px; font-size: clamp(68px, 22vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
+.cible small { font-size: 22px; font-weight: 600; letter-spacing: 0; margin-left: 6px; }
+.sous-cible { margin-top: 8px; font-size: 16px; color: var(--champ-encre-2); }
+.energie { position: relative; margin-top: 26px; padding-top: 30px; }
+.energie .barre { display: flex; gap: 2px; height: 24px; }
+.energie .barre i { display: block; height: 100%; }
+.energie .barre .base { background: var(--barre-base); }
+.energie .barre .activite { background: var(--barre-activite); border-radius: 0 4px 4px 0; }
+.energie .repere { position: absolute; top: 24px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--repere); box-shadow: 0 0 0 2px var(--champ); }
+.energie .etiquette { position: absolute; top: 0; font-size: 14px; font-weight: 700; line-height: 20px; white-space: nowrap; }
+.legendes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.legendes dt { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; color: var(--champ-encre-2); }
+.legendes dt::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.legendes dd { font-size: 19px; font-weight: 700; }
+.sur-champ .tete-curseur { margin-top: 26px; }
+.graduations { position: relative; height: 20px; margin: 0 66px; font-size: 13px; color: var(--champ-encre-2); }
+.graduations span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.sur-champ .message { margin-top: 18px; }
+
+.barre-macros { display: flex; gap: 2px; height: 24px; }
+.barre-macros i { display: block; background: var(--c); }
+.barre-macros i:last-child { border-radius: 0 4px 4px 0; }
+.macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.macros dt { display: flex; align-items: center; gap: 7px; font-size: 15px; }
+.macros dt::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.macros dd { font-size: 30px; line-height: 1.15; font-weight: 750; letter-spacing: -0.02em; }
+.macros dd small { font-size: 16px; font-weight: 600; letter-spacing: 0; }
+.macros dd + dd { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--encre-2); }
+
+.teinte { background: var(--fond-2); }
+.etapes { list-style: none; }
+.etapes li { padding: 14px 0; border-top: 1px solid var(--trait); }
+.etapes li:last-child { padding-bottom: 0; }
+.etapes strong { display: flex; justify-content: space-between; gap: 16px; }
+.etapes strong span { white-space: nowrap; }
+.etapes p { margin-top: 2px; font-size: 15px; color: var(--encre-2); overflow-wrap: anywhere; }
+/* ===== FIN MODULE : STYLES - ESTIMATION ===== */
+
+/* ===== DEBUT MODULE : STYLES - DONNEES ===== */
+.inventaire div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--trait); }
+.inventaire dd { font-weight: 700; text-align: right; }
+.actions { display: grid; gap: 12px; }
+@media (min-width: 480px) { .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ===== FIN MODULE : STYLES - DONNEES ===== */
+</style>
+</head>
+
+<body>
+<!-- ===== DEBUT MODULE : NAVIGATION ===== -->
+<header class="entete bande">
+  <nav class="onglets colonne" aria-label="Écrans">
+    <button type="button" data-ecran="estimation">Estimation</button>
+    <button type="button" data-ecran="profil">Profil</button>
+    <button type="button" data-ecran="donnees">Données</button>
+  </nav>
+</header>
+<div id="alerte" class="message grave bande" role="alert" hidden>
+  <div class="colonne">
+    <p id="alerte-texte"></p>
+    <button type="button" class="bouton second" id="alerte-telecharger" hidden>Télécharger les données illisibles</button>
+  </div>
+</div>
+<!-- ===== FIN MODULE : NAVIGATION ===== -->
+
+<main>
+<!-- ===== DEBUT MODULE : ECRAN ESTIMATION ===== -->
+<section id="ecran-estimation" hidden>
+  <div class="sur-champ bande">
+    <div class="colonne">
+      <h1>Cible estimée, jour sans séance</h1>
+      <p class="cible"><span id="cible-kcal"></span><small>kcal</small></p>
+      <p class="sous-cible" id="cible-rythme"></p>
+
+      <div class="energie">
+        <span class="etiquette" id="energie-etiquette"></span>
+        <div class="barre" aria-hidden="true"><i class="base" id="energie-base"></i><i class="activite" id="energie-activite"></i></div>
+        <span class="repere" id="energie-repere" aria-hidden="true"></span>
+      </div>
+      <dl class="legendes">
+        <div style="--c:var(--barre-base)"><dt>Métabolisme de base</dt><dd id="energie-base-kcal"></dd></div>
+        <div style="--c:var(--barre-activite)"><dt>Activité hors sport</dt><dd id="energie-activite-kcal"></dd></div>
+      </dl>
+
+      <div class="tete-curseur"><label for="ecart">Écart à la dépense</label><output id="ecart-valeur" for="ecart"></output></div>
+      <div class="curseur">
+        <button type="button" data-pas="-1" data-pour="ecart" aria-label="Diminuer l'écart">−</button>
+        <input type="range" id="ecart" data-champ="ecartPct" min="-20" max="15" step="1">
+        <button type="button" data-pas="1" data-pour="ecart" aria-label="Augmenter l'écart">+</button>
+      </div>
+      <div class="graduations" aria-hidden="true"><span style="left:0">Perte</span><span style="left:57.14%">Maintien</span><span style="left:100%">Prise</span></div>
+      <p class="message" id="avis-plancher" role="status" hidden></p>
+    </div>
+  </div>
+
+  <div class="bande">
+    <div class="colonne pile">
+      <h2>Répartition des macros</h2>
+      <div class="barre-macros" id="barre-macros" aria-hidden="true">
+        <i style="--c:var(--proteines)"></i><i style="--c:var(--glucides)"></i><i style="--c:var(--lipides)"></i>
+      </div>
+      <dl class="macros">
+        <div style="--c:var(--proteines)"><dt>Protéines</dt><dd><span id="prot-g"></span> <small>g</small></dd><dd id="prot-detail"></dd></div>
+        <div style="--c:var(--glucides)"><dt>Glucides</dt><dd><span id="gluc-g"></span> <small>g</small></dd><dd id="gluc-detail"></dd></div>
+        <div style="--c:var(--lipides)"><dt>Lipides</dt><dd><span id="lip-g"></span> <small>g</small></dd><dd id="lip-detail"></dd></div>
+      </dl>
+      <p class="message" id="avis-macros" role="status" hidden></p>
+      <div>
+        <div class="tete-curseur"><label for="prot">Protéines</label><output id="prot-valeur" for="prot"></output></div>
+        <div class="curseur">
+          <button type="button" data-pas="-1" data-pour="prot" aria-label="Diminuer les protéines">−</button>
+          <input type="range" id="prot" data-champ="protGKg" min="1.6" max="2.2" step="0.1">
+          <button type="button" data-pas="1" data-pour="prot" aria-label="Augmenter les protéines">+</button>
+        </div>
+      </div>
+      <div>
+        <div class="tete-curseur"><label for="lip">Lipides</label><output id="lip-valeur" for="lip"></output></div>
+        <div class="curseur">
+          <button type="button" data-pas="-1" data-pour="lip" aria-label="Diminuer les lipides">−</button>
+          <input type="range" id="lip" data-champ="lipGKg" min="0.8" max="1.5" step="0.1">
+          <button type="button" data-pas="1" data-pour="lip" aria-label="Augmenter les lipides">+</button>
+        </div>
+      </div>
+      <p class="discret">Les glucides prennent les calories restantes.</p>
+    </div>
+  </div>
+
+  <div class="bande teinte">
+    <div class="colonne pile">
+      <h2>Le calcul, étape par étape</h2>
+      <ol class="etapes" id="etapes"></ol>
+    </div>
+  </div>
+
+  <div class="bande">
+    <div class="colonne pile">
+      <h2>Des estimations, à vérifier sur la balance</h2>
+      <p id="fiabilite"></p>
+      <p class="discret">Le rythme en kg par semaine suppose 7 700 kcal par kg de poids. Cette approximation surestime la perte quand le régime dure.</p>
+    </div>
+  </div>
+</section>
+<!-- ===== FIN MODULE : ECRAN ESTIMATION ===== -->
+
+<!-- ===== DEBUT MODULE : ECRAN PROFIL ===== -->
+<section id="ecran-profil" class="bande" hidden>
+  <form id="form-profil" class="colonne pile" novalidate>
+    <h1>Ton profil</h1>
+    <p class="discret" id="profil-intro">Ces données servent à estimer ta dépense quotidienne. Elles restent sur cet appareil.</p>
+
+    <fieldset>
+      <legend class="legende">Sexe</legend>
+      <div class="choix deux">
+        <label><input type="radio" name="sexe" value="homme" aria-describedby="err-sexe"> Homme</label>
+        <label><input type="radio" name="sexe" value="femme" aria-describedby="err-sexe"> Femme</label>
+      </div>
+      <p class="erreur" id="err-sexe"></p>
+    </fieldset>
+
+    <div class="grille-2">
+      <div class="champ">
+        <label for="age">Âge (ans)</label>
+        <input id="age" name="age" inputmode="numeric" autocomplete="off" aria-describedby="err-age">
+        <p class="erreur" id="err-age"></p>
+      </div>
+      <div class="champ">
+        <label for="tailleCm">Taille (cm)</label>
+        <input id="tailleCm" name="tailleCm" inputmode="decimal" autocomplete="off" aria-describedby="err-tailleCm">
+        <p class="erreur" id="err-tailleCm"></p>
+      </div>
+      <div class="champ">
+        <label for="poidsKg">Poids (kg)</label>
+        <input id="poidsKg" name="poidsKg" inputmode="decimal" autocomplete="off" aria-describedby="err-poidsKg aide-poids">
+        <p class="erreur" id="err-poidsKg"></p>
+        <p class="aide" id="aide-poids"></p>
+      </div>
+      <div class="champ">
+        <label for="masseGrassePct">Masse grasse (%)</label>
+        <input id="masseGrassePct" name="masseGrassePct" inputmode="decimal" autocomplete="off" aria-describedby="err-masseGrassePct aide-mg">
+        <p class="erreur" id="err-masseGrassePct"></p>
+        <p class="aide" id="aide-mg">Facultatif. Si tu la connais, le calcul passe à Katch-McArdle.</p>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class="legende">Activité quotidienne, sans compter le sport</legend>
+      <div class="choix" id="choix-activite"></div>
+      <p class="erreur" id="err-facteurActivite"></p>
+      <p class="aide">Les séances seront ajoutées à part, jour par jour. Les inclure ici les compterait deux fois.</p>
+    </fieldset>
+
+    <button class="bouton large" type="submit">Enregistrer le profil</button>
+  </form>
+</section>
+<!-- ===== FIN MODULE : ECRAN PROFIL ===== -->
+
+<!-- ===== DEBUT MODULE : ECRAN DONNEES ===== -->
+<section id="ecran-donnees" class="bande" hidden>
+  <div class="colonne pile">
+    <h1>Tes données</h1>
+    <p>Tout est stocké dans ce navigateur. Effacer les données de navigation ou changer de téléphone les supprime : exporte une sauvegarde régulièrement.</p>
+    <dl class="inventaire" id="inventaire"></dl>
+    <div class="actions">
+      <button type="button" class="bouton" id="exporter">Exporter en JSON</button>
+      <button type="button" class="bouton second" id="importer">Importer un JSON</button>
+    </div>
+    <input type="file" id="fichier-import" accept=".json,application/json" class="lisible-seul-lecteur" tabindex="-1" aria-label="Fichier de sauvegarde JSON">
+    <div class="message grave" id="import-erreur" role="alert" hidden></div>
+    <div class="message" id="import-confirmation" role="alertdialog" aria-labelledby="import-resume" hidden>
+      <p id="import-resume"></p>
+      <button type="button" class="bouton" id="import-valider">Importer ce fichier</button>
+      <button type="button" class="bouton second" id="import-annuler">Annuler</button>
+    </div>
+  </div>
+</section>
+<!-- ===== FIN MODULE : ECRAN DONNEES ===== -->
+</main>
+<div id="annonce" role="status"></div>
+
+<script>
+'use strict';
+
+/* ===== DEBUT MODULE : CONFIGURATION ===== */
+const VERSION_SCHEMA = 1;
+const CLE_STOCKAGE = 'suivi.etat';
+const CLE_ILLISIBLE = 'suivi.illisible';
+
+/* Bornes de saisie. Les limites de l'écart, des protéines et du plancher lipidique viennent du cahier des charges. */
+const BORNES = {
+  age: { min: 18, max: 100 },
+  tailleCm: { min: 120, max: 230 },
+  poidsKg: { min: 30, max: 300 },
+  masseGrassePct: { min: 3, max: 60 },
+  facteurActivite: { min: 1.2, max: 1.5 },
+  ecartPct: { min: -20, max: 15 },
+  protGKg: { min: 1.6, max: 2.2 },
+  lipGKg: { min: 0.8, max: 1.5 }
+};
+const OBJECTIF_PAR_DEFAUT = { ecartPct: 0, protGKg: 1.8, lipGKg: 1 };
+const KCAL_PAR_G = { proteines: 4, glucides: 4, lipides: 9 };
+const KCAL_PAR_KG_CORPOREL = 7700;
+const INCERTITUDE = 0.10;
+
+const NIVEAUX_ACTIVITE = [
+  { facteur: 1.2, nom: 'Presque toujours assis', detail: 'Très peu de marche dans la journée' },
+  { facteur: 1.3, nom: 'Assis, avec quelques trajets', detail: 'Travail de bureau, un peu de marche' },
+  { facteur: 1.4, nom: 'Assis et debout en alternance', detail: 'Marche quotidienne, tâches ménagères' },
+  { facteur: 1.5, nom: 'Souvent debout ou en mouvement', detail: 'Vente, service, enseignement, soins' }
+];
+/* ===== FIN MODULE : CONFIGURATION ===== */
+
+/* ===== DEBUT MODULE : CALCUL ===== */
+/* Fonctions pures : aucune lecture de l'écran ni du stockage. Énergies en kcal, non arrondies. */
+
+function metabolismeBase({ sexe, age, tailleCm, poidsKg, masseGrassePct }) {
+  if (masseGrassePct != null) {
+    const masseMaigreKg = poidsKg * (1 - masseGrassePct / 100);
+    return { formule: 'Katch-McArdle', kcal: 370 + 21.6 * masseMaigreKg, masseMaigreKg };
+  }
+  const constante = sexe === 'homme' ? 5 : -161;
+  return { formule: 'Mifflin-St Jeor', kcal: 10 * poidsKg + 6.25 * tailleCm - 5 * age + constante, constante };
+}
+
+/* Le « − 1 » retire le repos, déjà compté dans le métabolisme de base. */
+function depenseNetteSeance({ met, poidsKg, dureeMin }) {
+  if (!(met >= 1)) throw new RangeError('Le MET doit être supérieur ou égal à 1.');
+  if (!(poidsKg > 0)) throw new RangeError('Le poids doit être supérieur à 0 kg.');
+  if (!(dureeMin > 0)) throw new RangeError('La durée doit être supérieure à 0 minute.');
+  return (met - 1) * poidsKg * (dureeMin / 60);
+}
+
+function calculerCible({ baseKcal, depenseKcal, ecartPct }) {
+  const brute = depenseKcal * (1 + ecartPct / 100);
+  const kcal = Math.max(brute, baseKcal);
+  return { brute, kcal, plancherActif: brute < baseKcal, ecartReelPct: (kcal / depenseKcal - 1) * 100 };
+}
+
+/* Glucides = reste. Si le reste est négatif : lipides ramenés vers leur plancher, puis protéines vers le leur. */
+function calculerMacros({ cibleKcal, poidsKg, protGKg, lipGKg }) {
+  let prot = protGKg, lip = lipGKg;
+  const reste = () => cibleKcal - poidsKg * (prot * KCAL_PAR_G.proteines + lip * KCAL_PAR_G.lipides);
+  if (reste() < 0) lip = Math.max(BORNES.lipGKg.min, lip + reste() / (poidsKg * KCAL_PAR_G.lipides));
+  if (reste() < 0) prot = Math.max(BORNES.protGKg.min, prot + reste() / (poidsKg * KCAL_PAR_G.proteines));
+  const solde = reste();
+  const depassementKcal = solde < -0.001 ? -solde : 0;
+  const statut = depassementKcal > 0 ? 'impossible' : (prot < protGKg || lip < lipGKg) ? 'ajuste' : 'ok';
+  return {
+    statut, depassementKcal, protGKg: prot, lipGKg: lip,
+    protG: prot * poidsKg, lipG: lip * poidsKg, glucG: Math.max(0, solde) / KCAL_PAR_G.glucides
+  };
+}
+
+/* Bilan théorique d'un jour. « seances » : liste de { met, dureeMin }. */
+function calculerJour({ profil, age, poidsKg, seances = [] }) {
+  const base = metabolismeBase({ ...profil, age, poidsKg });
+  const horsSportKcal = base.kcal * profil.facteurActivite;
+  const seancesKcal = seances.reduce((total, s) => total + depenseNetteSeance({ ...s, poidsKg }), 0);
+  const depenseKcal = horsSportKcal + seancesKcal;
+  const cible = calculerCible({ baseKcal: base.kcal, depenseKcal, ecartPct: profil.ecartPct });
+  const macros = calculerMacros({ cibleKcal: cible.kcal, poidsKg, protGKg: profil.protGKg, lipGKg: profil.lipGKg });
+  const kgParSemaine = (cible.kcal - depenseKcal) * 7 / KCAL_PAR_KG_CORPOREL;
+  return { base, horsSportKcal, seancesKcal, depenseKcal, cible, macros, kgParSemaine };
+}
+/* ===== FIN MODULE : CALCUL ===== */
+
+/* ===== DEBUT MODULE : DATES ET FORMATS ===== */
+/* Dates locales au format AAAA-MM-JJ : toISOString() décalerait le jour près de minuit. */
+function dateLocale(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function dateValide(texte) {
+  if (typeof texte !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texte)) return false;
+  const [a, m, j] = texte.split('-').map(Number);
+  return dateLocale(new Date(a, m - 1, j)) === texte;
+}
+function anneesEntieres(debut, fin) {
+  return Math.max(0, Number(fin.slice(0, 4)) - Number(debut.slice(0, 4)) - (fin.slice(5) < debut.slice(5) ? 1 : 0));
+}
+function dateLisible(texte) {
+  const [a, m, j] = texte.split('-').map(Number);
+  return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function nombre(valeur, decimales = 0) {
+  const arrondi = Number(valeur.toFixed(decimales)) || 0; /* évite « -0 » */
+  return arrondi.toLocaleString('fr-FR', { maximumFractionDigits: decimales }).replace('-', '−');
+}
+function compter(n, singulier, pluriel) {
+  return `${nombre(n)} ${n > 1 ? pluriel : singulier}`;
+}
+function signe(valeur, decimales = 0) {
+  return (Number(valeur.toFixed(decimales)) > 0 ? '+' : '') + nombre(valeur, decimales);
+}
+/* Accepte « 72,5 », « 72.5 » et « 1 800 ». Renvoie null si vide, NaN si illisible. */
+function lireNombre(texte) {
+  const propre = String(texte ?? '').replace(/\s/g, '').replace(',', '.').replace('−', '-');
+  if (propre === '') return null;
+  return /^[+-]?\d+(\.\d+)?$/.test(propre) ? Number(propre) : NaN;
+}
+/* ===== FIN MODULE : DATES ET FORMATS ===== */
+
+/* ===== DEBUT MODULE : VALIDATION ===== */
+const LIBELLES = {
+  age: { le: "L'âge", unite: 'ans', exemple: '35' },
+  tailleCm: { le: 'La taille', unite: 'cm', exemple: '175' },
+  poidsKg: { le: 'Le poids', unite: 'kg', exemple: '72,5' },
+  masseGrassePct: { le: 'La masse grasse', unite: '%', exemple: '18' },
+  facteurActivite: { le: "Le facteur d'activité", unite: '', exemple: '1,4' },
+  ecartPct: { le: "L'écart", unite: '%', exemple: '-10' },
+  protGKg: { le: "L'apport en protéines", unite: 'g/kg', exemple: '1,8' },
+  lipGKg: { le: "L'apport en lipides", unite: 'g/kg', exemple: '1' }
+};
+
+/* Renvoie un message d'erreur, ou '' si la valeur est acceptée. */
+function erreurNombre(champ, v) {
+  const { le, unite, exemple } = LIBELLES[champ];
+  const { min, max } = BORNES[champ];
+  const u = unite ? ' ' + unite : '';
+  if (v === null || v === undefined) return `${le} est à renseigner.`;
+  if (typeof v !== 'number' || !Number.isFinite(v)) return `${le} doit être un nombre, par exemple ${exemple}.`;
+  if (min > 0 && v <= 0) return `${le} doit dépasser 0${u}.`;
+  if (champ === 'tailleCm' && v >= 1 && v < 3) return `La taille se saisit en centimètres : ${nombre(v * 100)} pour ${nombre(v, 2)} m.`;
+  if (champ === 'age' && !Number.isInteger(v)) return "L'âge doit être un nombre entier.";
+  if (champ === 'age' && v < min) return "L'application est prévue pour les adultes : 18 ans au minimum.";
+  if (v < min || v > max) return `${le} doit être entre ${nombre(min, 1)} et ${nombre(max, 1)}${u}.`;
+  return '';
+}
+
+/* Saisie du formulaire -> { valeurs, erreurs }. */
+function validerFormulaire(brut) {
+  const valeurs = {
+    sexe: brut.sexe || null,
+    age: lireNombre(brut.age),
+    tailleCm: lireNombre(brut.tailleCm),
+    poidsKg: lireNombre(brut.poidsKg),
+    masseGrassePct: lireNombre(brut.masseGrassePct),
+    facteurActivite: lireNombre(brut.facteurActivite)
+  };
+  const erreurs = {};
+  if (valeurs.sexe !== 'homme' && valeurs.sexe !== 'femme') erreurs.sexe = 'Choisis homme ou femme : la formule de Mifflin-St Jeor en dépend.';
+  for (const champ of ['age', 'tailleCm', 'poidsKg']) {
+    const e = erreurNombre(champ, valeurs[champ]);
+    if (e) erreurs[champ] = e;
+  }
+  if (valeurs.masseGrassePct !== null) {
+    const e = erreurNombre('masseGrassePct', valeurs.masseGrassePct);
+    if (e) erreurs.masseGrassePct = e;
+  }
+  if (valeurs.facteurActivite === null) erreurs.facteurActivite = "Choisis un niveau d'activité.";
+  else if (erreurNombre('facteurActivite', valeurs.facteurActivite)) erreurs.facteurActivite = erreurNombre('facteurActivite', valeurs.facteurActivite);
+  return { valeurs, erreurs };
+}
+
+/* Contrôle complet d'un état lu (stockage ou import). Lève une erreur au premier problème. */
+function verifierEtat(e) {
+  const refuser = (message) => { throw new Error(message); };
+  if (!e || typeof e !== 'object' || e.application !== 'suivi') refuser("Ce fichier n'est pas une sauvegarde de cette application.");
+  if (!Number.isInteger(e.version) || e.version < 1) refuser('La version de la sauvegarde est illisible.');
+  if (e.version > VERSION_SCHEMA) refuser("Cette sauvegarde vient d'une version plus récente de l'application. Mets l'application à jour.");
+  for (const liste of ['profils', 'pesees', 'aliments', 'journal', 'seances', 'calibrages']) {
+    if (!Array.isArray(e[liste])) refuser(`La liste « ${liste} » manque dans la sauvegarde.`);
+  }
+  const uniques = (liste, cle, nom) => {
+    if (new Set(liste.map((x) => x[cle])).size !== liste.length) refuser(`Deux entrées « ${nom} » portent la même date.`);
+  };
+  e.profils.forEach((p, i) => {
+    const ou = `Profil n° ${i + 1} : `;
+    if (!p || !dateValide(p.depuis) || !dateValide(p.ageSaisiLe)) refuser(ou + 'date invalide.');
+    if (p.sexe !== 'homme' && p.sexe !== 'femme') refuser(ou + 'sexe invalide.');
+    for (const champ of ['age', 'tailleCm', 'facteurActivite', 'ecartPct', 'protGKg', 'lipGKg']) {
+      const m = erreurNombre(champ, p[champ]);
+      if (m) refuser(ou + m);
+    }
+    if (p.masseGrassePct !== null) {
+      const m = erreurNombre('masseGrassePct', p.masseGrassePct);
+      if (m) refuser(ou + m);
+    }
+  });
+  e.pesees.forEach((p, i) => {
+    if (!p || !dateValide(p.date)) refuser(`Pesée n° ${i + 1} : date invalide.`);
+    const m = erreurNombre('poidsKg', p.poidsKg);
+    if (m) refuser(`Pesée du ${dateLisible(p.date)} : ${m}`);
+  });
+  uniques(e.profils, 'depuis', 'profils');
+  uniques(e.pesees, 'date', 'pesees');
+  if (e.profils.length && !e.pesees.length) refuser('La sauvegarde contient un profil mais aucun poids.');
+  return e;
+}
+/* ===== FIN MODULE : VALIDATION ===== */
+
+/* ===== DEBUT MODULE : STOCKAGE ===== */
+function etatVide() {
+  return {
+    application: 'suivi', version: VERSION_SCHEMA,
+    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [],
+    reglages: { dernierExport: null }
+  };
+}
+let etat = etatVide();
+
+function normaliser(e) {
+  const propre = { ...etatVide(), ...e, reglages: { ...etatVide().reglages, ...(e.reglages || {}) } };
+  propre.profils = [...e.profils].sort((a, b) => a.depuis.localeCompare(b.depuis));
+  propre.pesees = [...e.pesees].sort((a, b) => a.date.localeCompare(b.date));
+  if (!dateValide(propre.reglages.dernierExport)) propre.reglages.dernierExport = null;
+  delete propre.exporteLe;
+  return propre;
+}
+
+function chargerEtat() {
+  let brut = null;
+  try {
+    brut = localStorage.getItem(CLE_STOCKAGE);
+    localStorage.setItem('suivi.test', '1');
+    localStorage.removeItem('suivi.test');
+  } catch {
+    alerter("Ce navigateur bloque le stockage : rien ne sera conservé à la fermeture. Exporte tes données avant de quitter, ou ouvre l'application depuis une adresse https.");
+    return;
+  }
+  if (brut === null) return;
+  try {
+    etat = normaliser(verifierEtat(JSON.parse(brut)));
+  } catch (e) {
+    try { localStorage.setItem(CLE_ILLISIBLE, brut); } catch { /* le téléchargement ci-dessous reste possible */ }
+    const cause = e instanceof SyntaxError ? 'Contenu tronqué ou modifié.' : e.message;
+    alerter(`Les données enregistrées sont illisibles. ${cause} Une copie est mise de côté.`, brut);
+  }
+}
+
+function enregistrerEtat() {
+  try {
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
+    return true;
+  } catch {
+    alerter("L'enregistrement a échoué : stockage plein ou bloqué. Exporte tes données maintenant.");
+    return false;
+  }
+}
+
+/* Dernier élément dont la date est antérieure ou égale à « date » ; à défaut, le premier de la liste triée. */
+function enVigueur(liste, cle, date) {
+  return liste.filter((x) => x[cle] <= date).at(-1) || liste[0] || null;
+}
+const profilAu = (date) => enVigueur(etat.profils, 'depuis', date);
+const peseeAu = (date) => enVigueur(etat.pesees, 'date', date);
+const ageAu = (profil, date) => profil.age + anneesEntieres(profil.ageSaisiLe, date);
+
+function poser(liste, cle, element) {
+  const reste = etat[liste].filter((x) => x[cle] !== element[cle]);
+  etat[liste] = [...reste, element].sort((a, b) => a[cle].localeCompare(b[cle]));
+}
+
+/* Un changement de profil crée une version datée : les jours passés gardent leurs anciens réglages. */
+function modifierProfil(changements, date = dateLocale()) {
+  poser('profils', 'depuis', { ...OBJECTIF_PAR_DEFAUT, ...profilAu(date), ...changements, depuis: date });
+}
+
+function enregistrerFormulaire(v, date = dateLocale()) {
+  const ancien = profilAu(date);
+  const ageInchange = ancien && ageAu(ancien, date) === v.age;
+  modifierProfil({
+    sexe: v.sexe, tailleCm: v.tailleCm, masseGrassePct: v.masseGrassePct, facteurActivite: v.facteurActivite,
+    age: ageInchange ? ancien.age : v.age,
+    ageSaisiLe: ageInchange ? ancien.ageSaisiLe : date
+  }, date);
+  /* Poids inchangé : pas de nouvelle pesée, sinon la tendance du lot 4 contiendrait des mesures fictives. */
+  const derniere = peseeAu(date);
+  if (!derniere || derniere.poidsKg !== v.poidsKg) poser('pesees', 'date', { date, poidsKg: v.poidsKg });
+  return enregistrerEtat();
+}
+/* ===== FIN MODULE : STOCKAGE ===== */
+
+/* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
+const $ = (id) => document.getElementById(id);
+/* Espace insécable entre un nombre et son unité, et avant les deux-points. */
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|cm|ans|g|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»])/g, '\u00a0');
+const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
+function creer(balise, texte, ...enfants) {
+  const el = document.createElement(balise);
+  if (texte) el.textContent = insecable(texte);
+  el.append(...enfants);
+  return el;
+}
+let minuterieAnnonce;
+function annoncer(texte) {
+  ecrire('annonce', texte);
+  $('annonce').classList.add('visible');
+  clearTimeout(minuterieAnnonce);
+  minuterieAnnonce = setTimeout(() => $('annonce').classList.remove('visible'), 2600);
+}
+let texteIllisible = null;
+function alerter(texte, donneesBrutes = null) {
+  ecrire('alerte-texte', texte);
+  $('alerte').hidden = false;
+  texteIllisible = donneesBrutes;
+  $('alerte-telecharger').hidden = donneesBrutes === null;
+}
+function telecharger(nom, contenu, type) {
+  const url = URL.createObjectURL(new Blob([contenu], { type }));
+  const lien = creer('a');
+  lien.href = url;
+  lien.download = nom;
+  document.body.append(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+/* ===== FIN MODULE : OUTILS D'AFFICHAGE ===== */
+
+/* ===== DEBUT MODULE : VUE ESTIMATION ===== */
+function afficherEstimation() {
+  const date = dateLocale();
+  const profil = profilAu(date);
+  if (!profil) return;
+  const poidsKg = peseeAu(date).poidsKg;
+  const age = ageAu(profil, date);
+  const j = calculerJour({ profil, age, poidsKg });
+  const { base, cible, macros: m } = j;
+  const activiteKcal = j.horsSportKcal - base.kcal;
+
+  /* Cible et rythme */
+  ecrire('cible-kcal', nombre(cible.kcal));
+  const rythme = Math.abs(j.kgParSemaine) < 0.005 ? 'poids stable' : `${signe(j.kgParSemaine, 2)} kg par semaine`;
+  ecrire('cible-rythme', `Dépense estimée ${nombre(j.depenseKcal)} kcal. En théorie : ${rythme}.`);
+
+  /* Barre d'énergie */
+  const echelle = j.depenseKcal * 1.18;
+  const pct = (kcal) => (kcal / echelle) * 100;
+  $('energie-base').style.width = pct(base.kcal) + '%';
+  $('energie-activite').style.width = pct(activiteKcal) + '%';
+  $('energie-repere').style.left = pct(cible.kcal) + '%';
+  ecrire('energie-etiquette', 'Cible');
+  $('energie-etiquette').style.left = `calc(${pct(cible.kcal)}% - 20px)`;
+  ecrire('energie-base-kcal', nombre(base.kcal) + ' kcal');
+  ecrire('energie-activite-kcal', signe(activiteKcal) + ' kcal');
+
+  /* Curseurs */
+  $('ecart').value = profil.ecartPct;
+  ecrire('ecart-valeur', signe(profil.ecartPct) + ' %');
+  $('ecart').setAttribute('aria-valuetext', signe(profil.ecartPct) + ' %');
+  $('prot').value = profil.protGKg;
+  ecrire('prot-valeur', nombre(profil.protGKg, 1) + ' g/kg');
+  $('prot').setAttribute('aria-valuetext', nombre(profil.protGKg, 1) + ' grammes par kilo');
+  $('lip').value = profil.lipGKg;
+  ecrire('lip-valeur', nombre(profil.lipGKg, 1) + ' g/kg');
+  $('lip').setAttribute('aria-valuetext', nombre(profil.lipGKg, 1) + ' grammes par kilo');
+
+  /* Plancher */
+  $('avis-plancher').hidden = !cible.plancherActif;
+  if (cible.plancherActif) {
+    ecrire('avis-plancher', `Plancher atteint : ${signe(profil.ecartPct)} % donnerait ${nombre(cible.brute)} kcal, sous ton métabolisme de base. La cible est relevée à ${nombre(cible.kcal)} kcal, soit un écart réel de ${signe(cible.ecartReelPct, 1)} %.`);
+  }
+
+  /* Macros */
+  const parts = [
+    ['prot', m.protG, KCAL_PAR_G.proteines], ['gluc', m.glucG, KCAL_PAR_G.glucides], ['lip', m.lipG, KCAL_PAR_G.lipides]
+  ].map(([id, g, k]) => ({ id, g, kcal: g * k }));
+  const totalKcal = parts.reduce((t, p) => t + p.kcal, 0);
+  parts.forEach((p, i) => {
+    ecrire(`${p.id}-g`, nombre(p.g));
+    ecrire(`${p.id}-detail`, `${nombre(p.kcal)} kcal, ${nombre((p.kcal / totalKcal) * 100)} %`);
+    const segment = $('barre-macros').children[i];
+    segment.style.flex = `${p.kcal} 0 0`;
+    segment.hidden = p.kcal < 1;
+  });
+  $('avis-macros').hidden = m.statut === 'ok';
+  $('avis-macros').classList.toggle('grave', m.statut === 'impossible');
+  if (m.statut === 'ajuste') {
+    ecrire('avis-macros', `Tes réglages dépassent la cible. Valeurs appliquées : protéines ${nombre(m.protGKg, 2)} g/kg, lipides ${nombre(m.lipGKg, 2)} g/kg, et aucun glucide.`);
+  } else if (m.statut === 'impossible') {
+    ecrire('avis-macros', `Cible trop basse : les minimums de protéines (1,6 g/kg) et de lipides (0,8 g/kg) la dépassent déjà de ${nombre(m.depassementKcal)} kcal. Réduis le déficit.`);
+  }
+
+  /* Détail du calcul */
+  const etape = (titre, resultat, ...lignes) => creer('li', '', creer('strong', '', titre, creer('span', resultat)), ...lignes.map((l) => creer('p', l)));
+  const detailBase = base.formule === 'Katch-McArdle'
+    ? [`Formule de Katch-McArdle, car la masse grasse est renseignée (${nombre(profil.masseGrassePct, 1)} %).`,
+       `370 + 21,6 × ${nombre(base.masseMaigreKg, 1)} kg de masse maigre`]
+    : ["Formule de Mifflin-St Jeor, car la masse grasse n'est pas renseignée.",
+       `10 × ${nombre(poidsKg, 1)} kg + 6,25 × ${nombre(profil.tailleCm, 1)} cm − 5 × ${age} ans ${base.constante > 0 ? '+ 5' : '− 161'}`];
+  $('etapes').replaceChildren(
+    etape('Métabolisme de base', nombre(base.kcal) + ' kcal', ...detailBase),
+    etape('Dépense hors sport', nombre(j.horsSportKcal) + ' kcal', `${nombre(base.kcal)} × facteur d'activité ${nombre(profil.facteurActivite, 1)}`),
+    etape('Séances du jour', '0 kcal', "Le suivi des séances arrive au lot 3. Chaque séance ajoutera (MET − 1) × poids × durée en heures."),
+    etape('Cible', nombre(cible.kcal) + ' kcal',
+      `${nombre(j.depenseKcal)} × (1 ${profil.ecartPct < 0 ? '−' : '+'} ${Math.abs(profil.ecartPct)} %) = ${nombre(cible.brute)}`,
+      ...(cible.plancherActif ? [`Relevée au métabolisme de base : ${nombre(base.kcal)}`] : [])),
+    etape('Glucides', nombre(m.glucG) + ' g',
+      `(${nombre(cible.kcal)} − ${nombre(m.protG)} g de protéines × 4 − ${nombre(m.lipG)} g de lipides × 9) ÷ 4`)
+  );
+  ecrire('fiabilite', `Pour environ 2 adultes sur 10, davantage en cas d'obésité, la formule se trompe de plus de 10 %. Avec une marge de 10 %, ta dépense se situe entre ${nombre(j.depenseKcal * (1 - INCERTITUDE))} et ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal. Après 14 jours de pesées, l'application comparera la prévision à ton poids réel et proposera un ajustement (lot 4).`);
+}
+
+function reglerObjectif(curseur, definitif) {
+  const v = Number(Number(curseur.value).toFixed(1));
+  modifierProfil({ [curseur.dataset.champ]: v });
+  afficherEstimation();
+  if (definitif) enregistrerEtat();
+}
+for (const curseur of document.querySelectorAll('.curseur input')) {
+  curseur.addEventListener('input', () => reglerObjectif(curseur, false));
+  curseur.addEventListener('change', () => reglerObjectif(curseur, true));
+}
+for (const bouton of document.querySelectorAll('.curseur button')) {
+  bouton.addEventListener('click', () => {
+    const curseur = $(bouton.dataset.pour);
+    if (bouton.dataset.pas === '1') curseur.stepUp(); else curseur.stepDown();
+    reglerObjectif(curseur, true);
+  });
+}
+/* ===== FIN MODULE : VUE ESTIMATION ===== */
+
+/* ===== DEBUT MODULE : VUE PROFIL ===== */
+$('choix-activite').append(...NIVEAUX_ACTIVITE.map((n) => {
+  const radio = creer('input');
+  radio.type = 'radio';
+  radio.name = 'facteurActivite';
+  radio.value = n.facteur;
+  radio.setAttribute('aria-describedby', 'err-facteurActivite');
+  return creer('label', '', radio, creer('span', n.nom), creer('span', nombre(n.facteur, 1)), creer('small', n.detail));
+}));
+
+const formulaire = $('form-profil');
+const CHAMPS_FORMULAIRE = ['sexe', 'age', 'tailleCm', 'poidsKg', 'masseGrassePct', 'facteurActivite'];
+
+function remplirFormulaire() {
+  const date = dateLocale();
+  const profil = profilAu(date);
+  formulaire.reset();
+  afficherErreurs({});
+  if (!profil) return;
+  const pesee = peseeAu(date);
+  const f = formulaire.elements;
+  f.sexe.value = profil.sexe;
+  f.age.value = ageAu(profil, date);
+  f.tailleCm.value = String(profil.tailleCm).replace('.', ',');
+  f.poidsKg.value = String(pesee.poidsKg).replace('.', ',');
+  f.masseGrassePct.value = profil.masseGrassePct === null ? '' : String(profil.masseGrassePct).replace('.', ',');
+  f.facteurActivite.value = String(profil.facteurActivite);
+  ecrire('aide-poids', `Pesée du ${dateLisible(pesee.date)}. Changer le poids enregistre une pesée du jour.`);
+}
+
+function afficherErreurs(erreurs) {
+  let premier = null;
+  for (const champ of CHAMPS_FORMULAIRE) {
+    ecrire('err-' + champ, erreurs[champ] || '');
+    const el = formulaire.elements[champ];
+    const cibles = el instanceof RadioNodeList ? [...el] : [el];
+    cibles.forEach((c) => (erreurs[champ] ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid')));
+    if (erreurs[champ] && !premier) premier = cibles[0];
+  }
+  if (premier) premier.focus();
+}
+
+formulaire.addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  const { valeurs, erreurs } = validerFormulaire(Object.fromEntries(new FormData(formulaire)));
+  afficherErreurs(erreurs);
+  if (Object.keys(erreurs).length) return;
+  const conserve = enregistrerFormulaire(valeurs);
+  remplirFormulaire();
+  montrerEcran('estimation');
+  annoncer(conserve ? 'Profil enregistré' : 'Profil calculé, sans enregistrement');
+});
+/* ===== FIN MODULE : VUE PROFIL ===== */
+
+/* ===== DEBUT MODULE : VUE DONNEES (EXPORT ET IMPORT JSON) ===== */
+let importEnAttente = null;
+
+function afficherDonnees() {
+  const lignes = [
+    ['Versions du profil', nombre(etat.profils.length)],
+    ['Pesées', nombre(etat.pesees.length)],
+    ['Dernière pesée', etat.pesees.length ? dateLisible(etat.pesees.at(-1).date) : 'aucune'],
+    ['Dernière sauvegarde', etat.reglages.dernierExport ? dateLisible(etat.reglages.dernierExport) : 'jamais']
+  ];
+  $('inventaire').replaceChildren(...lignes.map(([t, v]) => creer('div', '', creer('dt', t), creer('dd', v))));
+}
+
+async function exporter() {
+  const date = dateLocale();
+  const nom = `suivi-${date}.json`;
+  const contenu = JSON.stringify({ ...etat, reglages: { ...etat.reglages, dernierExport: date }, exporteLe: new Date().toISOString() }, null, 2);
+  const fichier = new File([contenu], nom, { type: 'application/json' });
+  const tactile = matchMedia('(pointer: coarse)').matches;
+  if (tactile && navigator.canShare && navigator.canShare({ files: [fichier] })) {
+    try {
+      await navigator.share({ files: [fichier] });
+    } catch (e) {
+      if (e.name === 'AbortError') return; /* partage annulé : aucune sauvegarde faite */
+      telecharger(nom, contenu, 'application/json');
+    }
+  } else {
+    telecharger(nom, contenu, 'application/json');
+  }
+  etat.reglages.dernierExport = date;
+  enregistrerEtat();
+  afficherDonnees();
+  annoncer('Sauvegarde exportée');
+}
+
+function resumer(e) {
+  const derniere = e.pesees.length ? `, dernière pesée le ${dateLisible([...e.pesees].sort((a, b) => a.date.localeCompare(b.date)).at(-1).date)}` : '';
+  return `${compter(e.profils.length, 'version', 'versions')} du profil, ${compter(e.pesees.length, 'pesée', 'pesées')}${derniere}`;
+}
+
+function fermerImport() {
+  importEnAttente = null;
+  $('import-confirmation').hidden = true;
+  $('import-erreur').hidden = true;
+}
+
+function preparerImport(texte) {
+  fermerImport();
+  try {
+    let donnees;
+    try { donnees = JSON.parse(texte); } catch { throw new Error("Ce fichier n'est pas un JSON lisible."); }
+    importEnAttente = normaliser(verifierEtat(donnees));
+    const actuel = etat.profils.length ? `Il remplacera tes données actuelles : ${resumer(etat)}.` : 'Aucune donnée actuelle ne sera perdue.';
+    ecrire('import-resume', `Le fichier contient : ${resumer(importEnAttente)}. ${actuel}`);
+    $('import-confirmation').hidden = false;
+    $('import-valider').focus();
+  } catch (e) {
+    ecrire('import-erreur', `Import refusé. ${e.message} Tes données actuelles sont intactes.`);
+    $('import-erreur').hidden = false;
+  }
+}
+
+$('exporter').addEventListener('click', exporter);
+$('importer').addEventListener('click', () => $('fichier-import').click());
+$('fichier-import').addEventListener('change', async (evt) => {
+  const fichier = evt.target.files[0];
+  evt.target.value = ''; /* permet de rechoisir le même fichier */
+  if (fichier) preparerImport(await fichier.text());
+});
+$('import-annuler').addEventListener('click', fermerImport);
+$('import-valider').addEventListener('click', () => {
+  etat = importEnAttente;
+  fermerImport();
+  const conserve = enregistrerEtat();
+  remplirFormulaire();
+  montrerEcran(etat.profils.length ? 'estimation' : 'profil');
+  annoncer(conserve ? 'Sauvegarde importée' : 'Sauvegarde chargée, sans enregistrement');
+});
+$('alerte-telecharger').addEventListener('click', () => telecharger('suivi-illisible.txt', texteIllisible, 'text/plain'));
+/* ===== FIN MODULE : VUE DONNEES (EXPORT ET IMPORT JSON) ===== */
+
+/* ===== DEBUT MODULE : NAVIGATION ET DEMARRAGE ===== */
+const ECRANS = ['estimation', 'profil', 'donnees'];
+
+function montrerEcran(nom) {
+  if (nom === 'estimation' && !etat.profils.length) nom = 'profil';
+  for (const e of ECRANS) $('ecran-' + e).hidden = e !== nom;
+  for (const b of document.querySelectorAll('.onglets button')) {
+    if (b.dataset.ecran === nom) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (b.dataset.ecran === 'estimation') b.disabled = !etat.profils.length;
+  }
+  if (nom === 'estimation') afficherEstimation();
+  if (nom === 'donnees') { fermerImport(); afficherDonnees(); }
+  scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll('.onglets button')) b.addEventListener('click', () => montrerEcran(b.dataset.ecran));
+
+/* Modification faite dans un autre onglet : relire, pour ne pas l'écraser. */
+addEventListener('storage', (evt) => {
+  if (evt.key !== CLE_STOCKAGE || evt.newValue === null) return;
+  chargerEtat();
+  remplirFormulaire();
+  montrerEcran('estimation');
+});
+/* Application restée ouverte au passage de minuit : recalculer au retour. */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !$('ecran-estimation').hidden) afficherEstimation();
+});
+
+chargerEtat();
+remplirFormulaire();
+montrerEcran('estimation');
+/* Demande au navigateur de ne pas purger les données sous pression de stockage. Sans garantie. */
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+/* ===== FIN MODULE : NAVIGATION ET DEMARRAGE ===== */
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Sauvegardes personnelles exportées par l'application : dépôt public, ne jamais les versionner
+suivi-*.json
+suivi-illisible*.txt
+node_modules/
