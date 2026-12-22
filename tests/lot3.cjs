@@ -40,13 +40,13 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   verifier('Coût de 200 m D+ pour 75 kg, à 60 ou 90 min : identique, 64,3 kcal', [64.3, 64.3], [((await course(10, 60, 200)) - (await course(10, 60))) * 75, ((await course(10, 90, 200)) - (await course(10, 90))) * 75 * 1.5].map((x) => Number(x.toFixed(1))));
   verifier('MET fourni par un fichier : prioritaire', 7, await f(() => metSeance({ type: 'muscu', met: 7, intensite: 'classique' })));
   verifier('Volume : 10 × 60 + 8 × 62,5 + 8 au poids du corps', 1100, await f(() => volumeKg([{ reps: 10, chargeKg: 60 }, { reps: 8, chargeKg: 62.5 }, { reps: 8, chargeKg: 0 }])));
-  verifier('Allure : 10 km en 52:30', '5:15 min/km', await f(() => allure(52.5, 10)));
-  verifier('Allure : 59,99 s arrondies sans afficher « 4:60 »', '5:00 min/km', await f(() => allure(4.9999, 1)));
+  verifier('Allure : 10 km en 52:30', '5:15 /km', await f(() => allure(52.5, 10)));
+  verifier('Allure : 59,99 s arrondies sans afficher « 4:60 »', '5:00 /km', await f(() => allure(4.9999, 1)));
   verifier('Durée 1 h 5 min 30 s', ['1:05:30', '1 h 05'], await f(() => [chrono(3930), heures(65)]));
 
   /* ---------- 2. Musculation à l'écran ---------- */
   await partie(p, 'seances');
-  verifier('Écran vide', ['0', 'Rien de noté depuis lundi.', true], [await texte(p, 'semaine-nombre'), await texte(p, 'semaine-detail'), await p.isVisible('#seances-vide')]);
+  verifier('Écran vide', ['0', '', true], [await texte(p, 'semaine-nombre'), await texte(p, 'semaine-detail'), await p.isVisible('#seances-vide')]);
   if (captures) await p.screenshot({ path: captures + '/30-seances-vide.png' });
   await p.click('#nouvelle-muscu');
   await p.fill('#muscu-nom', 'Haut du corps');
@@ -70,7 +70,7 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await p.fill('#muscu-duree', '-60'); await enregistrer(p, 'muscu');
   verifier('Durée −60', 'La durée doit dépasser 0 min.', await texte(p, 'err-muscu-duree'));
   await p.fill('#muscu-duree', '60');
-  verifier('Bilan en direct', ['3', '1 100 kg', '188 kcal'], [await bilan(p, 'muscu-bilan', 1), await bilan(p, 'muscu-bilan', 2), await bilan(p, 'muscu-bilan', 3)]);
+  verifier('Bilan en direct', ['3 séries', '1 100 kg', '≈ 188 kcal'], [await texte(p, 'muscu-avance'), await bilan(p, 'muscu-bilan', 1), await bilan(p, 'muscu-bilan', 2)]);
   await serie(p, 1, 1, '-10', '60'); await enregistrer(p, 'muscu');
   verifier('−10 répétitions', 'Série 1 : Le nombre de répétitions doit dépasser 0.', court(await p.textContent(`${exo(1)} .erreur`)));
   await serie(p, 1, 1, '10', '-60'); await enregistrer(p, 'muscu');
@@ -83,10 +83,10 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   if (captures) { await p.evaluate(() => { document.getElementById('fen-muscu').scrollTop = 9999; }); await p.screenshot({ path: captures + '/32-muscu-bas.png' }); }
   await enregistrer(p, 'muscu');
   verifier('Séance enregistrée, brouillon effacé, orthographe unifiée', [1, 'Développé couché', null], await f(() => { const e = JSON.parse(localStorage.getItem('suivi.etat')); return [e.seances.length, e.seances[0].exercices[0].nom, localStorage.getItem('suivi.brouillon')]; }));
-  verifier('Semaine', ['1', '1 h, environ 188 kcal, 1 100 kg soulevés.'], [await texte(p, 'semaine-nombre'), await texte(p, 'semaine-detail')]);
+  verifier('Semaine', ['1', '1 h · ≈ 188 kcal · 1 100 kg'], [await texte(p, 'semaine-nombre'), await texte(p, 'semaine-detail')]);
 
   await partie(p, 'journal');
-  verifier('Journal : cible 2 422 + 187,5', ['2 610', '0 kcal mangées sur 2 610 visées, dont 188 pour tes séances.'], [await texte(p, 'reste-kcal'), await texte(p, 'reste-detail')]);
+  verifier('Journal : cible 2 422 + 187,5', ['2 610', '0 / 2 610 kcal · séances +188'], [await texte(p, 'reste-kcal'), await texte(p, 'reste-detail')]);
   await p.click('#jour-avant');
   verifier('Hier : cible sans séance', '2 422', await texte(p, 'reste-kcal'));
   await partie(p, 'reglages');
@@ -96,7 +96,7 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await p.click('#nouvelle-muscu');
   await p.selectOption('#muscu-modele', { index: 1 });
   verifier('Partir d\'une séance passée : exercices repris, durée à remplir', ['Développé couché', 'Tractions', ''], [await p.inputValue(`${exo(1)} .exo-nom`), await p.inputValue(`${exo(2)} .exo-nom`), await p.inputValue('#muscu-duree')]);
-  verifier('Rappel de la dernière performance', 'Dernière fois, mar. 22 déc. : 10 × 60 kg, 8 × 62,5 kg', court(await p.textContent(`${exo(1)} .exo-avant`)));
+  verifier('Rappel de la dernière performance', 'mar. 22 déc. : 10 × 60 kg, 8 × 62,5 kg', court(await p.textContent(`${exo(1)} .exo-avant`)));
   await p.click('#muscu-fermer');
   verifier('Préremplir sans rien taper ne crée pas de brouillon', null, await f(() => localStorage.getItem('suivi.brouillon')));
   await p.click('#nouvelle-muscu'); await p.fill('#muscu-nom', 'Essai'); await p.click('#muscu-fermer');
@@ -128,23 +128,23 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await remplir({ m: '61', s: '75', denivele: '' }); await enregistrer(c, 'course');
   verifier('75 secondes', 'Les secondes vont de 0 à 59.', await texte(c, 'err-course-duree'));
   await remplir({ m: '60', s: '', denivele: '200' });
-  verifier('10 km en 1 h, 200 m D+ : (10,28 − 1) × 75', ['6:00', '696 kcal'], [await bilan(c, 'course-bilan', 1), await bilan(c, 'course-bilan', 2)]);
+  verifier('10 km en 1 h, 200 m D+ : (10,28 − 1) × 75', ['6:00 /km', '≈ 696 kcal'], [await bilan(c, 'course-bilan', 1), await bilan(c, 'course-bilan', 2)]);
   verifier('... les messages d\'erreur corrigés disparaissent', ['', '', ''], [await texte(c, 'err-course-distance'), await texte(c, 'err-course-denivele'), await texte(c, 'err-course-duree')]);
   if (captures) await c.screenshot({ path: captures + '/33-course.png' });
   await enregistrer(c, 'course');
-  verifier('Liste', 'Course avec dénivelé+696 kcalmar. 22 déc. : 10 km en 1:00:00, 6:00 min/km, 200 m D+', court(await c.textContent('#seances-liste button')));
+  verifier('Liste', 'Course avec dénivelé+696 kcalmar. 22 déc. · 10 km · 1:00:00 · 6:00 /km · 200 m D+', court(await c.textContent('#seances-liste button')));
   await c.click('#seances-liste button');
   verifier('Réouverture : 1 h 00', ['1', '0', ''], [await c.inputValue('#course-h'), await c.inputValue('#course-m'), await c.inputValue('#course-s')]);
   await c.click('#fen-course [data-fermer]');
   await partie(c, 'journal');
-  verifier('Journal du jour : séance listée', 'Séances+696 kcal', court(await c.textContent('#journal-seances h2')));
+  verifier('Journal du jour : séance listée', 'Séances+696 kcal', court(await c.textContent('#journal-seances .tete-bloc')));
   if (captures) await c.screenshot({ path: captures + '/34-journal-seance.png', fullPage: true });
 
   /* Déficit : l'écart s'applique aussi à la dépense de la séance */
   const enPerte = copie(ETAT); Object.assign(enPerte.profils[0], { objectif: 'perte', ecartPct: -15 });
   enPerte.seances.push({ id: 'a', date: '2026-12-22', type: 'muscu', nom: '', dureeMin: 60, met: null, intensite: 'classique', exercices: [] });
   const d = await ouvrir({ etat: enPerte });
-  verifier('Perte à −15 % : (2 422 + 187,5) × 0,85, dont 159 pour la séance', '0 kcal mangées sur 2 218 visées, dont 159 pour tes séances.', await texte(d, 'reste-detail'));
+  verifier('Perte à −15 % : (2 422 + 187,5) × 0,85, dont 159 pour la séance', '0 / 2 218 kcal · séances +159', await texte(d, 'reste-detail'));
 
   /* ---------- 4. Import CSV ---------- */
   await partie(c, 'reglages'); await c.click('[data-ecran=donnees]');
@@ -185,7 +185,7 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
 
   const g = await ouvrir();
   await partie(g, 'seances');
-  verifier('Sans programme : rien de prévu', [false, 'Ajouter mon programme'], [await g.isVisible('#prevu-jour'), await texte(g, 'programme-ouvrir')]);
+  verifier('Sans programme : rien de prévu', [false, 'Ajouter un programme'], [await g.isVisible('#prevu-jour'), await texte(g, 'programme-ouvrir')]);
   await g.click('#programme-ouvrir'); await g.click('#form-programme button[type=submit]');
   verifier('Programme vide', 'Aucun jour trouvé. Commence par exemple par « Mardi : Haut du corps ».', await texte(g, 'err-programme-texte'));
   await g.setInputFiles('#programme-fichier', { name: 'p.txt', mimeType: 'text/plain', buffer: Buffer.from('Programme\r\nMardi : Force A\r\nSquat : 3 x 5 à 80 kg\r\nCrunch : 15 kg\r\nMardi : Footing\r\nMercredi : Repos\r\n') });
@@ -197,15 +197,15 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await g.click('#prevu-jour button');
   const vise = (n, rang) => g.getAttribute(`${exo(n)} .exo-series .serie:nth-child(${rang}) .reps`, 'placeholder');
   const valeur = (n, rang, champ) => g.inputValue(`${exo(n)} .exo-series .serie:nth-child(${rang}) .${champ}`);
-  verifier('Séance prévue : 3 séries à 80 kg, 5 répétitions visées en gris et rien de saisi', ['Force A', 3, '5', '', '80', '3 × 5 à 80 kg'], [await g.inputValue('#muscu-nom'), await g.locator(`${exo(1)} .exo-series .serie`).count(), await vise(1, 3), await valeur(1, 3, 'reps'), await valeur(1, 3, 'charge'), court(await g.textContent(`${exo(1)} .exo-prevu`))]);
+  verifier('Séance prévue : 3 séries à 80 kg, 5 répétitions visées en gris et rien de saisi', ['Force A', 3, '5', '', '80', 'Objectif : 3 × 5 à 80 kg'], [await g.inputValue('#muscu-nom'), await g.locator(`${exo(1)} .exo-series .serie`).count(), await vise(1, 3), await valeur(1, 3, 'reps'), await valeur(1, 3, 'charge'), court(await g.textContent(`${exo(1)} .exo-avant`))]);
   verifier('... répétitions absentes du programme : plage proposée, à partir de 10 pour un crunch', ['10', '15'], [await vise(2, 1), await valeur(2, 1, 'charge')]);
   for (const rang of [1, 2, 3]) await g.click(`${exo(1)} .serie:nth-child(${rang}) .cocher`);
   verifier('✓ remplit les répétitions visées, série par série', ['5', '5', '5'], [await valeur(1, 1, 'reps'), await valeur(1, 2, 'reps'), await valeur(1, 3, 'reps')]);
   await serie(g, 1, 3, '4', '82,5'); await serie(g, 2, 1, '12', '15'); await g.fill('#muscu-duree', '50'); await enregistrer(g, 'muscu');
-  verifier('Deux séries prévues sans répétitions : confirmation demandée, rien d\'enregistré', ['2 séries prévues restent sans répétitions. Remplis-les, ou appuie encore pour les compter comme non faites.', 0], [await texte(g, 'err-muscu'), (await etatDe(g)).seances.length]);
+  verifier('Deux séries prévues sans répétitions : confirmation demandée, rien d\'enregistré', ['2 séries vides. Appuie encore pour les compter comme non faites.', 0], [await texte(g, 'err-muscu'), (await etatDe(g)).seances.length]);
   await enregistrer(g, 'muscu');
   verifier('... second appui : seules les séries faites sont notées', [3, 1], (await etatDe(g)).seances[0].exercices.map((x) => x.series.length));
-  verifier('Une fois notée : plus proposée, marquée « Fait »', [['Footing'], 'Force AFaitMardi, 2 exercices'], [(await g.locator('#prevu-jour button').allTextContents()).map(court), court(await g.textContent('#programme-liste button'))]);
+  verifier('Une fois notée : plus proposée, marquée « Fait »', [['Footing'], 'Force AFait'], [(await g.locator('#prevu-jour button').allTextContents()).map(court), court(await g.textContent('#programme-liste button'))]);
   await g.click('#programme-liste button');
   verifier('Fois suivante : 4 répétitions sous la plage de 5 à 7, mêmes charges visées', ['5', '82,5', '10'], [await vise(1, 3), await valeur(1, 3, 'charge'), await vise(2, 1)]);
   await g.click('#muscu-fermer');
@@ -238,7 +238,7 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   for (const [largeur, theme] of [[320, 'light'], [390, 'dark'], [720, 'light']]) {
     const x = await ouvrir({ etat: charge, contexte: { viewport: { width: largeur, height: 844 }, colorScheme: theme } });
     const deborde = () => x.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth)
-      + [...document.querySelectorAll('dialog[open], .valeurs dd, .valeurs dt, .bouton, .repas h2, .liste button, .barre-bas button, .serie span, .choix label, .cible, .semaine li, .ligne, .etapes li')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth).length);
+      + [...document.querySelectorAll('dialog[open], .valeurs dd, .valeurs dt, .bouton, .tete-bloc > *, .liste button, .barre-bas button, .serie span, .choix label, .cible, .semaine li, .ligne, .etapes li')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth).length);
     await partie(x, 'seances');
     const releve = [await deborde()];
     if (captures) await x.screenshot({ path: `${captures}/36-seances-${largeur}-${theme}.png`, fullPage: true });

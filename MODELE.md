@@ -65,7 +65,7 @@ Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il 
 - La charge de l'objectif est préremplie. Les répétitions visées sont en gris et ne comptent pas tant qu'elles ne sont pas saisies.
 - ✓ note la série comme prévu, un second appui l'efface. Changer une charge la reporte sur les séries suivantes pas encore faites.
 - Une charge inconnue (« ? ») est demandée à l'enregistrement. « PDC » : case vide, poids du corps.
-- Toucher le nom d'un exercice ouvre son détail : renommer, dernière performance, ajouter ou retirer une série.
+- Sous le nom : le changement par rapport à la fois précédente et ta note. Toucher le nom ouvre le détail : objectif, dernière performance, renommer, ajouter ou retirer une série.
 - Chaque chiffre est gardé tout de suite dans `suivi.brouillon`. Une séance fermée avant la fin se reprend depuis l'écran Séances.
 
 ## Plan sur plusieurs semaines
@@ -131,7 +131,7 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 |---|---|---|
 | Profil | Formulaire : sexe, âge, taille, poids, masse grasse, activité | 1 |
 | Estimation | Cible, écart, objectif, poids visé et date d'arrivée, macros, détail du calcul, marge d'erreur | 1 |
-| Données | Export et import JSON | 1 |
+| Données | Export et import JSON, import CSV des séances, méthode et sources | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
 | Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
@@ -139,6 +139,14 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Bilan | Mangé, dépensé et reste du jour ; pesées et moyenne sur 7 jours ; recalage ; progression des charges, des allures et des totaux par semaine | 4 |
 
 Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
+
+## Règles d'affichage
+
+- Un texte reste à l'écran s'il porte une donnée, nomme un champ ou une action, ou évite une erreur coûteuse. Les explications sont dans « Détail du calcul » (Estimation) et « Méthode et sources » (Données).
+- « ≈ » devant une dépense, un reste ou un rythme : c'est une estimation. « · » sépare les données d'une même ligne.
+- Toutes les fenêtres : titre et croix en haut, un bouton principal « Enregistrer » ou « Ajouter », puis « Supprimer ».
+- Bloc de repas ou de séance : nom à gauche, valeur au milieu, action à droite.
+- Choix courts (sexe, intensité, période) : barre à segments. Choix longs (objectif, activité) : cases.
 
 ## Décisions prises
 

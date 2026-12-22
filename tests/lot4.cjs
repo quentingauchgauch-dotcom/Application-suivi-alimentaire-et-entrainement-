@@ -44,14 +44,14 @@ const suivi = (n, kcal, poids, plus = {}) => etat({
   verifier('Lundi de la semaine du mardi 22 et du dimanche 27 décembre 2026', ['2026-12-21', '2026-12-21'], await f(() => [lundiDe('2026-12-22'), lundiDe('2026-12-27')]));
 
   /* ---------- 2. Bilan du jour ---------- */
-  verifier('Journal vide', ['0', "Rien au journal pour l'instant. Ta cible est de 2 422 kcal."], [await texte(p, 'bilan-kcal'), await texte(p, 'bilan-detail')]);
+  verifier('Journal vide', ['0', 'Reste ≈ 2 422 kcal'], [await texte(p, 'bilan-kcal'), await texte(p, 'bilan-detail')]);
   verifier('Sans séance : message dans Progression, aucun graphique', [true, false], [(await texte(p, 'progression-aide')).startsWith('Note une séance'), await p.isVisible('#progression-graphique')]);
   const jour = suivi(8, () => 2222, () => 75, { seances: [muscu(0, [['Squat', [8, 80]]])] });
   jour.journal.push(repas(0, 1800));
   const b = await ouvrir(jour);
-  verifier('1 800 mangées, musculation 187,5 : dépense 2 609,5, reste 809,5', ['1 800', 'Il te reste 810 kcal pour ta cible de 2 610. Mangé moins dépensé : −810 kcal, la dépense étant comptée sur la journée entière.'], [await texte(b, 'bilan-kcal'), await texte(b, 'bilan-detail')]);
+  verifier('1 800 mangées, musculation 187,5 : dépense 2 609,5, reste 809,5', ['1 800', 'Reste ≈ 810 kcal'], [await texte(b, 'bilan-kcal'), await texte(b, 'bilan-detail')]);
   verifier('Repos, activité, séances : 1 730 + 692 + 188', ['1 730', '692', '188'], await trois(b, 'balance-legende'));
-  verifier('Semaine : 2 222 mangées, 2 422 dépensées', 'Sur les 7 jours précédents, 7 jours notés : 2 222 kcal mangées et 2 422 dépensées en moyenne, soit −200 par jour.', await texte(b, 'bilan-semaine'));
+  verifier('Semaine : 2 222 mangées, 2 422 dépensées', 'Moyenne sur 7 jours Mangé2 222Dépensé≈ 2 422Écart−200', `${await texte(b, 'bilan-semaine-titre')} ${await texte(b, 'bilan-semaine')}`);
 
   /* ---------- 3. Pesées ---------- */
   await peser(p, '75');
@@ -63,9 +63,9 @@ const suivi = (n, kcal, poids, plus = {}) => etat({
   await peser(p, '75', J(-1));
   verifier('Pesée datée de demain : refus', ['Cette date est à venir : note la pesée le jour même.', 2], [await texte(p, 'err-pesee'), (await etatDe(p)).pesees.length]);
   await peser(p, '57', J(1));
-  verifier('57 au lieu de 75 : confirmation demandée', ["18 kg d'écart avec la pesée du 22 décembre 2026 (75 kg). Si c'est exact, appuie encore.", 'Confirmer cette pesée', 2], [await texte(p, 'err-pesee'), await texte(p, 'pesee-valider'), (await etatDe(p)).pesees.length]);
+  verifier('57 au lieu de 75 : confirmation demandée', ["18 kg d'écart avec la pesée du 22 décembre 2026 (75 kg). Si c'est exact, appuie encore.", 'Confirmer', 2], [await texte(p, 'err-pesee'), await texte(p, 'pesee-valider'), (await etatDe(p)).pesees.length]);
   await p.fill('#pesee-poids', '74,6');
-  verifier('Valeur corrigée : le bouton redevient normal', ['', 'Noter la pesée'], [await texte(p, 'err-pesee'), await texte(p, 'pesee-valider')]);
+  verifier('Valeur corrigée : le bouton redevient normal', ['', 'Enregistrer'], [await texte(p, 'err-pesee'), await texte(p, 'pesee-valider')]);
   await p.click('#pesee-valider');
   await peser(p, '76', J(3));
   verifier('Moyenne de 75, 74,6 et 76', ['75,2 kg', '?', '+0,2 kg'], await trois(p, 'poids-valeurs'));
@@ -95,7 +95,7 @@ const suivi = (n, kcal, poids, plus = {}) => etat({
     suivi(28, () => 1500, (k) => 71 + k * 0.15)
   ].map((e) => ouvrir(e)));
   verifier('13 jours : attente', ['attente', 13, false], [(await analyse(a13)).etape, (await analyse(a13)).jours, await a13.isVisible('#recalage-accepter')]);
-  verifier('14 jours : indice, sans bouton', ['indice', false, true], [(await analyse(a14)).etape, await a14.isVisible('#recalage-accepter'), (await texte(a14, 'recalage-suite')).includes('Ta cible ne change pas')]);
+  verifier('14 jours : indice, sans bouton', ['indice', false, true], [(await analyse(a14)).etape, await a14.isVisible('#recalage-accepter'), (await texte(a14, 'recalage-texte')).includes('cible inchangée')]);
   const r = await analyse(a28);
   verifier('28 jours, 2 222 mangées, poids stable : écart −200 kcal', ['propose', -200], [r.etape, Math.round(r.ecartKcal)]);
   verifier('Poids prévu : 75 − 200 × 28 ÷ 7 700', 74.2727, r.prevuKg, 0.0001);
@@ -111,7 +111,7 @@ const suivi = (n, kcal, poids, plus = {}) => etat({
   await a28.click('#jour-avant');
   verifier('Cible du jour corrigée, celle d\'hier inchangée (reste 200)', ['2 262', '200'], [cibleDuJour, await texte(a28, 'reste-kcal')]);
   await a28.click('[data-partie=reglages]');
-  verifier('Le détail du calcul montre la correction', true, (await texte(a28, 'ecran-estimation')).includes("Recalage d'après tes pesées−160 kcal"));
+  verifier('Le détail du calcul montre la correction', true, (await texte(a28, 'ecran-estimation')).includes('Recalage−160 kcal'));
   await a28.reload(); await a28.click('[data-partie=bilan]');
   await a28.click('#recalage-retirer');
   verifier('Correction retirée : retour à 2 422, bouton masqué', [2422, false], [await a28.evaluate(() => Math.round(bilanCible(dateLocale()).cible.kcal)), await a28.isVisible('#recalage-retirer')]);
@@ -126,7 +126,7 @@ const suivi = (n, kcal, poids, plus = {}) => etat({
   verifier('28 jours après une correction exacte : rien à ajouter', ['stable', 0], await analyse(suite).then((x) => [x.etape, Math.round(x.ecartKcal)]));
   const activite = await ouvrir(suivi(28, () => 2222, () => 75, { profils: [PROFIL, { ...PROFIL, depuis: J(5), facteurActivite: 1.5 }], calibrages: [{ id: 'c1', date: J(28), debut: J(56), fin: J(29), poidsPrevuKg: 74.27, poidsObserveKg: 75, correctionKcal: -160, statut: 'accepte' }] }));
   verifier('Activité modifiée il y a 5 jours : examen repris à zéro, double emploi signalé', ['attente', 5, true], [...await analyse(activite).then((x) => [x.etape, x.jours]), (await texte(activite, 'recalage-suite')).includes('double emploi')]);
-  verifier('Perte de 1,05 kg par semaine : alerte', ['−1,05 kg', true], [(await trois(rapide, 'poids-valeurs'))[1], (await texte(rapide, 'poids-aide')).startsWith('Tu perds plus de 1 %')]);
+  verifier('Perte de 1,05 kg par semaine : alerte', ['−1,05 kg', true], [(await trois(rapide, 'poids-valeurs'))[1], (await texte(rapide, 'poids-aide')).startsWith('Plus de 1 % par semaine')]);
 
   /* ---------- 5. Progression ---------- */
   const seances = [

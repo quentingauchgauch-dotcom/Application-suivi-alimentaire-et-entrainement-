@@ -88,7 +88,7 @@ const captures = process.env.CAPTURES;
   verifier('Masse grasse vide', 'accepté', await msg('masseGrassePct', ''));
 
   /* ---------- 3. Parcours complet à l'écran ---------- */
-  verifier('Premier lancement : écran affiché', 'Ton profil', await p.textContent('main > section:not([hidden]) h1'));
+  verifier('Premier lancement : écran affiché', 'Profil', await p.textContent('main > section:not([hidden]) h1'));
   await p.click('#form-profil button[type=submit]');
   verifier('Formulaire vide envoyé : nombre de messages', 5, await p.locator('.erreur:not(:empty)').count());
   verifier('... rien n\'est enregistré', null, await stocke(p));
@@ -115,7 +115,7 @@ const captures = process.env.CAPTURES;
   verifier('Taille modifiée, poids identique : nombre de pesées', 1, (await stocke(p)).pesees.length);
   await p.click('[data-ecran=profil]');
   await p.fill('#tailleCm', '180'); await p.fill('#masseGrassePct', '18'); await p.click('#form-profil button[type=submit]');
-  verifier('Masse grasse 18 % : formule affichée', 'Formule de Katch-McArdle, car la masse grasse est renseignée (18 %).', await p.textContent('#etapes li:first-child p'));
+  verifier('Masse grasse 18 % : formule affichée', 'Katch-McArdle', await p.textContent('#energie-formule'));
 
   /* ---------- 4. Export et import ---------- */
   await p.click('[data-ecran=donnees]');
@@ -162,7 +162,7 @@ const captures = process.env.CAPTURES;
   });
   await reglages(p6);
   const saisir = async (id, v) => { await p6.fill('#' + id, v); await p6.dispatchEvent('#' + id, 'change'); };
-  verifier('Données de la 1re version du lot 1 : reprises sans perte', ['2 059', 'Perte de graisse : indique ton poids visé plus bas', false], [court(await texte(p6, 'cible-kcal')), court(await texte(p6, 'cible-but')), await p6.isVisible('#alerte')]);
+  verifier('Données de la 1re version du lot 1 : reprises sans perte', ['2 059', 'Perte de graisse · ≈ −0,33 kg par semaine', '', false], [court(await texte(p6, 'cible-kcal')), court(await texte(p6, 'cible-rythme')), await p6.inputValue('#poidsCibleKg'), await p6.isVisible('#alerte')]);
   await saisir('poidsCibleKg', '80');
   verifier('Poids visé incohérent : message, rien d\'enregistré', ['Pour une perte, vise moins que ton poids actuel (75 kg).', true], [court(await texte(p6, 'err-poidsCibleKg')), (await stocke(p6)).profils[0].poidsCibleKg == null]);
   await saisir('poidsCibleKg', '70');
@@ -172,7 +172,7 @@ const captures = process.env.CAPTURES;
   await saisir('dateCible', '2027-07-10');
   verifier('Date souhaitée au 10 juillet 2027 (200 jours) : écart réglé seul', '−9 %', await texte(p6, 'ecart-valeur'));
   await saisir('dateCible', '2027-01-21');
-  verifier('Date trop proche (30 jours)', "Le 21 janvier 2027 est trop proche. Dans les limites de l'application, compte au plus tôt le 13 mars 2027. À la date souhaitée, tu serais vers 73,1 kg. L'écart est réglé au plus rapide.", await texte(p6, 'avis-date-texte'));
+  verifier('Date trop proche (30 jours)', "Trop court : au plus tôt le 13 mars 2027. Le 21 janvier 2027, tu serais vers 73,1 kg.", await texte(p6, 'avis-date-texte'));
   if (captures) await p6.screenshot({ path: captures + '/7-date-impossible.png', fullPage: true });
   await saisir('dateCible', '2026-12-01');
   verifier('Date passée', 'Choisis une date à venir.', await texte(p6, 'err-dateCible'));
@@ -183,14 +183,14 @@ const captures = process.env.CAPTURES;
   verifier('Passage à « Prise de masse » : écart, poids visé vidé', ['+10 %', ''], [court(await texte(p6, 'ecart-valeur')), await p6.inputValue('#poidsCibleKg')]);
   await p6.check('input[name=objectif][value=perte]');
   await p6.check('input[name=objectif][value=recomposition]');
-  verifier('« Prise de muscle et perte de graisse » : écart, protéines, sans poids visé', ['Prise de muscle et perte de graisse', '−5 %', '2 g/kg', false], [court(await texte(p6, 'cible-but')), court(await texte(p6, 'ecart-valeur')), court(await texte(p6, 'prot-valeur')), await p6.isVisible('#poidsCibleKg')]);
+  verifier('« Prise de muscle et perte de graisse » : écart, protéines, sans poids visé', ['Prise de muscle et perte de graisse · ≈ −0,11 kg par semaine', '−5 %', '2 g/kg', false], [court(await texte(p6, 'cible-rythme')), court(await texte(p6, 'ecart-valeur')), court(await texte(p6, 'prot-valeur')), await p6.isVisible('#poidsCibleKg')]);
   await p6.check('input[name=objectif][value=perte]');
   verifier('Retour à « Perte » : réglages retrouvés', ['−20 %', '70', '2027-01-21'], [court(await texte(p6, 'ecart-valeur')), await p6.inputValue('#poidsCibleKg'), await p6.inputValue('#dateCible')]);
   await p6.reload();
   await reglages(p6);
   verifier('Rechargement : objectif conservé', ['70', '2027-01-21'], [await p6.inputValue('#poidsCibleKg'), await p6.inputValue('#dateCible')]);
   await p6.click('[data-ecran=profil]'); await p6.fill('#poidsKg', '69,8'); await p6.click('#form-profil button[type=submit]');
-  verifier('Poids passé à 69,8 kg : objectif atteint', 'Perte de graisse : 70 kg atteints', await texte(p6, 'cible-but'));
+  verifier('Poids passé à 69,8 kg : objectif atteint', 'Objectif atteint : 69,8 kg. Choisis « Maintien » ou un nouveau poids.', await texte(p6, 'avis-objectif'));
   await importer(p6, JSON.stringify(V1)); await p6.click('#import-valider');
   verifier('Import d\'une sauvegarde de la 1re version', [2, 'perte', -15], await p6.evaluate(() => [etat.version, etat.profils[0].objectif, etat.profils[0].ecartPct]));
 
@@ -218,7 +218,7 @@ const captures = process.env.CAPTURES;
       if (captures) { await x.screenshot({ path: `${captures}/5-${e}-${largeur}-${theme}.png`, fullPage: true }); }
     }
     verifier(`Largeur ${largeur} px : débordements de page et de textes (3 écrans)`, [0, 0, 0], debords);
-    if (largeur === 390) verifier('Facteur 1,2 et −20 % : avis de plancher affiché', 'Plancher atteint : −20 % donnerait 1 661 kcal, sous ton métabolisme de base. La cible est relevée à 1 730 kcal, soit un écart réel de −16,7 %.', await texte(x, 'avis-plancher'));
+    if (largeur === 390) verifier('Facteur 1,2 et −20 % : avis de plancher affiché', 'Cible relevée à ton métabolisme de base : 1 661 kcal serait trop bas. Écart réel : −16,7 %.', await texte(x, 'avis-plancher'));
     p.erreurs.push(...x.erreurs);
   }
   verifier('Erreurs JavaScript sur tous les parcours', [], [p, p2, p3, p4, p5, p6].flatMap((x) => x.erreurs));

@@ -82,7 +82,7 @@ body {
 [hidden] { display: none !important; }
 h1, h2, h3, p, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; }
 h1 { font-size: 32px; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; }
-h2 { font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
 fieldset { border: 0; }
 .bande {
   padding: 28px max(20px, env(safe-area-inset-right, 0px)) 28px max(20px, env(safe-area-inset-left, 0px));
@@ -90,6 +90,9 @@ fieldset { border: 0; }
 .colonne { max-width: 600px; margin-inline: auto; }
 .pile > * + * { margin-top: 20px; }
 .discret { color: var(--encre-2); font-size: 15px; }
+/* Entre deux sections, toujours la même séparation */
+section > .bande:not(.sur-champ) + .bande { border-top: 8px solid var(--fond-2); }
+.pile > .lisible-seul-lecteur:first-child + * { margin-top: 0; }
 :focus-visible { outline: 3px solid var(--repere); outline-offset: 2px; }
 .lisible-seul-lecteur {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -138,7 +141,7 @@ fieldset { border: 0; }
   display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
   min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--trait); border-radius: 10px; cursor: pointer; font-weight: 600;
 }
-.choix label:has(input:checked) { border-color: var(--action); background: var(--fond-2); }
+.choix:not(.barre) label:has(input:checked) { border-color: var(--action); background: var(--fond-2); }
 .choix input { width: 20px; height: 20px; margin: 0; accent-color: var(--action); }
 .choix small { grid-column: 2; font-size: 14px; font-weight: 400; color: var(--encre-2); }
 .bouton {
@@ -147,6 +150,13 @@ fieldset { border: 0; }
 }
 .bouton.second { background: none; color: var(--action); }
 .bouton.large { width: 100%; }
+/* Choix courts : même barre que les périodes du Bilan. Le bouton radio couvre l'étiquette, invisible. */
+.choix.barre { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--fond-2); }
+.choix.barre label { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; background: none; line-height: 1.2; }
+.choix.barre label span { display: grid; place-items: center; min-height: 44px; padding: 4px; border-radius: 9px; color: var(--encre-2); font-weight: 600; text-align: center; }
+.choix.barre input:checked + span { background: var(--action); color: var(--action-encre); }
+.choix.barre input:focus-visible + span { outline: 3px solid var(--repere); outline-offset: 2px; }
+.choix.barre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 /* ===== FIN MODULE : STYLES - FORMULAIRES ===== */
 
 /* ===== DEBUT MODULE : STYLES - CURSEURS ===== */
@@ -175,7 +185,6 @@ fieldset { border: 0; }
 .sur-champ h1 { font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--champ-encre-2); }
 .cible { margin-top: 2px; font-size: clamp(68px, 22vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
 .cible small { font-size: 22px; font-weight: 600; letter-spacing: 0; margin-left: 6px; }
-.but { margin-top: 12px; font-size: 19px; line-height: 1.35; font-weight: 700; }
 .sous-cible { margin-top: 4px; font-size: 16px; color: var(--champ-encre-2); }
 .energie { position: relative; margin-top: 26px; padding-top: 30px; }
 .energie .barre { display: flex; gap: 2px; height: 24px; }
@@ -188,8 +197,9 @@ fieldset { border: 0; }
 .legendes dt { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; color: var(--champ-encre-2); }
 .legendes dt::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
 .legendes dd { font-size: 19px; font-weight: 700; }
+.legendes dd + dd { font-size: 13px; font-weight: 400; color: var(--champ-encre-2); }
+.legendes .sans dt::before { display: none; }
 .sur-champ .tete-curseur { margin-top: 26px; }
-.graduations { display: flex; justify-content: space-between; margin: 0 52px; font-size: 13px; color: var(--champ-encre-2); }
 .sur-champ .message { margin-top: 18px; }
 
 .barre-macros { display: flex; gap: 2px; height: 24px; }
@@ -202,7 +212,6 @@ fieldset { border: 0; }
 .macros dd small { font-size: 16px; font-weight: 600; letter-spacing: 0; }
 .macros dd + dd { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--encre-2); }
 
-.teinte { background: var(--fond-2); }
 .etapes { list-style: none; }
 .etapes li { padding: 14px 0; border-top: 1px solid var(--trait); }
 .etapes li:last-child { padding-bottom: 0; }
@@ -213,7 +222,6 @@ fieldset { border: 0; }
 
 /* ===== DEBUT MODULE : STYLES - OBJECTIF ===== */
 .choix.deux.court label { grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 8px; font-size: 15px; line-height: 1.25; }
-.choix.court .large { grid-column: 1 / -1; }
 @media (max-width: 359px) { .choix.deux.court { grid-template-columns: minmax(0, 1fr); } }
 .champ input[type="date"] { -webkit-appearance: none; appearance: none; padding-inline: 8px; font-size: 16px; text-align: left; }
 .arrivee { font-size: 26px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; }
@@ -261,9 +269,13 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .suivi-macros dd small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--encre-2); }
 .suivi-macros .jauge { height: 8px; margin-top: 6px; border-radius: 0 4px 4px 0; background: var(--fond-2); overflow: hidden; }
 .suivi-macros .jauge i { display: block; height: 100%; background: var(--c); border-radius: 0 4px 4px 0; }
-.repas { padding-top: 22px; border-top: 1px solid var(--trait); }
-.repas h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 20px; }
-.repas h2 span { font-size: 16px; white-space: nowrap; }
+.repas { padding-top: 14px; border-top: 1px solid var(--trait); }
+/* Titre d'un bloc : nom à gauche, valeur puis action à droite. Repas, séances du plan, programme. */
+.tete-bloc { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.tete-bloc h2 { flex: 1; font-size: 20px; overflow-wrap: anywhere; }
+.pile > .tete-bloc h2 { font-size: 22px; }
+.tete-bloc > span { font-weight: 600; white-space: nowrap; }
+.rond { flex: none; width: 44px; height: 44px; border: 1.5px solid var(--action); border-radius: 50%; padding: 0; background: none; color: var(--action); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
 .liste { list-style: none; margin: 0; padding: 0; }
 .liste button {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; width: 100%; min-height: 48px; padding: 10px 0;
@@ -271,8 +283,9 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 .liste strong { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .liste span { white-space: nowrap; font-weight: 600; }
+.liste > li:last-child > * { border-bottom: 0; }
+.liste .leger, .tete-bloc > .leger { font-weight: 400; color: var(--encre-2); }
 .liste small { grid-column: 1 / -1; font-size: 14px; color: var(--encre-2); }
-.repas .actions-repas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .bouton.petit { min-height: 44px; padding: 8px 16px; font-size: 15px; }
 /* ===== FIN MODULE : STYLES - JOURNAL ===== */
 
@@ -285,7 +298,9 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .tete { position: sticky; top: 0; z-index: 1; padding: max(12px, env(safe-area-inset-top, 0px)) 20px 14px; background: var(--champ); color: var(--champ-encre); }
 .tete-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
 .tete h2 { font-size: 20px; outline: none; overflow-wrap: anywhere; }
-.tete .lien { flex: none; }
+.tete .fermer { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 30px; line-height: 1; cursor: pointer; }
+.sous-tete { font-size: 15px; color: var(--champ-encre-2); }
+.sous-tete:empty { display: none; }
 .lien { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .recherche { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
 .recherche input { width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; background: #ffffff; color: #11152a; font: inherit; font-size: 17px; }
@@ -295,7 +310,9 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .valeurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .valeurs dt { font-size: 14px; color: var(--encre-2); }
 .valeurs dd { font-size: 21px; line-height: 1.2; font-weight: 750; letter-spacing: -0.01em; }
-@media (max-width: 519px) { .valeurs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } }
+@media (max-width: 519px) { .valeurs:not(.trois, .quatre) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } }
+.valeurs.quatre dd { font-size: 17px; white-space: nowrap; }
+@media (max-width: 359px) { .valeurs.quatre { grid-template-columns: 5fr 4fr 4fr 4fr; gap: 6px; } .valeurs.quatre dt { font-size: 13px; } .valeurs.quatre dd { font-size: 15px; } }
 #form-quantite .grille-2 { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 #form-quantite select { padding-inline: 10px 4px; }
 .corps > div:empty { display: none; }
@@ -318,7 +335,7 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .bouton.sur-bleu { background: none; border-color: var(--champ-encre-2); color: var(--champ-encre); padding-inline: 10px; }
 #prevu-jour { display: grid; gap: 10px; margin-top: 22px; }
 #prevu-jour p { font-weight: 700; }
-.liste .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+.liste .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--trait); }
 .champ textarea { display: block; width: 100%; min-height: 260px; padding: 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
 .champ textarea[aria-invalid="true"] { border-color: var(--erreur); }
 .exo { padding: 12px 0; border-top: 1px solid var(--trait); }
@@ -345,7 +362,7 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .serie.faite .cocher i { display: inline; opacity: 1; }
 .serie.faite input { border-color: var(--barre-seances); }
 .serie.faite .reps { font-weight: 700; }
-#muscu-avance { font-size: 15px; color: var(--champ-encre-2); }
+.exo-avant { white-space: pre-line; }
 .retirer { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--encre-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
 .exo .lien { color: var(--action); }
 .duree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -354,21 +371,32 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .plan-nav span { font-size: 15px; color: var(--champ-encre-2); }
 .plan-nav strong { outline: none; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.liste .suite { grid-column: 1 / -1; white-space: normal; font-size: 14px; font-weight: 600; color: var(--encre); }
 .exo input::placeholder { color: var(--encre-2); opacity: .75; }
 .exo-actions { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .exo-actions button:disabled { opacity: .45; cursor: default; }
 .tableau.plan td { padding: 4px 8px 4px 0; }
 .tableau.plan :is(th, td):last-child { padding-right: 0; }
-.tableau.plan:not(.fait) :is(th, td):last-child { text-align: right; }
+.tableau.plan :is(th, td):last-child { text-align: right; }
 .tableau.plan small { display: block; font-size: 13px; color: var(--encre-2); }
 .tableau.plan td + td { font-variant-numeric: tabular-nums; }
-@media (min-width: 350px) { .tableau.plan:not(.fait) td + td { white-space: nowrap; } }
+@media (min-width: 350px) { .tableau.plan td + td { white-space: nowrap; } }
+/* Mêmes largeurs d'un tableau à l'autre : les colonnes s'alignent sur toute la page. */
+@media (min-width: 370px) {
+  .tableau.plan { table-layout: fixed; }
+  .tableau.plan :is(th, td):nth-child(2) { white-space: normal; }
+  .tableau.plan:not(.course) :is(th, td):first-child { width: 44%; }
+  .tableau.plan.apercu :is(th, td):first-child { width: 36%; }
+  .tableau.plan.apercu :is(th, td):nth-child(2) { width: 25%; white-space: nowrap; }
+}
 .tableau.plan strong { overflow-wrap: anywhere; }
-.tableau.plan tr:has(+ .verdict) td { border-bottom: 0; padding-bottom: 0; }
-.tableau.plan .verdict td { padding: 0 0 10px; font-size: 14px; }
+.tableau.plan tr:last-child td { border-bottom: 0; }
+#plan-seances > :first-child, #muscu-exercices > :first-child { border-top: 0; padding-top: 0; }
+.tableau.plan .propose { font-style: italic; color: var(--encre-2); }
+/* Titres gardés pour les lecteurs d'écran : à l'œil, « 3 × 8 » et « 75 kg » se comprennent seuls. */
+.tableau.sans-titres th { height: 0; padding: 0; border: 0; font-size: 0; line-height: 0; }
+.tableau.plan td { height: 44px; }
 .nom-exo { width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--encre); font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--trait); text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
-.repas > .bouton { margin-top: 14px; }
+.repas > .bouton { margin-top: 10px; }
 /* ===== FIN MODULE : STYLES - SEANCES ===== */
 
 /* ===== DEBUT MODULE : STYLES - BILAN ===== */
@@ -417,10 +445,13 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 /* ===== FIN MODULE : STYLES - BILAN ===== */
 
 /* ===== DEBUT MODULE : STYLES - DONNEES ===== */
-.inventaire div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--trait); }
+.inventaire div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--trait); }
 .inventaire dd { font-weight: 700; text-align: right; }
-.actions { display: grid; gap: 12px; }
-@media (min-width: 480px) { .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.actions .bouton { padding-inline: 8px; }
+.methode dt { font-weight: 600; }
+.methode dd { margin-bottom: 12px; font-size: 15px; color: var(--encre-2); }
+.methode a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* ===== FIN MODULE : STYLES - DONNEES ===== */
 </style>
@@ -459,7 +490,8 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       <p class="sous-cible" id="bilan-detail"></p>
       <div class="balance" id="balance"></div>
       <dl class="legendes trois" id="balance-legende"></dl>
-      <p class="sous-cible" id="bilan-semaine" style="margin-top:18px"></p>
+      <p class="sous-cible" id="bilan-semaine-titre" style="margin-top:22px"></p>
+      <dl class="legendes trois" id="bilan-semaine" style="margin-top:6px"></dl>
     </div>
   </div>
   <div class="bande">
@@ -470,41 +502,42 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
         <div class="champ"><label for="pesee-poids">Pesée (kg)</label><input id="pesee-poids" inputmode="decimal" autocomplete="off" aria-describedby="err-pesee"></div>
         <div class="champ"><label for="pesee-date">Date</label><input type="date" id="pesee-date" aria-describedby="err-pesee"></div>
         <p class="erreur" id="err-pesee" role="alert" style="grid-column:1/-1;margin:0"></p>
-        <button type="submit" class="bouton" id="pesee-valider">Noter la pesée</button>
+        <button type="submit" class="bouton" id="pesee-valider">Enregistrer</button>
       </form>
       <div class="segments" id="poids-periode" role="group" aria-label="Période affichée">
         <button type="button" data-jours="30">1 mois</button><button type="button" data-jours="90">3 mois</button><button type="button" data-jours="0">Tout</button>
       </div>
-      <div class="legende-graphique" id="poids-legende"><span>Pesée</span><span class="ligne-cle">Moyenne sur 7 jours</span></div>
+      <div class="legende-graphique" id="poids-legende"><span>Pesée</span><span class="ligne-cle">Moyenne 7 jours</span></div>
       <div class="graphique" id="poids-graphique" tabindex="0" role="group"></div>
       <p class="discret" id="poids-aide"></p>
-      <details><summary>Voir et corriger les pesées</summary><table class="tableau" id="poids-tableau"></table></details>
+      <details><summary>Pesées</summary><table class="tableau" id="poids-tableau"></table></details>
     </div>
   </div>
-  <div class="bande teinte">
+  <div class="bande">
     <div class="colonne pile">
-      <h2>Recalage de ta dépense</h2>
+      <h2>Recalage</h2>
+      <dl class="valeurs trois" id="recalage-valeurs"></dl>
       <p id="recalage-texte"></p>
       <p id="recalage-suite" class="discret"></p>
       <div class="actions" id="recalage-actions">
         <button type="button" class="bouton" id="recalage-accepter"></button>
-        <button type="button" class="bouton second" id="recalage-refuser">Garder la cible actuelle</button>
+        <button type="button" class="bouton second" id="recalage-refuser"></button>
       </div>
-      <button type="button" class="bouton second" id="recalage-retirer">Retirer la correction en cours</button>
+      <button type="button" class="bouton second" id="recalage-retirer">Retirer la correction</button>
     </div>
   </div>
   <div class="bande">
     <div class="colonne pile">
       <h2>Progression</h2>
-      <div class="champ" id="progression-champ"><label for="progression-choix">Suivre</label><select id="progression-choix"></select></div>
+      <div class="champ" id="progression-champ"><label for="progression-choix" class="lisible-seul-lecteur">Suivre</label><select id="progression-choix"></select></div>
       <dl class="valeurs trois" id="progression-valeurs"></dl>
       <div class="graphique" id="progression-graphique" tabindex="0" role="group"></div>
       <p class="discret" id="progression-aide"></p>
-      <details id="progression-details"><summary>Voir les chiffres</summary><table class="tableau" id="progression-tableau"></table></details>
+      <details id="progression-details"><summary>Détail</summary><table class="tableau" id="progression-tableau"></table></details>
     </div>
   </div>
-  <div class="bande" id="bloc-sauvegarde" style="padding-top:0" hidden>
-    <div class="colonne"><div class="message"><p id="sauvegarde-texte"></p><button type="button" class="bouton second petit" id="sauvegarde-exporter">Exporter maintenant</button></div></div>
+  <div class="bande" id="bloc-sauvegarde" hidden>
+    <div class="colonne"><div class="message"><p id="sauvegarde-texte"></p><button type="button" class="bouton second petit" id="sauvegarde-exporter">Exporter</button></div></div>
   </div>
 </section>
 <!-- ===== FIN MODULE : ECRAN BILAN ===== -->
@@ -549,27 +582,26 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       <div id="prevu-jour" hidden></div>
       <div class="ajout-seance">
         <button type="button" class="bouton repere-plein" id="nouvelle-muscu"></button>
-        <button type="button" class="bouton repere-plein" id="nouvelle-course">Course ou trail</button>
+        <button type="button" class="bouton repere-plein" id="nouvelle-course">Course</button>
       </div>
-    </div>
-  </div>
-  <div class="bande teinte">
-    <div class="colonne pile">
-      <h2 id="plan-titre">Plan d'entraînement</h2>
-      <p id="programme-vide">Colle ton programme : l'application te proposera la séance du jour, puis fera progresser chaque exercice selon ce que tu réussis.</p>
-      <p class="discret" id="plan-resume"></p>
-      <div id="programme-liste"></div>
-      <button type="button" class="bouton large" id="plan-ouvrir"></button>
-      <button type="button" class="bouton second large" id="programme-ouvrir"></button>
     </div>
   </div>
   <div class="bande">
     <div class="colonne pile">
-      <h2>Séances enregistrées</h2>
-      <p id="seances-vide">Aucune séance pour l'instant. Note la première avec les boutons jaunes, ou importe un fichier CSV depuis Réglages, Données.</p>
+      <div class="tete-bloc"><h2>Programme</h2><span id="plan-resume"></span></div>
+      <div id="programme-liste"></div>
+      <div class="actions">
+        <button type="button" class="bouton" id="plan-ouvrir">Voir le plan</button>
+        <button type="button" class="bouton second" id="programme-ouvrir"></button>
+      </div>
+    </div>
+  </div>
+  <div class="bande">
+    <div class="colonne pile">
+      <h2>Historique</h2>
+      <p id="seances-vide">Aucune séance.</p>
       <div id="seances-liste"></div>
-      <button type="button" class="bouton second large" id="seances-plus">Afficher les séances plus anciennes</button>
-      <p class="discret">Dépense nette = (MET − 1) × poids × durée. Les MET viennent du <a href="https://pacompendium.com" target="_blank" rel="noopener" style="color:inherit">2024 Adult Compendium of Physical Activities</a>, et le coût de la montée de l'équation de course de l'ACSM. Ce sont des moyennes : ta dépense réelle peut s'en écarter nettement.</p>
+      <button type="button" class="bouton second large" id="seances-plus">Voir plus</button>
     </div>
   </div>
 </section>
@@ -579,9 +611,8 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 <section id="ecran-estimation" hidden>
   <div class="sur-champ bande">
     <div class="colonne">
-      <h1>Cible estimée, jour sans séance</h1>
+      <h1>Cible estimée</h1>
       <p class="cible"><span id="cible-kcal"></span><small>kcal</small></p>
-      <p class="but" id="cible-but"></p>
       <p class="sous-cible" id="cible-rythme"></p>
 
       <div class="energie">
@@ -589,19 +620,19 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
         <div class="barre" aria-hidden="true"><i class="base" id="energie-base"></i><i class="activite" id="energie-activite"></i></div>
         <span class="repere" id="energie-repere" aria-hidden="true"></span>
       </div>
-      <dl class="legendes">
-        <div style="--c:var(--barre-base)"><dt>Métabolisme de base</dt><dd id="energie-base-kcal"></dd></div>
-        <div style="--c:var(--barre-activite)"><dt>Activité hors sport</dt><dd id="energie-activite-kcal"></dd></div>
+      <dl class="legendes trois">
+        <div style="--c:var(--barre-base)"><dt>Repos</dt><dd id="energie-base-kcal"></dd><dd id="energie-formule"></dd></div>
+        <div style="--c:var(--barre-activite)"><dt>Activité</dt><dd id="energie-activite-kcal"></dd></div>
+        <div class="sans"><dt>Dépense</dt><dd id="energie-depense-kcal"></dd></div>
       </dl>
 
       <div id="bloc-ecart">
-        <div class="tete-curseur"><label for="ecart">Écart à la dépense</label><output id="ecart-valeur" for="ecart"></output></div>
+        <div class="tete-curseur"><label for="ecart">Écart</label><output id="ecart-valeur" for="ecart"></output></div>
         <div class="curseur">
           <button type="button" data-pas="-1" data-pour="ecart" aria-label="Diminuer l'écart">−</button>
           <input type="range" id="ecart" data-champ="ecartPct" min="-20" max="15" step="1">
           <button type="button" data-pas="1" data-pour="ecart" aria-label="Augmenter l'écart">+</button>
         </div>
-        <div class="graduations" aria-hidden="true"><span id="ecart-gauche"></span><span id="ecart-droite"></span></div>
       </div>
       <p class="message" id="avis-plancher" role="status" hidden></p>
     </div>
@@ -610,7 +641,7 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
   <!-- ===== DEBUT MODULE : SECTION OBJECTIF ===== -->
   <div class="bande">
     <form class="colonne pile" id="form-objectif" novalidate>
-      <h2>Ton objectif</h2>
+      <h2>Objectif</h2>
       <fieldset>
         <legend class="lisible-seul-lecteur">Type d'objectif</legend>
         <div class="choix deux court" id="choix-objectif"></div>
@@ -623,10 +654,9 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
           <p class="erreur" id="err-poidsCibleKg"></p>
         </div>
         <div class="champ">
-          <label for="dateCible">Pour le</label>
-          <input id="dateCible" type="date" aria-describedby="err-dateCible aide-date">
+          <label for="dateCible">Date visée</label>
+          <input id="dateCible" type="date" aria-describedby="err-dateCible">
           <p class="erreur" id="err-dateCible"></p>
-          <p class="aide" id="aide-date">Facultatif. Règle l'écart pour arriver à cette date.</p>
         </div>
       </div>
       <div class="pile" id="projection" hidden>
@@ -645,7 +675,7 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 
   <div class="bande">
     <div class="colonne pile">
-      <h2>Répartition des macros</h2>
+      <h2>Macros</h2>
       <div class="barre-macros" id="barre-macros" aria-hidden="true">
         <i style="--c:var(--proteines)"></i><i style="--c:var(--glucides)"></i><i style="--c:var(--lipides)"></i>
       </div>
@@ -671,22 +701,12 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
           <button type="button" data-pas="1" data-pour="lip" aria-label="Augmenter les lipides">+</button>
         </div>
       </div>
-      <p class="discret">Les glucides prennent les calories restantes.</p>
-    </div>
-  </div>
-
-  <div class="bande teinte">
-    <div class="colonne pile">
-      <h2>Le calcul, étape par étape</h2>
-      <ol class="etapes" id="etapes"></ol>
     </div>
   </div>
 
   <div class="bande">
-    <div class="colonne pile">
-      <h2>Des estimations, à vérifier sur la balance</h2>
-      <p id="fiabilite"></p>
-      <p class="discret">Le rythme et la date supposent 7 700 kcal par kg de poids. Le corps réduit aussi ses dépenses pendant un régime&nbsp;: la fin est souvent plus lente que prévu.</p>
+    <div class="colonne">
+      <details><summary>Détail du calcul</summary><ol class="etapes" id="etapes"></ol></details>
     </div>
   </div>
 </section>
@@ -695,14 +715,13 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 <!-- ===== DEBUT MODULE : ECRAN PROFIL ===== -->
 <section id="ecran-profil" class="bande" hidden>
   <form id="form-profil" class="colonne pile" novalidate>
-    <h1>Ton profil</h1>
-    <p class="discret" id="profil-intro">Ces données servent à estimer ta dépense quotidienne. Elles restent sur cet appareil.</p>
+    <h1 class="lisible-seul-lecteur">Profil</h1>
 
     <fieldset>
       <legend class="legende">Sexe</legend>
-      <div class="choix deux">
-        <label><input type="radio" name="sexe" value="homme" aria-describedby="err-sexe"> Homme</label>
-        <label><input type="radio" name="sexe" value="femme" aria-describedby="err-sexe"> Femme</label>
+      <div class="choix barre">
+        <label><input type="radio" name="sexe" value="homme" aria-describedby="err-sexe"><span>Homme</span></label>
+        <label><input type="radio" name="sexe" value="femme" aria-describedby="err-sexe"><span>Femme</span></label>
       </div>
       <p class="erreur" id="err-sexe"></p>
     </fieldset>
@@ -726,20 +745,18 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       </div>
       <div class="champ">
         <label for="masseGrassePct">Masse grasse (%)</label>
-        <input id="masseGrassePct" name="masseGrassePct" inputmode="decimal" autocomplete="off" aria-describedby="err-masseGrassePct aide-mg">
+        <input id="masseGrassePct" name="masseGrassePct" inputmode="decimal" autocomplete="off" placeholder="Facultatif" aria-describedby="err-masseGrassePct">
         <p class="erreur" id="err-masseGrassePct"></p>
-        <p class="aide" id="aide-mg">Facultatif. Si tu la connais, le calcul passe à Katch-McArdle.</p>
       </div>
     </div>
 
     <fieldset>
-      <legend class="legende">Activité quotidienne, sans compter le sport</legend>
+      <legend class="legende">Activité quotidienne, hors sport</legend>
       <div class="choix" id="choix-activite"></div>
       <p class="erreur" id="err-facteurActivite"></p>
-      <p class="aide">Les séances seront ajoutées à part, jour par jour. Les inclure ici les compterait deux fois.</p>
     </fieldset>
 
-    <button class="bouton large" type="submit">Enregistrer le profil</button>
+    <button class="bouton large" type="submit">Enregistrer</button>
   </form>
 </section>
 <!-- ===== FIN MODULE : ECRAN PROFIL ===== -->
@@ -747,12 +764,13 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 <!-- ===== DEBUT MODULE : ECRAN DONNEES ===== -->
 <section id="ecran-donnees" class="bande" hidden>
   <div class="colonne pile">
-    <h1>Tes données</h1>
-    <p>Tout est stocké dans ce navigateur. Effacer les données de navigation ou changer de téléphone les supprime : exporte une sauvegarde régulièrement.</p>
+    <h1 class="lisible-seul-lecteur">Données</h1>
+    <h2>Sauvegarde</h2>
+    <p>Tes données n'existent que sur ce téléphone. Exporte-les chaque mois.</p>
     <dl class="inventaire" id="inventaire"></dl>
     <div class="actions">
-      <button type="button" class="bouton" id="exporter">Exporter en JSON</button>
-      <button type="button" class="bouton second" id="importer">Importer un JSON</button>
+      <button type="button" class="bouton" id="exporter">Exporter</button>
+      <button type="button" class="bouton second" id="importer">Importer</button>
     </div>
     <input type="file" id="fichier-import" accept=".json,application/json" class="lisible-seul-lecteur" tabindex="-1" aria-label="Fichier de sauvegarde JSON">
     <div class="message grave" id="import-erreur" role="alert" hidden></div>
@@ -761,11 +779,10 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       <button type="button" class="bouton" id="import-valider">Importer ce fichier</button>
       <button type="button" class="bouton second" id="import-annuler">Annuler</button>
     </div>
-    <h2 style="margin-top:36px">Importer des séances</h2>
-    <p>Un fichier CSV avec une ligne par série de musculation, ou une ligne par course. Les séances s'ajoutent à celles déjà notées.</p>
+    <h2 style="margin-top:36px">Séances en CSV</h2>
     <div class="actions">
-      <button type="button" class="bouton" id="csv-choisir">Choisir un fichier CSV</button>
-      <button type="button" class="bouton second" id="csv-modele">Obtenir le modèle</button>
+      <button type="button" class="bouton" id="csv-choisir">Importer</button>
+      <button type="button" class="bouton second" id="csv-modele">Modèle</button>
     </div>
     <input type="file" id="fichier-csv" accept=".csv,text/csv,text/plain" class="lisible-seul-lecteur" tabindex="-1" aria-label="Fichier CSV de séances">
     <div class="message grave" id="csv-erreur" role="alert" hidden></div>
@@ -774,6 +791,18 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       <button type="button" class="bouton" id="csv-valider">Ajouter ces séances</button>
       <button type="button" class="bouton second" id="csv-annuler">Annuler</button>
     </div>
+    <details style="margin-top:36px">
+      <summary>Méthode et sources</summary>
+      <dl class="methode">
+        <dt>Repos</dt><dd>Mifflin-St Jeor, ou Katch-McArdle si la masse grasse est connue. Juste à ±&nbsp;10&nbsp;% pour environ 8 adultes sur 10.</dd>
+        <dt>Séances</dt><dd>(MET − 1) × poids × durée. MET de musculation : <span id="methode-met"></span>. Source : <a href="https://pacompendium.com" target="_blank" rel="noopener">2024 Adult Compendium of Physical Activities</a>. Montée : équation de course de l'ACSM.</dd>
+        <dt>Évolution du poids</dt><dd>7 700 kcal par kg. La cible suit la moyenne des pesées sur 7 jours.</dd>
+        <dt>Recalage</dt><dd>Pesées comparées à la prévision sur 28 jours. Un jour compte si le journal atteint la moitié du métabolisme de base.</dd>
+        <dt>Charge maximale</dt><dd>Formule d'Epley, peu fiable au-delà de 12 répétitions.</dd>
+        <dt>Plan</dt><dd>Toutes les séries au maximum : charge en hausse. Semaine allégée : moitié des séries, 60&nbsp;% des distances. Course : au plus 10&nbsp;% au-delà de la plus longue des 30 derniers jours (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110" target="_blank" rel="noopener">Frandsen, 2025</a>).</dd>
+        <dt>Aliments</dt><dd>Anses, table Ciqual 2025 (Licence Ouverte), pour 100 g comestibles. <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licence ODbL), base collaborative à comparer avec l'étiquette : le mot ou le code cherché est envoyé à leur site.</dd>
+      </dl>
+    </details>
   </div>
 </section>
 <!-- ===== FIN MODULE : ECRAN DONNEES ===== -->
@@ -782,7 +811,7 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 <!-- ===== DEBUT MODULE : FENETRE RECHERCHE D'ALIMENTS ===== -->
 <dialog class="plein" id="fen-recherche" aria-labelledby="recherche-titre">
   <div class="tete">
-    <div class="tete-ligne"><h2 id="recherche-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer>Terminé</button></div>
+    <div class="tete-ligne"><h2 id="recherche-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
     <form class="recherche" id="form-recherche">
       <input type="search" id="recherche" placeholder="Riz, poulet, yaourt…" autocomplete="off" enterkeyhint="search" aria-label="Nom de l'aliment">
       <button type="button" id="ouvrir-scan">Scanner</button>
@@ -792,19 +821,15 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
     <div id="resultats-connus"></div>
     <div id="resultats-ciqual"></div>
     <div id="resultats-off"></div>
-    <button type="button" class="bouton second large" id="ouvrir-perso">Créer un aliment à la main</button>
-    <p class="discret">Aliments bruts : Anses, table Ciqual 2025, pour 100 g de partie comestible (sans os, noyau ni peau non mangée). Produits emballés : <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>, base collaborative sous licence ODbL : compare avec l'étiquette. Cette recherche envoie le mot ou le code à leur site.</p>
+    <button type="button" class="bouton second large" id="ouvrir-perso">Créer un aliment</button>
   </div>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE RECHERCHE D'ALIMENTS ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE QUANTITE ===== -->
 <dialog class="feuille" id="fen-quantite" aria-labelledby="quantite-nom">
+  <div class="tete"><div class="tete-ligne"><h2 id="quantite-nom" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div><p class="sous-tete" id="quantite-source"></p></div>
   <form class="corps pile" id="form-quantite" novalidate>
-    <div>
-      <h2 id="quantite-nom" tabindex="-1" autofocus></h2>
-      <p class="discret" id="quantite-source"></p>
-    </div>
     <div class="grille-2">
       <div class="champ">
         <label for="quantite" id="quantite-label"></label>
@@ -816,30 +841,27 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
         <select id="quantite-repas"></select>
       </div>
     </div>
-    <dl class="valeurs" id="quantite-valeurs"></dl>
+    <dl class="valeurs quatre" id="quantite-valeurs"></dl>
     <p class="message" id="quantite-avis" hidden></p>
     <button type="submit" class="bouton large" id="quantite-valider"></button>
-    <div class="actions">
-      <button type="button" class="bouton second" data-fermer>Annuler</button>
-      <button type="button" class="bouton second" id="quantite-supprimer">Supprimer</button>
-      <button type="button" class="bouton second" id="quantite-modifier">Modifier l'aliment</button>
-    </div>
+    <button type="button" class="bouton second large" id="quantite-supprimer">Supprimer</button>
+    <button type="button" class="bouton second large" id="quantite-modifier">Modifier l'aliment</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE QUANTITE ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE ALIMENT PERSONNEL ===== -->
 <dialog class="plein" id="fen-perso" aria-labelledby="perso-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="perso-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="perso-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
   <form class="corps pile" id="form-perso" novalidate>
     <p class="message" id="perso-avis" hidden></p>
     <div class="champ"><label for="perso-nom">Nom</label><input id="perso-nom" autocomplete="off" maxlength="120" aria-describedby="err-perso-nom"><p class="erreur" id="err-perso-nom"></p></div>
-    <div class="champ"><label for="perso-marque">Marque (facultatif)</label><input id="perso-marque" autocomplete="off" maxlength="80"></div>
+    <div class="champ"><label for="perso-marque">Marque</label><input id="perso-marque" placeholder="Facultatif" autocomplete="off" maxlength="80"></div>
     <fieldset>
-      <legend class="legende">Valeurs de l'étiquette</legend>
-      <div class="choix deux">
-        <label><input type="radio" name="perso-unite" value="g"> Pour 100 g</label>
-        <label><input type="radio" name="perso-unite" value="ml"> Pour 100 ml</label>
+      <legend class="lisible-seul-lecteur">Valeurs de l'étiquette</legend>
+      <div class="choix barre">
+        <label><input type="radio" name="perso-unite" value="g"><span>Pour 100 g</span></label>
+        <label><input type="radio" name="perso-unite" value="ml"><span>Pour 100 ml</span></label>
       </div>
     </fieldset>
     <div class="grille-2">
@@ -849,74 +871,72 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       <div class="champ"><label for="perso-lipG">Lipides (g)</label><input id="perso-lipG" inputmode="decimal" autocomplete="off" aria-describedby="err-perso-lipG"><p class="erreur" id="err-perso-lipG"></p></div>
     </div>
     <p class="message" id="perso-coherence" role="status" hidden></p>
-    <button type="submit" class="bouton large">Enregistrer l'aliment</button>
+    <button type="submit" class="bouton large">Enregistrer</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE ALIMENT PERSONNEL ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE SCANNER ===== -->
 <dialog class="plein" id="fen-scan" aria-labelledby="scan-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="scan-titre" tabindex="-1" autofocus>Scanner un code-barres</h2><button type="button" class="lien" data-fermer>Fermer</button></div></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="scan-titre" tabindex="-1" autofocus>Code-barres</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
   <div class="viseur" id="viseur"><video id="video" playsinline muted></video></div>
   <form class="corps pile" id="form-code" novalidate>
     <p id="scan-etat" role="status"></p>
-    <div class="champ"><label for="code">Ou tape les chiffres du code</label><input id="code" inputmode="numeric" autocomplete="off" aria-describedby="err-code"><p class="erreur" id="err-code"></p></div>
-    <button type="submit" class="bouton large">Chercher ce code</button>
-    <button type="button" class="bouton second large" id="scan-creer" hidden>Créer cet aliment à la main</button>
+    <div class="champ"><label for="code">Chiffres du code</label><input id="code" inputmode="numeric" autocomplete="off" aria-describedby="err-code"><p class="erreur" id="err-code"></p></div>
+    <button type="submit" class="bouton large">Chercher</button>
+    <button type="button" class="bouton second large" id="scan-creer" hidden>Créer un aliment</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE SCANNER ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE MUSCULATION ===== -->
 <dialog class="plein" id="fen-muscu" aria-labelledby="muscu-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="muscu-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer id="muscu-fermer"></button></div><p id="muscu-avance"></p></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="muscu-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer id="muscu-fermer" aria-label="Fermer">×</button></div><p class="sous-tete" id="muscu-avance"></p></div>
   <form class="corps pile" id="form-muscu" novalidate>
     <div class="message" id="muscu-brouillon" hidden>
       <p id="muscu-repris"></p>
       <button type="button" class="bouton second petit" id="muscu-vider">Repartir de zéro</button>
     </div>
     <div class="champ" id="bloc-modele">
-      <label for="muscu-modele">Partir d'une séance passée</label>
+      <label for="muscu-modele">Reprendre une séance</label>
       <select id="muscu-modele"></select>
     </div>
-    <p class="aide" id="muscu-aide"></p>
     <div class="pile" id="muscu-exercices"></div>
     <button type="button" class="bouton second large" id="muscu-ajouter">Ajouter un exercice</button>
     <datalist id="exercices-connus"></datalist>
-    <p class="sous-titre">Fin de séance</p>
     <div class="grille-2">
       <div class="champ"><label for="muscu-date">Date</label><input type="date" id="muscu-date" aria-describedby="err-muscu-date"><p class="erreur" id="err-muscu-date"></p></div>
-      <div class="champ"><label for="muscu-nom">Nom (facultatif)</label><input id="muscu-nom" autocomplete="off" maxlength="80" placeholder="Haut du corps"></div>
+      <div class="champ"><label for="muscu-nom">Nom</label><input id="muscu-nom" autocomplete="off" maxlength="80" placeholder="Facultatif"></div>
     </div>
-    <div class="champ"><label for="muscu-duree">Durée totale, pauses comprises (min)</label><input id="muscu-duree" inputmode="decimal" autocomplete="off" aria-describedby="err-muscu-duree"><p class="erreur" id="err-muscu-duree"></p></div>
+    <div class="champ"><label for="muscu-duree">Durée avec pauses (min)</label><input id="muscu-duree" inputmode="decimal" autocomplete="off" aria-describedby="err-muscu-duree"><p class="erreur" id="err-muscu-duree"></p></div>
     <fieldset>
       <legend class="legende">Intensité</legend>
-      <div class="choix" id="muscu-intensite"></div>
+      <div class="choix barre" id="muscu-intensite"></div>
     </fieldset>
     <dl class="valeurs" id="muscu-bilan"></dl>
     <p class="erreur" id="err-muscu" role="alert"></p>
-    <button type="submit" class="bouton large">Enregistrer la séance</button>
-    <button type="button" class="bouton second large" id="muscu-supprimer">Supprimer la séance</button>
+    <button type="submit" class="bouton large">Enregistrer</button>
+    <button type="button" class="bouton second large" id="muscu-supprimer">Supprimer</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE MUSCULATION ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE PROGRAMME ===== -->
 <dialog class="plein" id="fen-programme" aria-labelledby="programme-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="programme-titre" tabindex="-1" autofocus>Mon programme</h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="programme-titre" tabindex="-1" autofocus>Programme</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
   <form class="corps pile" id="form-programme" novalidate>
-    <p>Une ligne « jour : séance », puis une ligne par exercice. Séries, répétitions et charge sont facultatives. « +2,5 kg » fixe la marge de progression, « Sortie longue 12 km » la distance de départ.</p>
     <div class="champ">
-      <label for="programme-texte">Programme</label>
-      <textarea id="programme-texte" maxlength="20000" spellcheck="false" aria-describedby="err-programme-texte" placeholder="Mardi : Haut du corps&#10;Développé couché : 3 × 10 à 60 kg&#10;Tractions : 4 × 6 PDC&#10;&#10;Dimanche : Sortie longue"></textarea>
+      <label for="programme-texte" class="lisible-seul-lecteur">Programme</label>
+      <textarea id="programme-texte" maxlength="20000" spellcheck="false" aria-describedby="err-programme-texte" placeholder="Mardi : Haut du corps&#10;Développé couché : 3 × 8-10 à 60 kg&#10;Tractions : 4 × 6 PDC&#10;&#10;Dimanche : Sortie longue 12 km"></textarea>
       <p class="erreur" id="err-programme-texte" style="white-space:pre-line"></p>
     </div>
-    <button type="button" class="bouton second large" id="programme-fichier-choisir">Choisir un fichier texte</button>
     <input type="file" id="programme-fichier" accept=".txt,text/plain" class="lisible-seul-lecteur" tabindex="-1" aria-label="Fichier texte du programme">
-    <button type="submit" class="bouton large">Enregistrer le programme</button>
-    <h2>Compris ainsi</h2>
+    <button type="submit" class="bouton large">Enregistrer</button>
+    <div class="actions">
+      <button type="button" class="bouton second" id="programme-fichier-choisir">Choisir un fichier</button>
+      <button type="button" class="bouton second" id="programme-supprimer">Supprimer</button>
+    </div>
     <div id="programme-apercu"></div>
-    <button type="button" class="bouton second large" id="programme-supprimer">Supprimer le programme</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE PROGRAMME ===== -->
@@ -924,7 +944,7 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 <!-- ===== DEBUT MODULE : FENETRE PLAN ===== -->
 <dialog class="plein" id="fen-plan" aria-labelledby="plan-semaine">
   <div class="tete">
-    <div class="tete-ligne"><h2>Plan</h2><button type="button" class="lien" data-fermer>Fermer</button></div>
+    <div class="tete-ligne"><h2>Plan</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>
     <div class="jour plan-nav">
       <button type="button" id="plan-avant" aria-label="Semaine précédente">‹</button>
       <div aria-live="polite"><strong id="plan-semaine" tabindex="-1" autofocus></strong><span id="plan-dates"></span></div>
@@ -932,16 +952,14 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
     </div>
   </div>
   <div class="corps pile">
-    <p id="plan-aide"></p>
     <div class="pile" id="plan-seances"></div>
     <div class="repas pile">
-      <h2>Réglages du plan</h2>
+      <h2>Réglages</h2>
       <div class="grille-2">
-        <div class="champ"><label for="plan-cycle">Durée du cycle</label><select id="plan-cycle"></select></div>
+        <div class="champ"><label for="plan-cycle">Cycle</label><select id="plan-cycle"></select></div>
         <div class="champ"><label for="plan-allegee">Dernière semaine</label><select id="plan-allegee"><option value="1">Allégée</option><option value="0">Normale</option></select></div>
       </div>
-      <div class="champ"><label for="plan-marge">Marge des courses, par semaine</label><select id="plan-marge"></select></div>
-      <p class="aide">Semaine allégée : environ moitié des séries, en bas de la plage, et 60 % des distances. En musculation, la marge se règle en touchant un exercice.</p>
+      <div class="champ"><label for="plan-marge">Courses, par semaine</label><select id="plan-marge"></select></div>
       <button type="button" class="bouton second large" id="plan-recommencer">Repartir de la semaine 1</button>
     </div>
   </div>
@@ -950,7 +968,7 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 
 <!-- ===== DEBUT MODULE : FENETRE REGLAGE D'EXERCICE ===== -->
 <dialog class="feuille" id="fen-exercice" aria-labelledby="exercice-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="exercice-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="exercice-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
   <form class="corps pile" id="form-exercice" novalidate>
     <div class="trio">
       <div class="champ"><label for="exercice-series">Séries</label><input id="exercice-series" inputmode="numeric" autocomplete="off" aria-describedby="err-exercice"></div>
@@ -961,36 +979,35 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
       <div class="champ"><label for="exercice-charge">Charge (kg)</label><input id="exercice-charge" inputmode="decimal" autocomplete="off" aria-describedby="err-exercice"></div>
       <div class="champ"><label for="exercice-pas">Marge (kg)</label><input id="exercice-pas" inputmode="decimal" autocomplete="off" aria-describedby="err-exercice"></div>
     </div>
-    <p class="aide">Quand toutes les séries atteignent le maximum, la marge s'ajoute à la charge et tu repars au minimum. Charge : 0 pour le poids du corps, vide si tu ne la connais pas.</p>
+    <p class="aide">Marge : ajoutée à la charge quand toutes les séries atteignent le maximum.</p>
     <p class="erreur" id="err-exercice" role="alert"></p>
-    <button type="submit" class="bouton large">Appliquer au plan</button>
+    <button type="submit" class="bouton large">Enregistrer</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE REGLAGE D'EXERCICE ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE COURSE ===== -->
 <dialog class="plein" id="fen-course" aria-labelledby="course-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="course-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="course-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div><p class="sous-tete" id="course-objectif"></p></div>
   <form class="corps pile" id="form-course" novalidate>
-    <p class="message" id="course-objectif" hidden></p>
     <div class="grille-2">
       <div class="champ"><label for="course-date">Date</label><input type="date" id="course-date" aria-describedby="err-course-date"><p class="erreur" id="err-course-date"></p></div>
-      <div class="champ"><label for="course-nom">Nom (facultatif)</label><input id="course-nom" autocomplete="off" maxlength="80" placeholder="Sortie longue"></div>
+      <div class="champ"><label for="course-nom">Nom</label><input id="course-nom" autocomplete="off" maxlength="80" placeholder="Facultatif"></div>
       <div class="champ"><label for="course-distance">Distance (km)</label><input id="course-distance" inputmode="decimal" autocomplete="off" aria-describedby="err-course-distance"><p class="erreur" id="err-course-distance"></p></div>
-      <div class="champ"><label for="course-denivele">Montée, D+ (m)</label><input id="course-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-course-denivele"><p class="erreur" id="err-course-denivele"></p></div>
+      <div class="champ"><label for="course-denivele">Dénivelé + (m)</label><input id="course-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-course-denivele"><p class="erreur" id="err-course-denivele"></p></div>
     </div>
     <fieldset class="champ">
       <legend class="legende">Durée</legend>
       <div class="duree">
-        <div><input id="course-h" inputmode="numeric" autocomplete="off" aria-label="Heures" aria-describedby="err-course-duree"><small aria-hidden="true">heures</small></div>
-        <div><input id="course-m" inputmode="numeric" autocomplete="off" aria-label="Minutes" aria-describedby="err-course-duree"><small aria-hidden="true">minutes</small></div>
-        <div><input id="course-s" inputmode="numeric" autocomplete="off" aria-label="Secondes" aria-describedby="err-course-duree"><small aria-hidden="true">secondes</small></div>
+        <div><input id="course-h" inputmode="numeric" autocomplete="off" aria-label="Heures" aria-describedby="err-course-duree"><small aria-hidden="true">h</small></div>
+        <div><input id="course-m" inputmode="numeric" autocomplete="off" aria-label="Minutes" aria-describedby="err-course-duree"><small aria-hidden="true">min</small></div>
+        <div><input id="course-s" inputmode="numeric" autocomplete="off" aria-label="Secondes" aria-describedby="err-course-duree"><small aria-hidden="true">s</small></div>
       </div>
       <p class="erreur" id="err-course-duree"></p>
     </fieldset>
     <dl class="valeurs" id="course-bilan"></dl>
-    <button type="submit" class="bouton large">Enregistrer la course</button>
-    <button type="button" class="bouton second large" id="course-supprimer">Supprimer la course</button>
+    <button type="submit" class="bouton large">Enregistrer</button>
+    <button type="button" class="bouton second large" id="course-supprimer">Supprimer</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE COURSE ===== -->
@@ -1029,14 +1046,11 @@ const BORNES = {
 };
 /* min et max : plage du curseur d'écart. ecartPct et protGKg : valeurs proposées au choix de l'objectif. */
 const OBJECTIFS = {
-  perte: { nom: 'Perte de graisse', min: -20, max: -1, ecartPct: -15, protGKg: 2, poidsVise: true,
-    detail: 'Déficit calorique, avec des protéines hautes et de la musculation pour préserver le muscle.' },
-  prise: { nom: 'Prise de masse', min: 1, max: 15, ecartPct: 10, protGKg: 1.8, poidsVise: true,
-    detail: 'Surplus modéré pour construire du muscle. Une partie du poids pris sera de la graisse.' },
-  recomposition: { nom: 'Prise de muscle et perte de graisse', min: -10, max: 0, ecartPct: -5, protGKg: 2, poidsVise: false, large: true,
-    detail: "Les deux en même temps, à poids presque stable. C'est plus lent, et surtout accessible si tu débutes, reprends ou as de la graisse à perdre. Suis tes charges et ton tour de taille plutôt que la balance." },
-  maintien: { nom: 'Maintien', min: 0, max: 0, ecartPct: 0, protGKg: 1.8, poidsVise: false, large: true,
-    detail: 'Manger autant que tu dépenses, pour garder ton poids.' }
+  perte: { nom: 'Perte de graisse', min: -20, max: -1, ecartPct: -15, protGKg: 2, poidsVise: true },
+  prise: { nom: 'Prise de masse', min: 1, max: 15, ecartPct: 10, protGKg: 1.8, poidsVise: true },
+  recomposition: { nom: 'Prise de muscle et perte de graisse', min: -10, max: 0, ecartPct: -5, protGKg: 2, poidsVise: false,
+    note: 'Le poids bouge peu : suis tes charges et ton tour de taille.' },
+  maintien: { nom: 'Maintien', min: 0, max: 0, ecartPct: 0, protGKg: 1.8, poidsVise: false }
 };
 const OBJECTIF_PAR_DEFAUT = { objectif: 'maintien', poidsCibleKg: null, dateCible: null, ecartPct: 0, protGKg: 1.8, lipGKg: 1 };
 const IMC_MINIMUM = 18.5;
@@ -1047,10 +1061,10 @@ const KCAL_PAR_KG_CORPOREL = 7700;
 const INCERTITUDE = 0.10;
 
 const NIVEAUX_ACTIVITE = [
-  { facteur: 1.2, nom: 'Presque toujours assis', detail: 'Très peu de marche dans la journée' },
-  { facteur: 1.3, nom: 'Assis, avec quelques trajets', detail: 'Travail de bureau, un peu de marche' },
-  { facteur: 1.4, nom: 'Assis et debout en alternance', detail: 'Marche quotidienne, tâches ménagères' },
-  { facteur: 1.5, nom: 'Souvent debout ou en mouvement', detail: 'Vente, service, enseignement, soins' }
+  { facteur: 1.2, nom: 'Presque toujours assis' },
+  { facteur: 1.3, nom: 'Assis, avec quelques trajets' },
+  { facteur: 1.4, nom: 'Assis et debout en alternance' },
+  { facteur: 1.5, nom: 'Souvent debout ou en mouvement' }
 ];
 
 /* Lot 2 : journal alimentaire */
@@ -1068,9 +1082,9 @@ const DELAI_RESEAU_MS = 12000;
 
 /* Lot 3 : séances. MET du 2024 Adult Compendium of Physical Activities (Herrmann et coll., 2024), code entre crochets. */
 const INTENSITES = {
-  classique: { nom: 'Classique', met: 3.5, detail: 'Plusieurs exercices, 8 à 15 répétitions' }, /* [02054] */
-  lourde: { nom: 'Lourde', met: 5, detail: 'Squat, soulevé de terre, séries lentes ou explosives' }, /* [02052] */
-  intense: { nom: 'Très intense', met: 6, detail: 'Force ou culturisme, effort vigoureux' } /* [02050] */
+  classique: { nom: 'Classique', met: 3.5, detail: '8 à 15 répétitions' }, /* [02054] */
+  lourde: { nom: 'Lourde', met: 5, detail: 'squat, soulevé de terre' }, /* [02052] */
+  intense: { nom: 'Très intense', met: 6, detail: 'force, culturisme' } /* [02050] */
 };
 /* Course à plat. Vitesse : milieu de la plage du Compendium, convertie de mph en km/h. */
 const MET_COURSE = [
@@ -1129,6 +1143,7 @@ const PLAGES = [
   [/./, 8, 12]
 ];
 const BAS_DU_CORPS = /squat|souleve|presse|mollet|hip thrust|\bleg\b|fente/;
+const SEANCES_RECENTES = 5;
 const SEANCES_PAR_PAGE = 20;
 const EXERCICES_COURANTS = ['Squat', 'Soulevé de terre', 'Soulevé de terre roumain', 'Développé couché', 'Développé incliné', 'Développé militaire', 'Dips', 'Tractions',
   'Tirage vertical', 'Rowing barre', 'Rowing haltère', 'Presse à cuisses', 'Fentes', 'Leg curl', 'Leg extension', 'Hip thrust', 'Mollets debout', 'Élévations latérales',
@@ -1480,7 +1495,7 @@ function heures(minutes) {
   const m = Math.round(minutes);
   return m < 60 ? `${m} min` : `${nombre(Math.floor(m / 60))} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`;
 }
-const allure = (dureeMin, distanceKm) => chrono(dureeMin * 60 / distanceKm) + ' min/km';
+const allure = (dureeMin, distanceKm) => chrono(dureeMin * 60 / distanceKm) + ' /km';
 /* Accepte « 72,5 », « 72.5 » et « 1 800 ». Renvoie null si vide, NaN si illisible. */
 function lireNombre(texte) {
   const propre = String(texte ?? '').replace(/\s/g, '').replace(',', '.').replace('−', '-');
@@ -2179,20 +2194,19 @@ function suivisPossibles() {
       return { date: f.date, valeur: v, reps: x.reps, detail: `${x.reps} × ${x.chargeKg ? nombre(x.chargeKg, 2) + ' kg' : 'poids du corps'}` };
     });
     suivis.push({ cle: 'x:' + cle, groupe: 'Musculation', nom, points, genre: 'courbe',
-      format: (v) => (sansCharge ? compter(v, 'rép.', 'rép.') : nombre(v, 1) + ' kg'), axe: (v) => nombre(v, 1), mesure: sansCharge ? 'Répétitions' : '1RM estimé',
-      note: sansCharge ? 'Nombre de répétitions de ta meilleure série.'
-        : `1RM estimé : la charge que tu pourrais soulever une seule fois, d'après ta meilleure série du jour (formule d'Epley).${auCorps ? ' Ton poids du corps est compté dans la charge.' : ''}${points.some((x) => x.reps > REPS_1RM_FIABLE) ? ` Au-delà de ${REPS_1RM_FIABLE} répétitions, l'estimation est peu fiable.` : ''}` });
+      format: (v) => (sansCharge ? compter(v, 'rép.', 'rép.') : nombre(v, 1) + ' kg'), axe: (v) => nombre(v, 1), mesure: sansCharge ? 'Répétitions' : 'Max estimé',
+      note: sansCharge ? '' : `Charge maximale estimée sur 1 répétition${auCorps ? ', poids du corps compris' : ''}.${points.some((x) => x.reps > REPS_1RM_FIABLE) ? ` Peu fiable au-delà de ${REPS_1RM_FIABLE} répétitions.` : ''}` });
   }
   const courses = chronologie.filter((x) => x.type === 'course');
   const suivreAllure = (cle, nom, liste) => suivis.push({ cle, groupe: 'Course et trail', nom, genre: 'courbe', inverse: true, mesure: 'Allure',
     points: liste.map((x) => ({ date: x.date, valeur: x.dureeMin * 60 / x.course.distanceKm, detail: `${nombre(x.course.distanceKm, 1)} km${x.course.deniveleM ? `, ${nombre(x.course.deniveleM)} m D+` : ''}` })),
-    format: (v) => chrono(v) + ' min/km', axe: chrono, note: "Plus la courbe monte, plus tu cours vite. Compare des sorties du même type : le dénivelé et la distance ralentissent l'allure." });
+    format: (v) => chrono(v) + ' /km', axe: chrono, note: 'Plus la courbe monte, plus tu cours vite.' });
   const parNom = new Map();
   for (const c of courses) parNom.set(c.nom.toLowerCase(), [...(parNom.get(c.nom.toLowerCase()) || []), c]);
   for (const [nom, liste] of parNom) if (nom && liste.length > 1) suivreAllure('a:' + nom, `${liste.at(-1).nom} : allure`, liste);
   if (courses.length) suivreAllure('a:', 'Toutes les courses : allure', courses);
 
-  const cumuler = (cle, nom, valeurDe, unite, note) => {
+  const cumuler = (cle, nom, valeurDe, unite, note = '') => {
     const concernees = chronologie.filter((x) => valeurDe(x) > 0);
     if (!concernees.length) return;
     const fin = lundiDe(dateLocale());
@@ -2205,9 +2219,9 @@ function suivisPossibles() {
     }
     suivis.push({ cle, groupe: 'Par semaine', nom, genre: 'colonnes', points, format: (v) => `${nombre(v, unite === 'km' ? 1 : 0)} ${unite}`, axe: (v) => nombre(v), mesure: 'Total', note });
   };
-  cumuler('s:km', 'Kilomètres courus', (x) => (x.type === 'course' ? x.course.distanceKm : 0), 'km', 'Une colonne par semaine, du lundi au dimanche. La dernière est en cours.');
-  cumuler('s:dplus', 'Dénivelé positif', (x) => (x.type === 'course' ? x.course.deniveleM || 0 : 0), 'm', 'Une colonne par semaine, du lundi au dimanche. La dernière est en cours.');
-  cumuler('s:volume', 'Charge soulevée', (x) => volumeKg(seriesDe(x)), 'kg', 'Répétitions × charge, hors poids du corps. La dernière semaine est en cours.');
+  cumuler('s:km', 'Kilomètres courus', (x) => (x.type === 'course' ? x.course.distanceKm : 0), 'km');
+  cumuler('s:dplus', 'Dénivelé positif', (x) => (x.type === 'course' ? x.course.deniveleM || 0 : 0), 'm');
+  cumuler('s:volume', 'Charge soulevée', (x) => volumeKg(seriesDe(x)), 'kg', 'Hors poids du corps.');
   return suivis;
 }
 /* ===== FIN MODULE : STOCKAGE ===== */
@@ -2215,7 +2229,7 @@ function suivisPossibles() {
 /* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
 const $ = (id) => document.getElementById(id);
 /* Espace insécable entre un nombre et son unité, et avant les deux-points. */
-const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±«]) /g, '$1\u00a0');
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±≈«]) /g, '$1\u00a0');
 const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
 function creer(balise, texte, ...enfants) {
   const el = document.createElement(balise);
@@ -2240,6 +2254,12 @@ function annoncer(texte, action = null) {
   minuterieAnnonce = setTimeout(() => boite.classList.remove('visible'), action ? 6000 : 2600);
 }
 /* Ajoute une phrase au message affiché, sans perdre son bouton */
+/* Titre d'un bloc : nom, valeur, puis bouton facultatif */
+function creerTete(nom, valeur = '', bouton = null) {
+  const tete = creer('div', '', creer('h2', nom), ...(valeur ? [creer('span', valeur)] : []), ...(bouton ? [bouton] : []));
+  tete.className = 'tete-bloc';
+  return tete;
+}
 function completerAnnonce(texte) { $('annonce').firstChild.textContent += insecable('. ' + texte); }
 let texteIllisible = null;
 function alerter(texte, donneesBrutes = null) {
@@ -2274,8 +2294,8 @@ function afficherEstimation() {
 
   /* Cible et rythme */
   ecrire('cible-kcal', nombre(cible.kcal));
-  const rythme = Math.abs(j.kgParSemaine) < 0.005 ? 'poids stable' : `${signe(j.kgParSemaine, 2)} kg par semaine`;
-  ecrire('cible-rythme', `Dépense estimée ${nombre(j.depenseKcal)} kcal. En théorie : ${rythme}.`);
+  const rythme = Math.abs(j.kgParSemaine) < 0.005 ? 'poids stable' : `≈ ${signe(j.kgParSemaine, 2)} kg par semaine`;
+  ecrire('cible-rythme', `${OBJECTIFS[profil.objectif].nom} · ${rythme}`);
   const projection = afficherObjectif({ profil, age, poidsKg, correctionKcal, date });
 
   /* Barre d'énergie */
@@ -2286,8 +2306,10 @@ function afficherEstimation() {
   $('energie-repere').style.left = pct(cible.kcal) + '%';
   ecrire('energie-etiquette', 'Cible');
   $('energie-etiquette').style.left = `calc(${pct(cible.kcal)}% - 20px)`;
-  ecrire('energie-base-kcal', nombre(base.kcal) + ' kcal');
-  ecrire('energie-activite-kcal', signe(activiteKcal) + ' kcal');
+  ecrire('energie-base-kcal', nombre(base.kcal));
+  ecrire('energie-formule', base.formule);
+  ecrire('energie-activite-kcal', signe(activiteKcal));
+  ecrire('energie-depense-kcal', `≈ ${nombre(j.depenseKcal)}`);
 
   /* Curseurs */
   const plage = OBJECTIFS[profil.objectif];
@@ -2295,8 +2317,6 @@ function afficherEstimation() {
   $('ecart').min = plage.min;
   $('ecart').max = plage.max;
   $('ecart').value = profil.ecartPct;
-  ecrire('ecart-gauche', plage.min < 0 ? 'Plus rapide' : 'Plus doux');
-  ecrire('ecart-droite', plage.min < 0 ? 'Plus doux' : 'Plus rapide');
   ecrire('ecart-valeur', signe(profil.ecartPct) + ' %');
   $('ecart').setAttribute('aria-valuetext', signe(profil.ecartPct) + ' %');
   $('prot').value = profil.protGKg;
@@ -2309,7 +2329,7 @@ function afficherEstimation() {
   /* Plancher */
   $('avis-plancher').hidden = !cible.plancherActif;
   if (cible.plancherActif) {
-    ecrire('avis-plancher', `Plancher atteint : ${signe(profil.ecartPct)} % donnerait ${nombre(cible.brute)} kcal, sous ton métabolisme de base. La cible est relevée à ${nombre(cible.kcal)} kcal, soit un écart réel de ${signe(cible.ecartReelPct, 1)} %.`);
+    ecrire('avis-plancher', `Cible relevée à ton métabolisme de base : ${nombre(cible.brute)} kcal serait trop bas. Écart réel : ${signe(cible.ecartReelPct, 1)} %.`);
   }
 
   /* Macros */
@@ -2319,7 +2339,7 @@ function afficherEstimation() {
   const totalKcal = parts.reduce((t, p) => t + p.kcal, 0);
   parts.forEach((p, i) => {
     ecrire(`${p.id}-g`, nombre(p.g));
-    ecrire(`${p.id}-detail`, `${nombre(p.kcal)} kcal, ${nombre((p.kcal / totalKcal) * 100)} %`);
+    ecrire(`${p.id}-detail`, `${nombre((p.kcal / totalKcal) * 100)} %`);
     const segment = $('barre-macros').children[i];
     segment.style.flex = `${p.kcal} 0 0`;
     segment.hidden = p.kcal < 1;
@@ -2327,9 +2347,9 @@ function afficherEstimation() {
   $('avis-macros').hidden = m.statut === 'ok';
   $('avis-macros').classList.toggle('grave', m.statut === 'impossible');
   if (m.statut === 'ajuste') {
-    ecrire('avis-macros', `Tes réglages dépassent la cible. Valeurs appliquées : protéines ${nombre(m.protGKg, 2)} g/kg, lipides ${nombre(m.lipGKg, 2)} g/kg, et aucun glucide.`);
+    ecrire('avis-macros', `Réglages au-dessus de la cible. Appliqués : protéines ${nombre(m.protGKg, 2)} g/kg, lipides ${nombre(m.lipGKg, 2)} g/kg, aucun glucide.`);
   } else if (m.statut === 'impossible') {
-    ecrire('avis-macros', `Cible trop basse : les minimums de protéines (1,6 g/kg) et de lipides (0,8 g/kg) la dépassent déjà de ${nombre(m.depassementKcal)} kcal. Réduis le déficit.`);
+    ecrire('avis-macros', `Cible trop basse : les minimums de protéines et de lipides la dépassent de ${nombre(m.depassementKcal)} kcal. Réduis le déficit.`);
   }
 
   /* Détail du calcul */
@@ -2338,28 +2358,26 @@ function afficherEstimation() {
   const facteurEcart = `× (1 ${profil.ecartPct < 0 ? '−' : '+'} ${Math.abs(profil.ecartPct)} %)`;
   const etape = (titre, resultat, ...lignes) => creer('li', '', creer('strong', '', titre, creer('span', resultat)), ...lignes.map((l) => creer('p', l)));
   const detailBase = base.formule === 'Katch-McArdle'
-    ? [`Formule de Katch-McArdle, car la masse grasse est renseignée (${nombre(profil.masseGrassePct, 1)} %).`,
-       `370 + 21,6 × ${nombre(base.masseMaigreKg, 1)} kg de masse maigre`]
-    : ["Formule de Mifflin-St Jeor, car la masse grasse n'est pas renseignée.",
-       `10 × ${nombre(poidsKg, 1)} kg + 6,25 × ${nombre(profil.tailleCm, 1)} cm − 5 × ${age} ans ${base.constante > 0 ? '+ 5' : '− 161'}`];
+    ? ['Katch-McArdle', `370 + 21,6 × ${nombre(base.masseMaigreKg, 1)} kg de masse maigre`]
+    : ['Mifflin-St Jeor', `10 × ${nombre(poidsKg, 1)} kg + 6,25 × ${nombre(profil.tailleCm, 1)} cm − 5 × ${age} ans ${base.constante > 0 ? '+ 5' : '− 161'}`];
   $('etapes').replaceChildren(
-    etape('Métabolisme de base', nombre(base.kcal) + ' kcal', ...detailBase, ...(moyenne ? ['Poids : moyenne de tes pesées sur 7 jours.'] : [])),
-    etape('Dépense hors sport', nombre(j.horsSportKcal) + ' kcal', `${nombre(base.kcal)} × facteur d'activité ${nombre(profil.facteurActivite, 1)}`),
-    ...(correctionKcal ? [etape("Recalage d'après tes pesées", signe(correctionKcal) + ' kcal', 'Correction que tu as acceptée. Elle se retire depuis le Bilan.')] : []),
+    etape('Métabolisme de base', nombre(base.kcal) + ' kcal', ...detailBase, ...(moyenne ? ['Poids moyen sur 7 jours'] : [])),
+    etape('Dépense hors sport', nombre(j.horsSportKcal) + ' kcal', `${nombre(base.kcal)} × activité ${nombre(profil.facteurActivite, 1)}`),
+    ...(correctionKcal ? [etape('Recalage', signe(correctionKcal) + ' kcal', "D'après tes pesées")] : []),
+    etape('Dépense probable', `${nombre(j.depenseKcal * (1 - INCERTITUDE))} à ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal`, '± 10 %'),
     etape('Cible sans séance', nombre(cible.kcal) + ' kcal',
       `${nombre(j.depenseKcal)} ${facteurEcart} = ${nombre(cible.brute)}`,
       ...(cible.plancherActif ? [`Relevée au métabolisme de base : ${nombre(base.kcal)}`] : [])),
     etape("Séances d'aujourd'hui", signe(avecSeances.seancesKcal) + ' kcal',
       ...(seances.length ? seances.map((s) => `${nomSeance(s)} : (${nombre(metSeance(s), 1)} MET − 1) × ${nombre(poidsKg, 1)} kg × ${nombre(s.dureeMin / 60, 2)} h`)
-        : ['Une séance ajoute (MET − 1) × poids × durée en heures à la dépense du jour. Le repos est déjà compté plus haut : il est retiré.'])),
-    ...(seances.length ? [etape("Cible d'aujourd'hui, dans le Journal", nombre(avecSeances.cible.kcal) + ' kcal',
+        : [])),
+    ...(seances.length ? [etape("Cible d'aujourd'hui", nombre(avecSeances.cible.kcal) + ' kcal',
       `(${nombre(j.depenseKcal)} + ${nombre(avecSeances.seancesKcal)}) ${facteurEcart}`)] : []),
     ...(projection && projection.jours ? [etape('Arrivée au poids visé', dureeLisible(projection.jours),
-      `Simulation jour par jour de ${nombre(poidsKg, 1)} à ${nombre(profil.poidsCibleKg, 1)} kg : écart du jour ÷ 7 700, puis nouveau calcul de la dépense au nouveau poids. Les séances ne sont pas comptées.`)] : []),
+      `De ${nombre(poidsKg, 1)} à ${nombre(profil.poidsCibleKg, 1)} kg, jour par jour : écart ÷ 7 700. Séances non comptées.`)] : []),
     etape('Glucides', nombre(m.glucG) + ' g',
       `(${nombre(cible.kcal)} − ${nombre(m.protG)} g de protéines × 4 − ${nombre(m.lipG)} g de lipides × 9) ÷ 4`)
   );
-  ecrire('fiabilite', `Pour environ 2 adultes sur 10, davantage en cas d'obésité, la formule se trompe de plus de 10 %. Avec une marge de 10 %, ta dépense se situe entre ${nombre(j.depenseKcal * (1 - INCERTITUDE))} et ${nombre(j.depenseKcal * (1 + INCERTITUDE))} kcal. Le Bilan compare la prévision à tes pesées : premier indice après 14 jours, correction proposée après 28 jours.`);
 }
 
 function reglerObjectif(curseur, definitif) {
@@ -2387,41 +2405,36 @@ $('choix-objectif').append(...Object.entries(OBJECTIFS).map(([cle, o]) => {
   radio.type = 'radio';
   radio.name = 'objectif';
   radio.value = cle;
-  const etiquette = creer('label', '', radio, creer('span', o.nom));
-  if (o.large) etiquette.className = 'large';
-  return etiquette;
+  return creer('label', '', radio, creer('span', o.nom));
 }));
 
 /* Affiche la section et renvoie la projection, ou null s'il n'y a pas de poids visé à atteindre. */
 function afficherObjectif({ profil, age, poidsKg, correctionKcal, date }) {
   const o = OBJECTIFS[profil.objectif];
   $('form-objectif').elements.objectif.value = profil.objectif;
-  ecrire('objectif-detail', o.detail);
+  ecrire('objectif-detail', o.note || '');
+  $('objectif-detail').hidden = !o.note;
   $('bloc-poids-vise').hidden = !o.poidsVise;
   $('dateCible').min = ajouterJours(date, 1);
   $('projection').hidden = true;
   $('avis-objectif').hidden = true;
-  if (!o.poidsVise) { ecrire('cible-but', o.nom); return null; }
-  if (profil.poidsCibleKg === null) { ecrire('cible-but', `${o.nom} : indique ton poids visé plus bas`); return null; }
+  if (!o.poidsVise || profil.poidsCibleKg === null) return null;
 
   const but = nombre(profil.poidsCibleKg, 1) + ' kg';
   const reste = (profil.poidsCibleKg - poidsKg) * (profil.objectif === 'perte' ? -1 : 1);
   if (reste <= 0) {
-    ecrire('cible-but', `${o.nom} : ${but} atteints`);
-    ecrire('avis-objectif', `Objectif atteint : tu es à ${nombre(poidsKg, 1)} kg pour ${but} visés. Choisis « Maintien », ou un nouveau poids visé.`);
+    ecrire('avis-objectif', `Objectif atteint : ${nombre(poidsKg, 1)} kg. Choisis « Maintien » ou un nouveau poids.`);
     $('avis-objectif').hidden = false;
     return null;
   }
 
   const projection = projeterPoids({ profil, age, poidsKg, correctionKcal });
   if (projection.jours === null) {
-    ecrire('cible-but', `${o.nom} : ${nombre(poidsKg, 1)} → ${but}`);
-    ecrire('avis-objectif', `Avec cet écart, ${but} demanderaient plus de 5 ans. Augmente l'écart ou choisis une étape plus proche.`);
+    ecrire('avis-objectif', `Plus de 5 ans pour ${but} avec cet écart. Augmente-le, ou vise une étape plus proche.`);
     $('avis-objectif').hidden = false;
     return null;
   }
   const arrivee = ajouterJours(date, projection.jours);
-  ecrire('cible-but', `${o.nom} : ${nombre(poidsKg, 1)} → ${but} vers le ${dateLisible(arrivee)}`);
   $('projection').hidden = false;
   ecrire('projection-arrivee', `${but} vers le ${dateLisible(arrivee)}, dans ${dureeLisible(projection.jours)}`);
 
@@ -2442,10 +2455,10 @@ function afficherObjectif({ profil, age, poidsKg, correctionKcal, date }) {
     const conseil = delai > 0 ? ecartPourDelai({ profil, age, poidsKg, correctionKcal, jours: delai }) : null;
     const retard = projection.jours - delai;
     let texte;
-    if (!conseil) texte = `La date souhaitée (${souhait}) est passée. Choisis-en une autre.`;
-    else if (!conseil.possible) texte = `Le ${souhait} est trop proche. Dans les limites de l'application, compte au plus tôt le ${dateLisible(ajouterJours(date, conseil.jours))}. À la date souhaitée, tu serais vers ${nombre(conseil.poidsADate, 1)} kg.${conseil.ecartPct === profil.ecartPct ? " L'écart est réglé au plus rapide." : ''}`;
-    else if (retard > 0) texte = `Avec cet écart, tu arrives ${dureeLisible(retard)} après le ${souhait}.`;
-    else texte = `Compatible avec ta date du ${souhait}${retard < 0 ? `, avec ${dureeLisible(-retard)} d'avance` : ''}.`;
+    if (!conseil) texte = `Le ${souhait} est passé : choisis une autre date.`;
+    else if (!conseil.possible) texte = `Trop court : au plus tôt le ${dateLisible(ajouterJours(date, conseil.jours))}. Le ${souhait}, tu serais vers ${nombre(conseil.poidsADate, 1)} kg.`;
+    else if (retard > 0) texte = `${majuscule(dureeLisible(retard))} de retard sur le ${souhait}.`;
+    else texte = retard < 0 ? `${majuscule(dureeLisible(-retard))} d'avance sur le ${souhait}.` : `Dans les temps pour le ${souhait}.`;
     ecrire('avis-date-texte', texte);
     $('caler-date').hidden = !conseil || conseil.ecartPct === profil.ecartPct;
     if (conseil) ecrire('caler-date', `Régler l'écart à ${signe(conseil.ecartPct)} %`);
@@ -2454,9 +2467,9 @@ function afficherObjectif({ profil, age, poidsKg, correctionKcal, date }) {
   /* Marge : la même assiette, avec une dépense réelle 10 % plus haute ou plus basse que l'estimation */
   const extremes = [1 - INCERTITUDE, 1 + INCERTITUDE].map((biais) => projeterPoids({ profil, age, poidsKg, correctionKcal, biais }).jours);
   const [tot, tard] = profil.objectif === 'perte' ? [extremes[1], extremes[0]] : extremes;
-  const fin = tard === null ? "le poids visé pourrait ne jamais être atteint à cette cible" : `l'arrivée peut glisser jusqu'au ${dateLisible(ajouterJours(date, tard))}`;
-  const gras = projection.masseGrasseFinalePct === null ? '' : ` Masse grasse estimée à l'arrivée : ${nombre(projection.masseGrasseFinalePct)} %, si un quart du poids ${profil.objectif === 'perte' ? 'perdu' : 'pris'} est de la masse maigre.`;
-  ecrire('projection-marge', `Date indicative. Avec une erreur de 10 % sur ta dépense, elle peut avancer au ${dateLisible(ajouterJours(date, tot))}, mais ${fin}. Tes pesées permettront de corriger.${gras}`);
+  const jour = (n) => dateLisible(ajouterJours(date, n));
+  const gras = projection.masseGrasseFinalePct === null ? '' : ` Masse grasse à l'arrivée : ≈ ${nombre(projection.masseGrasseFinalePct)} %.`;
+  ecrire('projection-marge', `${tard === null ? `Au plus tôt le ${jour(tot)}, peut-être jamais à cette cible` : `Entre le ${jour(tot)} et le ${jour(tard)}`} (± 10 % sur la dépense).${gras}`);
   return projection;
 }
 
@@ -2543,9 +2556,9 @@ function afficherJournal() {
   $('jour-date').value = jourAffiche;
   $('jour-date').max = ajouterJours(dateLocale(), JOURS_A_VENIR);
   $('jour-apres').disabled = joursEntre(dateLocale(), jourAffiche) >= JOURS_A_VENIR;
-  ecrire('reste-titre', reste >= 0 ? 'Il te reste environ' : 'Au-dessus de la cible de');
+  ecrire('reste-titre', reste >= 0 ? 'Reste estimé' : 'Au-dessus de la cible');
   ecrire('reste-kcal', nombre(Math.abs(reste)));
-  ecrire('reste-detail', `${nombre(total.kcal)} kcal mangées sur ${nombre(cible.kcal)} visées, ${seancesKcal > 0 ? `dont ${nombre(gainSeancesKcal)} pour tes séances` : 'sans séance'}.`);
+  ecrire('reste-detail', `${nombre(total.kcal)} / ${nombre(cible.kcal)} kcal${seancesKcal > 0 ? ` · séances ${signe(gainSeancesKcal)}` : ''}`);
   const echelle = Math.max(cible.kcal, total.kcal);
   $('mange-barre').style.width = (total.kcal / echelle) * 100 + '%';
   $('mange-repere').hidden = reste >= 0;
@@ -2563,49 +2576,48 @@ function afficherJournal() {
   const noms = { kcal: 'énergie', protG: 'protéines', glucG: 'glucides', lipG: 'lipides' };
   const manquants = Object.keys(noms).filter((n) => total.inconnus[n]).map((n) => `${noms[n]} (${compter(total.inconnus[n], 'aliment', 'aliments')})`);
   $('avis-manquants').hidden = !manquants.length;
-  if (manquants.length) ecrire('avis-manquants', `Totaux incomplets, valeur inconnue pour : ${manquants.join(', ')}.`);
+  if (manquants.length) ecrire('avis-manquants', `Totaux incomplets : ${manquants.join(', ')}.`);
 
   $('repas').replaceChildren(...Object.entries(REPAS).map(([cle, r]) => {
     const lignes = lignesDu(jourAffiche, cle);
-    const bloc = creer('section', '', creer('h2', r.nom, creer('span', lignes.length ? nombre(totaliser(lignes).kcal) + ' kcal' : '')));
+    const ajouter = creer('button', '+');
+    ajouter.type = 'button';
+    ajouter.className = 'rond';
+    ajouter.setAttribute('aria-label', `Ajouter un aliment ${r.au}`);
+    ajouter.addEventListener('click', () => ouvrirRecherche(cle));
+    const bloc = creer('section', '', creerTete(r.nom, lignes.length ? nombre(totaliser(lignes).kcal) + ' kcal' : '', ajouter));
     bloc.className = 'repas';
     if (lignes.length) {
       bloc.append(creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.kcal === null ? 'kcal ?' : nombre(l.kcal) + ' kcal', detail: `${nombre(l.quantite, 1)} ${l.unite}`, faire: () => ouvrirQuantite({ ligne: l }) }))));
     }
-    const actions = creer('div');
-    actions.className = 'actions-repas';
-    const ajouter = creer('button', 'Ajouter');
-    ajouter.className = 'bouton second petit';
-    ajouter.setAttribute('aria-label', `Ajouter un aliment ${r.au}`);
-    ajouter.addEventListener('click', () => ouvrirRecherche(cle));
-    actions.append(ajouter);
     const veille = ajouterJours(jourAffiche, -1);
     const lignesVeille = lignesDu(veille, cle);
     if (!lignes.length && lignesVeille.length) {
       const reprendre = creer('button', `Reprendre ${jourAffiche === dateLocale() ? 'hier' : 'la veille'} (${nombre(totaliser(lignesVeille).kcal)} kcal)`);
+      reprendre.type = 'button';
       reprendre.className = 'bouton second petit';
       reprendre.addEventListener('click', () => {
         const copies = lignesVeille.map((l) => ({ ...l, id: nouvelId(), date: jourAffiche }));
         changerJournal([...etat.journal, ...copies], `Repas repris : ${compter(copies.length, 'aliment', 'aliments')}`);
       });
-      actions.append(reprendre);
+      bloc.append(reprendre);
     }
-    bloc.append(actions);
     return bloc;
   }));
 
   const seances = seancesDu(jourAffiche);
-  const blocSeances = creer('section', '', creer('h2', 'Séances', creer('span', signe(seancesKcal) + ' kcal')), creerListe(seances.map(ligneSeance)));
+  const blocSeances = creer('section', '', creerTete('Séances', signe(seancesKcal) + ' kcal'), creerListe(seances.map((x) => ligneSeance(x, false))));
   blocSeances.className = 'repas';
   $('journal-seances').replaceChildren(...(seances.length ? [blocSeances] : []));
 }
 
-/* lignes : [{ nom, droite, detail, faire }] */
+/* lignes : [{ nom, droite, detail, faire, leger }]. « leger » : la partie droite est une précision, pas une valeur. */
 function creerListe(lignes) {
   const liste = creer('ul');
   liste.className = 'liste';
   liste.append(...lignes.map((l) => {
-    const contenu = [creer('strong', l.nom), creer('span', l.droite), creer('small', l.detail)];
+    const contenu = [creer('strong', l.nom), creer('span', l.droite), ...(l.detail ? [creer('small', l.detail)] : [])];
+    if (l.leger) contenu[1].className = 'leger';
     if (!l.faire) { const fixe = creer('div', '', ...contenu); fixe.className = 'ligne'; return creer('li', '', fixe); }
     const bouton = creer('button', '', ...contenu);
     bouton.type = 'button';
@@ -2664,7 +2676,7 @@ let demandeOFF = 0; /* ignore une réponse arrivée après une nouvelle frappe *
 
 function ouvrirRecherche(repas) {
   repasEnCours = repas;
-  ecrire('recherche-titre', `Ajouter ${REPAS[repas].au}`);
+  ecrire('recherche-titre', REPAS[repas].nom);
   $('recherche').value = '';
   afficherRecherche();
   ouvrirFenetre('fen-recherche');
@@ -2672,7 +2684,7 @@ function ouvrirRecherche(repas) {
 
 function detailAliment(a) {
   const v = (n, nom) => `${nom} ${a.mentions && a.mentions[n] ? a.mentions[n] : a.pour100[n] === null ? '?' : nombre(a.pour100[n], 1)}`;
-  return `${a.marque ? a.marque + ', ' : ''}${v('protG', 'P')}, ${v('glucG', 'G')}, ${v('lipG', 'L')} pour 100 ${a.unite}`;
+  return `${a.marque ? a.marque + ' · ' : ''}${v('protG', 'P')} · ${v('glucG', 'G')} · ${v('lipG', 'L')} pour 100 ${a.unite}`;
 }
 const ligneAliment = (a, quantite = null) => ({
   nom: a.nom,
@@ -2689,47 +2701,47 @@ function afficherRecherche() {
   const texte = $('recherche').value.trim();
   demandeOFF++;
   const connus = texte ? chercherDans(alimentsConnus(), texte) : alimentsConnus();
-  remplirBloc('resultats-connus', 'Tes aliments', connus.length ? [creerListe(connus.slice(0, texte ? 8 : 20).map((c) => ligneAliment(c.aliment, c.quantite)))] : []);
+  remplirBloc('resultats-connus', 'Récents', connus.length ? [creerListe(connus.slice(0, texte ? 8 : 20).map((c) => ligneAliment(c.aliment, c.quantite)))] : []);
   if (!decouper(texte).length) { remplirBloc('resultats-ciqual', '', []); remplirBloc('resultats-off', '', []); return; }
 
   const dejaVus = new Set(connus.map((c) => c.aliment.id));
   const bruts = chercherCiqual(texte).filter((a) => !dejaVus.has(a.id));
-  const suite = bruts.length > MAX_RESULTATS ? `${MAX_RESULTATS} premiers résultats sur ${nombre(bruts.length)} : ajoute un mot pour préciser (cru, cuit, nature…).` : '';
-  remplirBloc('resultats-ciqual', 'Aliments bruts et courants (Ciqual)', bruts.length ? [creerListe(bruts.slice(0, MAX_RESULTATS).map((a) => ligneAliment(a))), creer('p', suite)] : [creer('p', `Aucun aliment Ciqual pour « ${texte} ».`)]);
+  const suite = bruts.length > MAX_RESULTATS ? `${MAX_RESULTATS} sur ${nombre(bruts.length)} : précise (cru, cuit, nature…).` : '';
+  remplirBloc('resultats-ciqual', 'Ciqual 2025', bruts.length ? [creerListe(bruts.slice(0, MAX_RESULTATS).map((a) => ligneAliment(a))), creer('p', suite)] : [creer('p', 'Aucun résultat.')]);
 
-  const bouton = creer('button', `Chercher « ${texte} » dans Open Food Facts`);
+  const bouton = creer('button', `Chercher « ${texte} »`);
   bouton.type = 'button';
   bouton.className = 'bouton large';
   bouton.addEventListener('click', lancerRechercheOFF);
-  remplirBloc('resultats-off', 'Produits emballés', [bouton]);
+  remplirBloc('resultats-off', 'Open Food Facts', [bouton]);
 }
 
 async function lancerRechercheOFF() {
   const texte = $('recherche').value.trim();
   if (!decouper(texte).length) return;
   const demande = ++demandeOFF;
-  remplirBloc('resultats-off', 'Produits emballés', [creer('p', 'Recherche en cours…')]);
+  remplirBloc('resultats-off', 'Open Food Facts', [creer('p', 'Recherche…')]);
   let contenu;
   try {
     const tous = await chercherOFF(texte);
     const complets = tous.filter((a) => a.pour100.kcal !== null);
     const sans = tous.length - complets.length;
-    contenu = complets.length ? [creerListe(complets.map((a) => ligneAliment(a)))] : [creer('p', `Aucun produit exploitable pour « ${texte} ». Essaie avec la marque, ou scanne le code-barres.`)];
-    if (sans) contenu.push(creer('p', `${compter(sans, 'produit masqué', 'produits masqués')} : énergie absente de la base.`));
+    contenu = complets.length ? [creerListe(complets.map((a) => ligneAliment(a)))] : [creer('p', 'Aucun résultat. Essaie avec la marque, ou scanne le code-barres.')];
+    if (sans) contenu.push(creer('p', `${compter(sans, 'produit masqué', 'produits masqués')}, sans énergie connue.`));
   } catch (e) {
     const reessayer = creer('button', 'Réessayer');
     reessayer.type = 'button';
     reessayer.className = 'bouton second';
     reessayer.addEventListener('click', lancerRechercheOFF);
-    contenu = [creer('p', `${e.message} Tes aliments et la table Ciqual restent disponibles.`), reessayer];
+    contenu = [creer('p', e.message), reessayer];
   }
-  if (demande === demandeOFF) remplirBloc('resultats-off', 'Produits emballés (Open Food Facts)', contenu);
+  if (demande === demandeOFF) remplirBloc('resultats-off', 'Open Food Facts', contenu);
 }
 
 /* Sans énergie connue, un aliment fausserait le bilan : on demande l'étiquette. */
 function choisirAliment(aliment, quantite = null) {
   if (aliment.pour100.kcal === null) {
-    ouvrirPerso({ ...aliment, id: null, nom: aliment.nom === SANS_NOM ? '' : aliment.nom }, `${SOURCES[aliment.source.type]} ne donne pas l'énergie de cet aliment. Complète avec l'étiquette ou une source que tu connais.`);
+    ouvrirPerso({ ...aliment, id: null, nom: aliment.nom === SANS_NOM ? '' : aliment.nom }, "Énergie inconnue : complète avec l'étiquette.");
   } else {
     ouvrirQuantite({ aliment, quantite });
   }
@@ -2751,7 +2763,7 @@ function ouvrirQuantite({ aliment = null, ligne = null, quantite = null }) {
   choix = { ligne, aliment: ligne ? { ...(memorise || { marque: '', source: null }), id: ligne.alimentId, nom: ligne.nom, unite: ligne.unite, pour100, mentions: {} } : aliment };
   const a = choix.aliment;
   ecrire('quantite-nom', a.nom);
-  ecrire('quantite-source', [a.marque, a.source ? SOURCES[a.source.type] : 'Source inconnue'].filter(Boolean).join(', '));
+  ecrire('quantite-source', [a.marque, a.source ? SOURCES[a.source.type] : 'Source inconnue', a.pour100.kcal === null ? '' : `${nombre(a.pour100.kcal)} kcal pour 100 ${a.unite}`].filter(Boolean).join(' · '));
   ecrire('quantite-label', `Quantité (${a.unite})`);
   $('quantite').value = String(ligne ? ligne.quantite : quantite || a.portion || 100).replace('.', ',');
   $('quantite-repas').value = ligne ? ligne.repas : repasEnCours;
@@ -2760,7 +2772,7 @@ function ouvrirQuantite({ aliment = null, ligne = null, quantite = null }) {
   $('quantite-modifier').hidden = Boolean(ligne) || !a.source || a.source.type !== 'saisie';
   const calculee = !ligne && a.source.type !== 'ciqual' ? energieDouteuse(a.pour100) : null;
   $('quantite-avis').hidden = calculee === null;
-  if (calculee !== null) ecrire('quantite-avis', `À vérifier sur l'étiquette : les macros donnent environ ${nombre(calculee)} kcal pour 100 ${a.unite}, contre ${nombre(a.pour100.kcal)} indiquées. L'alcool et les fibres peuvent expliquer l'écart.`);
+  if (calculee !== null) ecrire('quantite-avis', `À vérifier sur l'étiquette : les macros donnent ≈ ${nombre(calculee)} kcal pour 100 ${a.unite}. Normal avec de l'alcool ou des fibres.`);
   afficherApports();
   ouvrirFenetre('fen-quantite');
 }
@@ -2774,8 +2786,7 @@ function afficherApports() {
   const noms = { kcal: 'Énergie', protG: 'Protéines', glucG: 'Glucides', lipG: 'Lipides' };
   $('quantite-valeurs').replaceChildren(...NUTRIMENTS.map((n) => {
     const unite = n === 'kcal' ? 'kcal' : 'g';
-    const base = a.mentions && a.mentions[n] ? a.mentions[n] : a.pour100[n] === null ? 'inconnu' : nombre(a.pour100[n], 1);
-    return creer('div', '', creer('dt', noms[n]), creer('dd', !apports ? '–' : apports[n] === null ? '?' : `${nombre(apports[n], n === 'kcal' ? 0 : 1)} ${unite}`), creer('dd', `${base} / 100 ${a.unite}`));
+    return creer('div', '', creer('dt', noms[n]), creer('dd', !apports ? '–' : apports[n] === null ? '?' : `${nombre(apports[n], n === 'kcal' ? 0 : 1)} ${unite}`));
   }));
 }
 $('quantite').addEventListener('input', afficherApports);
@@ -2835,7 +2846,7 @@ function verifierCoherence() {
   const { pour100, erreurs } = validerAliment(lirePerso());
   const calculee = NUTRIMENTS.some((n) => erreurs[n]) ? null : energieDouteuse(pour100);
   $('perso-coherence').hidden = calculee === null;
-  if (calculee !== null) ecrire('perso-coherence', `Les macros donnent environ ${nombre(calculee)} kcal, contre ${nombre(pour100.kcal)} saisies. Vérifie l'étiquette. L'alcool et les fibres peuvent expliquer l'écart.`);
+  if (calculee !== null) ecrire('perso-coherence', `À vérifier sur l'étiquette : les macros donnent ≈ ${nombre(calculee)} kcal. Normal avec de l'alcool ou des fibres.`);
 }
 for (const n of NUTRIMENTS) $('perso-' + n).addEventListener('input', verifierCoherence);
 
@@ -2916,7 +2927,7 @@ function arreterCamera() {
   flux = null;
   $('video').srcObject = null;
 }
-const SCAN_AIDE = 'Place le code-barres dans le cadre jaune, à 10 ou 15 cm.';
+const SCAN_AIDE = 'Place le code dans le cadre, à 10-15 cm.';
 
 async function demarrerCamera() {
   arreterCamera();
@@ -2966,12 +2977,12 @@ async function traiterCode(code) {
   if (navigator.vibrate) navigator.vibrate(60);
   const connu = alimentsConnus().find((c) => c.aliment.code === ean);
   if (connu) { $('fen-scan').close(); choisirAliment(connu.aliment, connu.quantite); return; }
-  ecrire('scan-etat', `Code ${ean} : recherche du produit…`);
+  ecrire('scan-etat', `Recherche de ${ean}…`);
   try {
     const aliment = await produitParCode(ean);
     if (!$('fen-scan').open || $('code').value !== ean) return;
     if (aliment) { $('fen-scan').close(); choisirAliment(aliment); return; }
-    ecrire('scan-etat', `Le produit ${ean} est absent d'Open Food Facts. Recopie son étiquette : il sera reconnu au prochain scan.`);
+    ecrire('scan-etat', `Produit ${ean} absent d'Open Food Facts. Recopie son étiquette : il sera reconnu ensuite.`);
     $('scan-creer').hidden = false;
   } catch (e) {
     ecrire('scan-etat', e.message);
@@ -3001,19 +3012,19 @@ $('scan-creer').addEventListener('click', () => ouvrirPerso({ code: $('code').va
 /* ===== FIN MODULE : VUE SCANNER ===== */
 
 /* ===== DEBUT MODULE : VUE SEANCES ===== */
-let seancesVisibles = SEANCES_PAR_PAGE;
+let seancesVisibles = SEANCES_RECENTES;
 const nomSeance = (s) => s.nom || (s.type === 'muscu' ? 'Musculation' : s.course.deniveleM ? 'Course avec dénivelé' : 'Course');
 
 function detailSeance(s) {
   if (s.type === 'course') {
     const { distanceKm, deniveleM } = s.course;
-    return [`${nombre(distanceKm, 2)} km en ${chrono(s.dureeMin * 60)}`, allure(s.dureeMin, distanceKm), deniveleM ? `${nombre(deniveleM)} m D+` : ''].filter(Boolean).join(', ');
+    return [`${nombre(distanceKm, 2)} km`, chrono(s.dureeMin * 60), allure(s.dureeMin, distanceKm), deniveleM ? `${nombre(deniveleM)} m D+` : ''].filter(Boolean).join(' · ');
   }
   const series = seriesDe(s);
-  return [heures(s.dureeMin), series.length ? compter(series.length, 'série', 'séries') : '', volumeKg(series) ? `${nombre(volumeKg(series))} kg soulevés` : ''].filter(Boolean).join(', ');
+  return [heures(s.dureeMin), series.length ? compter(series.length, 'série', 'séries') : '', volumeKg(series) ? `${nombre(volumeKg(series))} kg` : ''].filter(Boolean).join(' · ');
 }
-const ligneSeance = (s) => ({
-  nom: nomSeance(s), droite: signe(kcalSeance(s)) + ' kcal', detail: `${dateCourte(s.date)} : ${detailSeance(s)}`,
+const ligneSeance = (s, datee = true) => ({
+  nom: nomSeance(s), droite: signe(kcalSeance(s)) + ' kcal', detail: `${datee ? `${dateCourte(s.date)} · ` : ''}${detailSeance(s)}`,
   faire: () => (s.type === 'muscu' ? ouvrirMuscu(s) : ouvrirCourse(s))
 });
 
@@ -3035,9 +3046,7 @@ function afficherSeances() {
 
   ecrire('semaine-nombre', nombre(semaine.length));
   ecrire('semaine-unite', semaine.length > 1 ? 'séances' : 'séance');
-  ecrire('semaine-detail', semaine.length
-    ? [heures(somme((s) => s.dureeMin)), `environ ${nombre(somme(kcalSeance))} kcal`, km ? `${nombre(km, 1)} km` : '', montee ? `${nombre(montee)} m D+` : '', volume ? `${nombre(volume)} kg soulevés` : ''].filter(Boolean).join(', ') + '.'
-    : 'Rien de noté depuis lundi.');
+  ecrire('semaine-detail', !semaine.length ? '' : [heures(somme((s) => s.dureeMin)), `≈ ${nombre(somme(kcalSeance))} kcal`, km ? `${nombre(km, 1)} km` : '', montee ? `${nombre(montee)} m D+` : '', volume ? `${nombre(volume)} kg` : ''].filter(Boolean).join(' · '));
   $('semaine-jours').replaceChildren(...jours.map((jour, i) => {
     const nombreDuJour = seancesDu(jour).length;
     const nom = JOURS_SEMAINE[i];
@@ -3055,7 +3064,7 @@ function afficherSeances() {
   const duJour = prevues.filter((x) => jours[x.jour] === aujourdhui && x.type !== 'repos' && !estFaite(x));
   const enCours = lireBrouillon();
   $('prevu-jour').hidden = !duJour.length;
-  $('prevu-jour').replaceChildren(creer('p', "Prévu aujourd'hui"), ...duJour.map((x) => {
+  $('prevu-jour').replaceChildren(creer('p', "Aujourd'hui"), ...duJour.map((x) => {
     const b = creer('button', nomBouton(x));
     b.type = 'button';
     b.className = 'bouton repere-plein';
@@ -3067,25 +3076,22 @@ function afficherSeances() {
     $(id).classList.toggle('sur-bleu', discret);
     $(id).classList.toggle('repere-plein', !discret);
   }
-  $('programme-vide').hidden = prevues.length > 0;
-  ecrire('programme-ouvrir', prevues.length ? 'Modifier le programme' : 'Ajouter mon programme');
+  ecrire('programme-ouvrir', prevues.length ? 'Modifier' : 'Ajouter un programme');
   const plan = planActif();
   $('plan-ouvrir').hidden = $('plan-resume').hidden = !prevues.length;
   if (plan) {
     const ou = semaineDuPlan(plan, aujourdhui);
-    ecrire('plan-resume', `Semaine ${ou.numero} sur ${plan.semaines}${ou.allegee ? ', allégée' : ''}. Chaque séance notée règle les objectifs de la semaine suivante.`);
-    ecrire('plan-ouvrir', `Voir les ${plan.semaines} semaines`);
+    ecrire('plan-resume', `Semaine ${ou.numero}/${plan.semaines}${ou.allegee ? ' · allégée' : ''}`);
   }
   $('programme-liste').replaceChildren(...(prevues.length ? [creerListe(prevues.map((x) => ({
-    nom: x.nom, droite: x.type === 'repos' ? '' : estFaite(x) ? 'Fait' : jours[x.jour] === aujourdhui ? "Aujourd'hui" : '',
-    detail: [majuscule(JOURS_SEMAINE[x.jour]), x.exercices.length ? compter(x.exercices.length, 'exercice', 'exercices') : '', x.note].filter(Boolean).join(', '),
+    nom: x.nom, droite: estFaite(x) ? 'Fait' : jours[x.jour] === aujourdhui ? "Aujourd'hui" : majuscule(JOURS_SEMAINE[x.jour]), leger: !estFaite(x) && jours[x.jour] !== aujourdhui, detail: x.note ? majuscule(x.note) : '',
     faire: x.type === 'repos' ? null : () => ouvrirPrevue(x)
   })))] : []));
-  ecrire('nouvelle-muscu', !enCours ? 'Musculation' : enCours.nom ? `Reprendre ${enCours.nom}` : 'Reprendre la musculation');
+  ecrire('nouvelle-muscu', !enCours ? 'Musculation' : enCours.nom ? `Reprendre ${enCours.nom}` : 'Reprendre la séance');
 
   const toutes = seancesRecentes();
   $('seances-vide').hidden = toutes.length > 0;
-  $('seances-liste').replaceChildren(...(toutes.length ? [creerListe(toutes.slice(0, seancesVisibles).map(ligneSeance))] : []));
+  $('seances-liste').replaceChildren(...(toutes.length ? [creerListe(toutes.slice(0, seancesVisibles).map((s) => ligneSeance(s)))] : []));
   $('seances-plus').hidden = toutes.length <= seancesVisibles;
 }
 $('seances-plus').addEventListener('click', () => { seancesVisibles += SEANCES_PAR_PAGE; afficherSeances(); });
@@ -3093,7 +3099,7 @@ $('nouvelle-muscu').addEventListener('click', () => ouvrirMuscu());
 $('nouvelle-course').addEventListener('click', () => ouvrirCourse());
 
 function afficherBilan(id, lignes) {
-  $(id).replaceChildren(...lignes.map(([nom, valeur, precision]) => creer('div', '', creer('dt', nom), creer('dd', valeur), creer('dd', precision))));
+  $(id).replaceChildren(...lignes.map(([nom, valeur, precision]) => creer('div', '', creer('dt', nom), creer('dd', valeur), ...(precision ? [creer('dd', precision)] : []))));
 }
 function erreurDateSeance(date) {
   if (!dateValide(date)) return 'Cette date est incomplète.';
@@ -3136,8 +3142,9 @@ $('muscu-intensite').append(...Object.entries(INTENSITES).map(([cle, n]) => {
   radio.type = 'radio';
   radio.name = 'intensite';
   radio.value = cle;
-  return creer('label', '', radio, creer('span', n.nom), creer('span', `${nombre(n.met, 1)} MET`), creer('small', n.detail));
+  return creer('label', '', radio, creer('span', n.nom));
 }));
+ecrire('methode-met', Object.values(INTENSITES).map((n) => `${n.nom} ${nombre(n.met, 1)} (${n.detail})`).join(', '));
 
 function boutonRetirer(nom, action) {
   const b = creer('button', '×');
@@ -3167,7 +3174,7 @@ function creerSerie({ reps = '', charge = '', vise = '', inconnue = false } = {}
   colonne.className = 'serie';
   return colonne;
 }
-function creerExercice({ nom = '', series = [{}], prevu = '' } = {}) {
+function creerExercice({ nom = '', series = [{}], prevu = '', objectif = '' } = {}) {
   const bouton = (texte, action, classe) => {
     const b = creer('button', texte);
     b.type = 'button';
@@ -3208,7 +3215,8 @@ function creerExercice({ nom = '', series = [{}], prevu = '' } = {}) {
   erreur.className = 'erreur';
   const bloc = creer('section', '', detail, grille, erreur);
   bloc.className = 'exo';
-  bloc.dataset.prevu = prevu;
+  bloc.dataset.prevu = prevu; /* sous le nom : évolution et note */
+  bloc.dataset.objectif = objectif; /* dans le détail */
   return bloc;
 }
 /* Ouvre ou ferme le détail d'un exercice sans faire bouger la ligne touchée */
@@ -3223,7 +3231,7 @@ function lireMuscu() {
   return {
     date: $('muscu-date').value, nom: $('muscu-nom').value.trim(), duree: $('muscu-duree').value.trim(), intensite: $('form-muscu').elements.intensite.value,
     exercices: [...$('muscu-exercices').children].map((bloc) => ({
-      nom: bloc.querySelector('.exo-nom').value.trim(), prevu: bloc.dataset.prevu,
+      nom: bloc.querySelector('.exo-nom').value.trim(), prevu: bloc.dataset.prevu, objectif: bloc.dataset.objectif,
       series: [...bloc.querySelectorAll('.exo-series .serie')].map((l) => ({ reps: l.querySelector('.reps').value.trim(), charge: l.querySelector('.charge').value.trim(), vise: l.querySelector('.reps').placeholder, inconnue: l.querySelector('.charge').placeholder === '?' }))
     }))
   };
@@ -3291,16 +3299,16 @@ function actualiserMuscu(saisie = false) {
     bloc.querySelector('[data-action=retirer-serie]').disabled = colonnes.length < 2;
     const passe = derniereFois(brut.exercices[i].nom, dateValide(brut.date) ? brut.date : dateLocale(), muscuOuverte && muscuOuverte.id);
     const avant = bloc.querySelector('.exo-avant');
-    avant.hidden = !passe;
-    if (!bloc.dataset.prevu) bloc.querySelector('.exo-prevu').textContent = insecable(passe ? `Dernière fois : ${texteSeries(passe.exercice.series)}` : '');
-    if (passe) avant.textContent = insecable(`Dernière fois, ${dateCourte(passe.date)} : ${passe.exercice.series.map((s) => (s.chargeKg ? `${s.reps} × ${nombre(s.chargeKg, 2)} kg` : `${s.reps} rép.`)).join(', ')}`);
+    const { prevu, objectif } = bloc.dataset, passees = passe ? texteSeries(passe.exercice.series) : '';
+    if (!prevu && !objectif) bloc.querySelector('.exo-prevu').textContent = insecable(passees && `Dernière fois : ${passees}`);
+    avant.textContent = insecable([objectif && `Objectif : ${objectif}`, passees && `${dateCourte(passe.date)} : ${passees}`].filter(Boolean).join('\n'));
+    avant.hidden = !avant.textContent;
   });
   const toutes = brut.exercices.flatMap((x) => x.series), prevues = toutes.filter((x) => x.vise).length;
   $('muscu-exercices').style.setProperty('--n', Math.max(3, ...brut.exercices.map((x) => x.series.length)));
   if (!muscuOuverte) ecrire('muscu-titre', brut.nom || 'Musculation');
   const faites = $('muscu-exercices').querySelectorAll('.faite').length;
-  ecrire('muscu-avance', prevues ? `${compter(faites, 'série faite', 'séries faites')} sur ${toutes.length}` : compter(faites, 'série notée', 'séries notées'));
-  ecrire('muscu-aide', `${prevues ? 'Touche ✓ si la série est faite comme prévu. Sinon, tape ta charge et tes répétitions.' : 'Laisse la charge vide pour le poids du corps (PDC).'} Touche le nom d'un exercice pour ajouter une série.${muscuOuverte ? '' : ' Tout est gardé au fur et à mesure sur ce téléphone.'}`);
+  ecrire('muscu-avance', prevues ? `${faites}/${toutes.length} séries` : compter(faites, 'série', 'séries'));
   const series = toutes.map((s) => ({ reps: lireNombre(s.reps), chargeKg: s.charge ? lireNombre(s.charge) : 0 }))
     .filter((s) => !erreurNombre('reps', s.reps) && !erreurNombre('chargeKg', s.chargeKg));
   const dureeMin = lireNombre(brut.duree);
@@ -3310,9 +3318,8 @@ function actualiserMuscu(saisie = false) {
   const metRetenu = met === null ? INTENSITES[brut.intensite].met : met;
   const { poidsKg } = poidsAu(dateValide(brut.date) ? brut.date : dateLocale());
   afficherBilan('muscu-bilan', [
-    ['Séries', nombre(series.length), `${nombre(series.reduce((t, s) => t + s.reps, 0))} répétitions`],
-    ['Volume', `${nombre(volumeKg(series))} kg`, 'répétitions × charge'],
-    ['Dépense nette', erreurNombre('dureeMin', dureeMin) ? '–' : `${nombre(depenseNetteSeance({ met: metRetenu, poidsKg, dureeMin }))} kcal`, `estimation à ${nombre(metRetenu, 1)} MET`]
+    ['Volume', `${nombre(volumeKg(series))} kg`],
+    ['Dépense', erreurNombre('dureeMin', dureeMin) ? '–' : `≈ ${nombre(depenseNetteSeance({ met: metRetenu, poidsKg, dureeMin }))} kcal`]
   ]);
 }
 
@@ -3337,7 +3344,7 @@ function departPrevu(prevue) {
     if (semaine.etat === 'fait') semaine = semaineExercice(plan, prevue, x, ajouterJours(lundi, 7)); /* déjà faite cette semaine : objectif suivant */
     const ecart = texteEcart(semaine);
     return {
-      nom: x.nom, prevu: [texteSeries(semaine.objectif), ecart, majuscule(x.note)].filter(Boolean).join('\n'),
+      nom: x.nom, prevu: [ecart, majuscule(x.note)].filter(Boolean).join('\n'), objectif: texteSeries(semaine.objectif),
       series: semaine.objectif.map((o) => ({ reps: '', vise: String(o.reps), charge: o.chargeKg ? enSaisie(o.chargeKg) : '', inconnue: o.chargeKg === null }))
     };
   });
@@ -3351,12 +3358,11 @@ function ouvrirMuscu(seance = null, prevue = null) {
   muscuTentee = videsAcceptees = false;
   const brouillon = seance ? null : lireBrouillon();
   if (seance) ecrire('muscu-titre', 'Modifier la séance');
-  ecrire('muscu-fermer', seance ? 'Annuler' : 'Fermer');
   $('muscu-brouillon').hidden = !brouillon;
   if (brouillon) {
     const autre = prevue && brouillon.nom && brouillon.nom.toLowerCase() !== prevue.nom.toLowerCase();
-    ecrire('muscu-repris', autre ? `Ta séance « ${brouillon.nom} » n'est pas encore enregistrée. La voici.` : 'Ta saisie en cours a été reprise.');
-    ecrire('muscu-vider', autre ? `Effacer et commencer ${prevue.nom}` : 'Repartir de zéro');
+    ecrire('muscu-repris', autre ? `« ${brouillon.nom} » n'est pas encore enregistrée.` : 'Saisie reprise.');
+    ecrire('muscu-vider', autre ? `Effacer et ouvrir ${prevue.nom}` : 'Effacer');
   }
   $('muscu-supprimer').hidden = !seance;
   $('exercices-connus').replaceChildren(...[...nomsExercices().values()].map((n) => { const o = creer('option'); o.value = n; return o; }));
@@ -3454,7 +3460,7 @@ $('form-muscu').addEventListener('submit', (evt) => {
   }
   if (vides && !videsAcceptees) {
     videsAcceptees = true;
-    ecrire('err-muscu', `${compter(vides, 'série prévue reste', 'séries prévues restent')} sans répétitions. Remplis-les, ou appuie encore pour les compter comme non faites.`);
+    ecrire('err-muscu', `${compter(vides, 'série vide', 'séries vides')}. Appuie encore pour les compter comme non faites.`);
     return;
   }
   const nouvelle = !muscuOuverte;
@@ -3472,16 +3478,22 @@ $('fen-muscu').addEventListener('close', () => { if (!$('ecran-seances').hidden)
 /* ===== DEBUT MODULE : VUE PROGRAMME ===== */
 function apercuProgramme() {
   const { seances } = lireProgramme($('programme-texte').value);
-  $('programme-apercu').replaceChildren(...(seances.length ? seances : []).map((x) => {
+  const propose = seances.some((x) => x.exercices.some((e) => reglageExercice(e).propose));
+  const tete = creerTete('Aperçu', propose ? 'en italique : proposé' : '');
+  if (propose) tete.lastChild.className = 'leger';
+  tete.style.marginTop = '24px';
+  $('programme-apercu').replaceChildren(...(seances.length ? [tete] : []), ...seances.map((x) => {
     const tableau = creerTableau(['Exercice', 'Séries', 'Charge', 'Marge'], x.exercices.map((e) => {
       const r = reglageExercice(e), charge = morceauxSeries([{ reps: 0, chargeKg: e.chargeKg }]).charge;
-      return [enDeux(creer('strong', e.nom), e.note), enDeux(`${r.series} × ${r.min === r.max ? r.min : `${r.min}-${r.max}`}`, r.propose ? 'proposé' : ''), enDeux(charge, e.disques), `+${nombre(r.pas(e.chargeKg), 2)} kg`];
-    }));
-    const titre = creer('p', `${majuscule(JOURS_SEMAINE[x.jour])} : ${x.nom || 'sans nom'}${{ course: ' (course)', repos: '', muscu: ' (musculation)' }[x.type]}`);
+      const plage = creer('span', `${r.series} × ${r.min === r.max ? r.min : `${r.min}-${r.max}`}`);
+      if (r.propose) plage.className = 'propose';
+      return [enDeux(creer('strong', e.nom), e.note), plage, enDeux(charge, e.disques), `+${nombre(r.pas(e.chargeKg), 2)} kg`];
+    }), 'apercu');
+    const titre = creer('p', [majuscule(JOURS_SEMAINE[x.jour]), x.nom || 'sans nom', { course: 'course', muscu: x.exercices.length ? '' : 'musculation' }[x.type]].filter(Boolean).join(' · '));
     titre.className = 'sous-titre';
     titre.style.margin = '18px 0 6px';
-    const depart = x.type === 'course' && x.distanceKm !== null ? [creer('p', `Départ : ${texteCourse({ km: x.distanceKm, dplus: x.deniveleM })}`)] : [];
-    return creer('div', '', titre, ...(x.note ? [creer('p', x.note)] : []), ...depart, ...(x.exercices.length ? [tableau] : []));
+    const depart = x.type === 'course' && x.distanceKm !== null ? [creer('p', texteCourse({ km: x.distanceKm, dplus: x.deniveleM }))] : [];
+    return creer('div', '', titre, ...(x.note ? [creer('p', majuscule(x.note))] : []), ...depart, ...(x.exercices.length ? [tableau] : []));
   }));
 }
 $('programme-ouvrir').addEventListener('click', () => {
@@ -3526,14 +3538,14 @@ function texteSeries(l) {
   const reps = new Set(l.map((x) => x.reps)).size === 1 ? `${l.length} × ${l[0].reps}` : l.map((x) => x.reps).join(', ');
   return chargeKg === null ? `${reps}, charge à trouver` : chargeKg === 0 ? `${reps} au poids du corps` : `${reps} à ${charge(chargeKg)}`;
 }
-const texteCourse = (o) => `${nombre(o.km, 1)} km${o.dplus ? `, ${nombre(o.dplus)} m D+` : ''}`;
+const texteCourse = (o) => `${nombre(o.km, 1)} km${o.dplus ? ` · ${nombre(o.dplus)} m D+` : ''}`;
 /* Les mêmes séries en deux morceaux, pour les colonnes d'un tableau */
 function morceauxSeries(l) {
   const charges = [...new Set(l.map((x) => x.chargeKg))];
   const [c] = charges;
   return {
     series: new Set(l.map((x) => x.reps)).size === 1 ? `${l.length} × ${l[0].reps}` : l.map((x) => x.reps).join(', '),
-    charge: charges.length > 1 ? `${l.map((x) => nombre(x.chargeKg || 0, 2)).join(' / ')} kg` : c === null ? 'à trouver' : c === 0 ? 'PDC' : `${nombre(c, 2)} kg`
+    charge: charges.length > 1 ? `${l.map((x) => nombre(x.chargeKg || 0, 2)).join(' / ')} kg` : c === null ? '? kg' : c === 0 ? 'PDC' : `${nombre(c, 2)} kg`
   };
 }
 const enDeux = (haut, bas) => creer('div', '', haut instanceof Node ? haut : creer('span', haut), ...(bas ? [creer('small', bas)] : []));
@@ -3544,7 +3556,7 @@ function creerTableau(titres, lignes, classe = '') {
 }
 /* Tableau d'une séance pour une semaine : objectif à venir, ou prévu face au fait */
 function tableauSeance(s, semaines) {
-  if (semaines.every((w) => w.etat === 'manque')) return creer('p', 'Pas notée. Ses objectifs ont été reportés.');
+  if (semaines.every((w) => w.etat === 'manque')) return creer('p', 'Non faite, objectifs reportés.');
   const nom = (x) => {
     const b = creer('button', x.nom);
     b.type = 'button';
@@ -3556,13 +3568,13 @@ function tableauSeance(s, semaines) {
   if (!semaines.some((w) => w.etat === 'fait')) {
     return creerTableau(['Exercice', 'Séries', 'Charge', 'Évolution'], semaines.map((w, i) => {
       const m = morceauxSeries(w.objectif);
-      return [enDeux(nom(s.exercices[i]), w.pause && w.premiere ? 'Reprise après une pause' : ''), m.series, m.charge, texteEcart(w)];
-    }));
+      return [enDeux(nom(s.exercices[i]), w.pause && w.premiere ? 'après une pause' : ''), m.series, m.charge, texteEcart(w)];
+    }), 'sans-titres');
   }
-  return creerTableau(['Exercice', 'Prévu', 'Fait'], semaines.flatMap((w, i) => [
-    [nom(s.exercices[i]), w.etat === 'fait' ? (w.avant ? cellule(w.avant) : '–') : w.objectif ? cellule(w.objectif) : '–', w.etat === 'fait' ? cellule(w.fait) : 'Pas noté'],
-    ...(w.etat === 'fait' ? [{ large: phraseVerdict(w, w.r) }] : [])
-  ]), 'fait');
+  return creerTableau(['Exercice', 'Prévu', 'Fait', 'Ensuite'], semaines.map((w, i) => {
+    const fait = w.etat === 'fait', prevu = fait ? w.avant : w.objectif;
+    return [nom(s.exercices[i]), prevu ? cellule(prevu) : '–', fait ? cellule(w.fait) : '–', fait ? verdictCourt(w) : ''];
+  }), 'fait');
 }
 /* Changement par rapport à la fois précédente */
 function texteEcart({ etat: situation, avant, objectif, allegee, premiere, refaire }) {
@@ -3575,21 +3587,15 @@ function texteEcart({ etat: situation, avant, objectif, allegee, premiere, refai
   if (Math.abs(kg) > 0.001) return `${signe(kg, 2)} kg`;
   return objectif.some((o, i) => o.reps > (avant[Math.min(i, avant.length - 1)] || o).reps) ? '+1 rép.' : 'stable';
 }
-const phraseLimite = ({ limite }) => ({ plafond: 'Distance plafonnée à 10 % de plus que ta plus longue course des 30 derniers jours.', reprise: 'Aucune course depuis 30 jours : reprise à 70 % de la distance.' }[limite] || '');
-function phraseVerdict({ verdict, objectif, fait }, r) {
-  if (verdict === 'ancien') return 'Noté avant ton dernier réglage : ne compte plus.';
-  if (Array.isArray(objectif)) {
-    const charge = () => nombre(Math.max(...objectif.map((o) => o.chargeKg || 0)), 2);
-    return {
-      charge: () => `Plage réussie. Ensuite : ${charge()} kg, à partir de ${r.min} répétitions.`, reps: () => 'Dans la plage. Ensuite : une répétition de plus.',
-      maintien: () => `Sous ${r.min} répétitions. Ensuite : même charge.`, baisse: () => `Deuxième fois sous ${r.min} répétitions. Ensuite : ${charge()} kg.`,
-      incomplet: () => "Séries manquantes. Ensuite : même objectif.", plafond: () => 'Maximum atteint. Ajoute une marge pour continuer.', allegee: () => 'Semaine allégée : ne compte pas dans la progression.'
-    }[verdict]();
-  }
-  return {
-    distance: `Distance tenue. Ensuite : ${texteCourse(objectif)}.`, reporte: `Plus court que prévu. Ensuite : ${texteCourse(objectif)}, comme prévu.`, plafond: `Ensuite : ${texteCourse(objectif)}.`,
-    vitesse: `${allure(fait.dureeMin, fait.km)}. Ensuite : même distance, un peu plus vite si c'était maîtrisé.`, allegee: 'Semaine allégée : ne compte pas dans la progression.'
-  }[verdict];
+const phraseLimite = ({ limite }) => ({ plafond: 'Plafond : 10 % de plus que ta plus longue course en 30 jours.', reprise: 'Reprise à 70 % après 30 jours sans course.' }[limite] || '');
+/* Effet d'une séance faite sur la fois suivante, en un ou deux mots */
+function verdictCourt({ verdict, objectif, fait }) {
+  const fixe = { ancien: 'non compté', allegee: 'allégé', maintien: 'à refaire', incomplet: 'à refaire', reporte: 'à refaire', reps: '+1 rép.', vitesse: 'plus vite' }[verdict];
+  if (fixe) return fixe;
+  if (!Array.isArray(objectif)) return texteCourse({ km: objectif.km });
+  if (verdict === 'plafond') return 'maximum';
+  const lourd = (l) => Math.max(...l.map((o) => o.chargeKg || 0));
+  return `${signe(lourd(objectif) - lourd(fait), 2)} kg`;
 }
 /* Phrase affichée après une séance notée : ce qui change la fois suivante */
 function resumeSuite(seance) {
@@ -3613,46 +3619,39 @@ function afficherPlan() {
   const plan = planActif(), aujourdhui = dateLocale(), courante = lundiDe(aujourdhui);
   if (!plan) { $('fen-plan').close(); return; }
   const { numero, cycle, allegee } = semaineDuPlan(plan, planLundi);
-  ecrire('plan-semaine', `Semaine ${numero} sur ${plan.semaines}${cycle > 1 ? `, cycle ${cycle}` : ''}`);
+  ecrire('plan-semaine', `Semaine ${numero}/${plan.semaines}${cycle > 1 ? ` · cycle ${cycle}` : ''}${allegee ? ' · allégée' : ''}`);
   const jourMois = (d) => dateCourte(d).replace(/^\S+ /, ''), fin = jourMois(ajouterJours(planLundi, 6));
-  ecrire('plan-dates', `du ${/\d{4}$/.test(fin) ? jourMois(planLundi).replace(/ \d{4}$/, '') : jourMois(planLundi)} au ${fin}`);
+  ecrire('plan-dates', `${/\d{4}$/.test(fin) ? jourMois(planLundi).replace(/ \d{4}$/, '') : jourMois(planLundi)} – ${fin}${planLundi > courante ? ' · prévision' : ''}`);
   $('plan-avant').disabled = planLundi <= plan.debut;
   $('plan-apres').disabled = joursEntre(courante, planLundi) >= plan.semaines * 7;
   const { seances } = lireProgramme(plan.texte);
-  let faites = 0;
   const blocs = seances.filter((s) => s.type !== 'repos').map((s) => {
-    const lignes = [];
-    let faite = false;
+    let faite = false, contenu;
     if (s.type === 'course') {
       const w = semaineCourse(plan, s, planLundi);
       faite = w.etat === 'fait';
-      lignes.push(faite ? { nom: `${texteCourse(w.fait)} en ${chrono(w.fait.dureeMin * 60)}`, suite: phraseVerdict(w) }
-        : w.etat === 'manque' ? { nom: 'Pas notée', detail: 'Objectif reporté' }
-          : w.objectif ? { nom: texteCourse(w.objectif), droite: texteEcart(w), detail: w.premiere ? phraseLimite(w) : '' }
-            : { nom: 'Distance à fixer', detail: 'Note une première sortie, ou écris « 8 km » après son nom dans le programme.' });
+      contenu = faite ? creerTableau(['Prévu', 'Fait', 'Ensuite'], [[w.avant ? texteCourse(w.avant) : '–', enDeux(texteCourse(w.fait), chrono(w.fait.dureeMin * 60)), verdictCourt(w)]], 'fait course')
+        : w.etat === 'manque' ? creer('p', 'Non faite, objectif reporté.')
+          : creerListe([w.objectif ? { nom: texteCourse(w.objectif), droite: texteEcart(w), detail: w.premiere ? phraseLimite(w) : '' } : { nom: 'Distance à fixer', droite: '', detail: 'Note une sortie, ou écris « 8 km » après son nom dans le programme.' }]);
+    } else {
+      const semaines = s.exercices.map((x) => semaineExercice(plan, s, x, planLundi));
+      faite = semaines.some((w) => w.etat === 'fait');
+      contenu = semaines.length ? tableauSeance(s, semaines) : creer('p', 'Séance libre, sans exercice au programme.');
     }
-    const semaines = s.exercices.map((x) => semaineExercice(plan, s, x, planLundi));
-    if (semaines.some((w) => w.etat === 'fait')) faite = true;
-    if (s.type === 'muscu' && !s.exercices.length) lignes.push({ nom: 'Séance libre', detail: 'Ajoute ses exercices dans le programme.' });
-    if (faite) faites++;
-    const liste = semaines.length ? tableauSeance(s, semaines) : creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.droite || '', detail: l.detail || '', faire: null })));
-    if (!semaines.length) [...liste.children].forEach((li, i) => { if (!lignes[i].suite) return; const suite = creer('span', lignes[i].suite); suite.className = 'suite'; (li.querySelector('button, .ligne') || li).append(suite); });
-    const bloc = creer('section', '', creer('h2', s.nom, creer('span', faite ? 'Fait' : majuscule(JOURS_SEMAINE[s.jour]))), ...(s.note ? [creer('p', majuscule(s.note))] : []), liste);
-    if (s.note) bloc.children[1].className = 'discret';
+    let noter = null;
     if (planLundi === courante && !faite) {
-      const noter = creer('button', nomBouton(s, 'Noter '));
+      noter = creer('button', estEnCours(s) ? 'Reprendre' : 'Noter');
       noter.type = 'button';
-      noter.className = `bouton large${ajouterJours(courante, s.jour) === aujourdhui ? '' : ' second'}`;
+      noter.className = `bouton petit${ajouterJours(courante, s.jour) === aujourdhui ? '' : ' second'}`;
+      noter.setAttribute('aria-label', nomBouton(s, 'Noter '));
       noter.addEventListener('click', () => { $('fen-plan').close(); ouvrirPrevue(s); });
-      bloc.append(noter);
     }
+    const bloc = creer('section', '', creerTete(s.nom, faite ? 'Fait' : majuscule(JOURS_SEMAINE[s.jour]), noter), ...(s.note ? [creer('p', majuscule(s.note))] : []), contenu);
+    if (!faite) bloc.querySelector('.tete-bloc > span').className = 'leger';
+    if (s.note) bloc.children[1].className = 'discret';
     bloc.className = 'repas';
     return bloc;
   });
-  ecrire('plan-aide', planLundi < courante ? `Semaine passée : ${compter(faites, 'séance notée', 'séances notées')}.`
-    : allegee ? 'Semaine allégée : environ moitié des séries, en bas de la plage, et 60 % des distances. La progression reprend ensuite où elle en était.'
-      : planLundi === courante ? "Semaine en cours. « Noter » ouvre le tableau à remplir pendant la séance. Touche le nom d'un exercice pour changer ses réglages."
-        : 'Prévision si chaque objectif est atteint. Elle se recalcule à chaque séance notée.');
   $('plan-seances').replaceChildren(...blocs);
   $('plan-cycle').value = plan.semaines;
   $('plan-allegee').value = plan.allegee ? '1' : '0';
@@ -3742,8 +3741,8 @@ function actualiserCourse() {
   if (courseTentee) montrerErreursCourse(erreurs);
   const { poidsKg } = poidsAu(erreurs.date ? dateLocale() : seance.date);
   afficherBilan('course-bilan', [
-    ['Allure', pret ? chrono(seance.dureeMin * 60 / distanceKm) : '–', pret ? `min par km, soit ${nombre(kmh, 1)} km/h` : 'distance et durée à remplir'],
-    ['Dépense nette', pret ? `${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret ? `estimation à ${nombre(metSeance(seance), 1)} MET${kmh < MET_COURSE[0].kmh ? ', haute si tu as marché' : ''}` : '']
+    ['Allure', pret ? `${chrono(seance.dureeMin * 60 / distanceKm)} /km` : '–'],
+    ['Dépense', pret ? `≈ ${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret && kmh < MET_COURSE[0].kmh ? 'moins si tu as marché' : '']
   ]);
 }
 function montrerErreursCourse(erreurs) {
@@ -3754,7 +3753,7 @@ function montrerErreursCourse(erreurs) {
 function ouvrirCourse(seance = null, prevue = null) {
   courseOuverte = seance;
   courseTentee = false;
-  ecrire('course-titre', seance ? 'Modifier la course' : 'Course ou trail');
+  ecrire('course-titre', seance ? 'Modifier la course' : prevue ? prevue.nom : 'Course');
   $('course-supprimer').hidden = !seance;
   $('course-date').value = seance ? seance.date : dateLocale();
   $('course-date').max = dateLocale();
@@ -3765,7 +3764,7 @@ function ouvrirCourse(seance = null, prevue = null) {
   $('course-objectif').hidden = !vise;
   $('course-distance').placeholder = vise ? enSaisie(vise.km) : '';
   $('course-denivele').placeholder = vise && vise.dplus ? enSaisie(vise.dplus) : 'Facultatif';
-  if (vise) ecrire('course-objectif', `Objectif : ${texteCourse(vise)}${texteEcart(semaine) ? ` (${texteEcart(semaine)})` : ''}. ${phraseLimite(semaine) || (MOTS_VITESSE.test(prevue.nom) ? "Garde la distance, et vise une allure un peu plus rapide si la dernière était maîtrisée." : '')}`.trim());
+  if (vise) ecrire('course-objectif', [`Objectif : ${texteCourse(vise)}`, MOTS_VITESSE.test(prevue.nom) ? 'un peu plus vite' : texteEcart(semaine), phraseLimite(semaine)].filter(Boolean).join(' · '));
   $('course-distance').value = seance ? enSaisie(seance.course.distanceKm) : '';
   $('course-denivele').value = seance && seance.course.deniveleM !== null ? enSaisie(seance.course.deniveleM) : '';
   const secondes = seance ? Math.round(seance.dureeMin * 60) : null;
@@ -4038,13 +4037,7 @@ function dessiner(id, { elements, resume, format, axe, inverse = false, referenc
 /* Une cellule est un texte ou un élément ; une ligne { large } occupe toute la largeur. */
 function lignesTableau(titres, lignes) {
   const cellule = (balise, c) => (c instanceof Node ? creer('td', '', c) : creer(balise, c));
-  const rangee = (balise, l) => {
-    if (Array.isArray(l)) return creer('tr', '', ...l.map((c) => cellule(balise, c)));
-    const seule = cellule(balise, l.large), tr = creer('tr', '', seule);
-    seule.colSpan = titres.length;
-    tr.className = 'verdict';
-    return tr;
-  };
+  const rangee = (balise, l) => creer('tr', '', ...l.map((c) => cellule(balise, c)));
   return [creer('thead', '', rangee('th', titres)), creer('tbody', '', ...lignes.map((l) => rangee('td', l)))];
 }
 function remplirTableau(id, titres, lignes) {
@@ -4066,7 +4059,7 @@ function afficherBilanDuJour() {
   const { dernierExport } = etat.reglages;
   const anciennete = joursEntre(dernierExport || etat.profils[0].depuis, date);
   $('bloc-sauvegarde').hidden = anciennete < (dernierExport ? 30 : 7);
-  ecrire('sauvegarde-texte', `${dernierExport ? `Dernière sauvegarde il y a ${compter(anciennete, 'jour', 'jours')}.` : 'Tes données ne sont sauvegardées nulle part ailleurs.'} Si tu perds ton téléphone ou vides le navigateur, elles disparaissent.`);
+  ecrire('sauvegarde-texte', dernierExport ? `Dernière sauvegarde il y a ${compter(anciennete, 'jour', 'jours')}.` : 'Tes données ne sont sauvegardées nulle part ailleurs.');
 }
 
 function afficherEnergie(date) {
@@ -4076,9 +4069,8 @@ function afficherEnergie(date) {
   const repos = Math.min(base.kcal, horsSport);
   ecrire('bilan-titre', "Mangé aujourd'hui");
   ecrire('bilan-kcal', nombre(mangeKcal));
-  const ecart = mangeKcal - depenseKcal, reste = cible.kcal - mangeKcal;
-  ecrire('bilan-detail', !mangeKcal ? `Rien au journal pour l'instant. Ta cible est de ${nombre(cible.kcal)} kcal.`
-    : `${reste >= 0 ? `Il te reste ${nombre(reste)} kcal` : `Tu dépasses de ${nombre(-reste)} kcal`} pour ta cible de ${nombre(cible.kcal)}. Mangé moins dépensé : ${signe(ecart)} kcal, la dépense étant comptée sur la journée entière.`);
+  const reste = cible.kcal - mangeKcal;
+  ecrire('bilan-detail', reste >= 0 ? `Reste ≈ ${nombre(reste)} kcal` : `${nombre(-reste)} kcal au-dessus de la cible`);
 
   const echelle = Math.max(mangeKcal, depenseKcal, cible.kcal);
   const barre = (parts) => {
@@ -4094,7 +4086,7 @@ function afficherEnergie(date) {
   piste.className = 'piste-mange piste';
   $('balance').replaceChildren(
     creer('div', '', creer('p', '', creer('span', 'Mangé'), creer('span', `cible ${nombre(cible.kcal)}`)), piste),
-    creer('div', '', creer('p', '', creer('span', 'Dépensé, environ'), creer('span', `${nombre(depenseKcal)} kcal`)), barre([[repos, 'base'], [horsSport - repos, 'activite'], [seancesKcal, 'seances']]))
+    creer('div', '', creer('p', '', creer('span', 'Dépensé'), creer('span', `≈ ${nombre(depenseKcal)}`)), barre([[repos, 'base'], [horsSport - repos, 'activite'], [seancesKcal, 'seances']]))
   );
   $('balance-legende').replaceChildren(...[['Repos', repos, '--barre-base'], ['Activité', horsSport - repos, '--barre-activite'], ['Séances', seancesKcal, '--barre-seances']].map(([nom, v, couleur]) => {
     const dt = creer('dt', nom);
@@ -4105,9 +4097,11 @@ function afficherEnergie(date) {
   /* Sept derniers jours terminés, sans les jours vides ou à moitié notés */
   const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(date, -1 - i)).map((jour) => ({ mange: totaliser(lignesDu(jour)).kcal, b: bilanCible(jour) })).filter((x) => x.mange >= PART_JOUR_COMPLET * x.b.base.kcal);
   const moyenne = (f) => jours.reduce((t, x) => t + f(x), 0) / jours.length;
-  ecrire('bilan-semaine', jours.length
-    ? `Sur les 7 jours précédents, ${compter(jours.length, 'jour noté', 'jours notés')} : ${nombre(moyenne((x) => x.mange))} kcal mangées et ${nombre(moyenne((x) => x.b.depenseKcal))} dépensées en moyenne, soit ${signe(moyenne((x) => x.mange - x.b.depenseKcal))} par jour.`
-    : 'La moyenne de la semaine apparaîtra après une journée notée en entier.');
+  $('bilan-semaine').hidden = $('bilan-semaine-titre').hidden = !jours.length;
+  if (!jours.length) return;
+  ecrire('bilan-semaine-titre', `Moyenne sur 7 jours${jours.length < 7 ? ` (${compter(jours.length, 'noté', 'notés')})` : ''}`);
+  afficherBilan('bilan-semaine', [['Mangé', nombre(moyenne((x) => x.mange))], ['Dépensé', `≈ ${nombre(moyenne((x) => x.b.depenseKcal))}`], ['Écart', signe(moyenne((x) => x.mange - x.b.depenseKcal))]]);
+  for (const c of $('bilan-semaine').children) c.className = 'sans';
 }
 
 function afficherPoids(date) {
@@ -4121,8 +4115,8 @@ function afficherPoids(date) {
   const poids = poidsAu(date).poidsKg;
   const vise = profil.poidsCibleKg;
   afficherBilan('poids-valeurs', [
-    moyenne === null ? ['Dernière pesée', nombre(peseeAu(date).poidsKg, 1) + ' kg', dateCourte(peseeAu(date).date)] : ['Moyenne', nombre(moyenne, 1) + ' kg', `7 jours, ${compter(recentes, 'pesée', 'pesées')}`],
-    ['Tendance', parSemaine === null ? '?' : signe(parSemaine, 2) + ' kg', parSemaine === null ? 'dès 14 jours de pesées' : 'par semaine'],
+    moyenne === null ? ['Dernière pesée', nombre(peseeAu(date).poidsKg, 1) + ' kg', dateCourte(peseeAu(date).date)] : ['Moyenne', nombre(moyenne, 1) + ' kg', '7 jours'],
+    ['Tendance', parSemaine === null ? '?' : signe(parSemaine, 2) + ' kg', parSemaine === null ? 'dès 14 jours' : 'par semaine'],
     vise === null ? ['Depuis le début', signe(poids - pesees[0].poidsKg, 1) + ' kg', dateCourte(pesees[0].date)] : ['Reste', nombre(Math.abs(vise - poids), 1) + ' kg', `pour ${nombre(vise, 1)} kg`]
   ]);
   $('pesee-date').max = date;
@@ -4144,8 +4138,9 @@ function afficherPoids(date) {
   $('poids-legende').hidden = !elements.length;
   const rapide = parSemaine !== null && parSemaine < -PERTE_RAPIDE * poids;
   ecrire('poids-aide', !elements.length ? 'Aucune pesée sur cette période.'
-    : rapide ? `Tu perds plus de 1 % de ton poids par semaine. À ce rythme, le risque de perdre du muscle augmente : vise ${nombre(PERTE_RAPIDE * poids, 1)} kg par semaine au plus. La première semaine d'un déficit fait exception, car elle retire surtout de l'eau.`
-      : "Pèse-toi le matin à jeun, au moins 3 fois par semaine. Ta cible suit la moyenne sur 7 jours, qui atténue les variations d'eau.");
+    : rapide ? `Plus de 1 % par semaine : risque de perdre du muscle. Vise ${nombre(PERTE_RAPIDE * poids, 1)} kg au plus.`
+      : recentes < 3 ? 'Pèse-toi le matin à jeun, 3 fois par semaine.' : '');
+  $('poids-aide').hidden = !$('poids-aide').textContent;
   remplirTableau('poids-tableau', ['Date', 'Pesée', 'Moyenne', ''], [...elements].reverse().map((e) => {
     const b = creer('button', '×');
     b.type = 'button';
@@ -4162,7 +4157,7 @@ for (const b of $('poids-periode').children) b.addEventListener('click', () => {
 
 function oublierConfirmation() {
   poidsAConfirmer = null;
-  ecrire('pesee-valider', 'Noter la pesée');
+  ecrire('pesee-valider', 'Enregistrer');
   signalerPesee('');
 }
 function signalerPesee(message, champ = 'pesee-poids') {
@@ -4182,7 +4177,7 @@ $('form-pesee').addEventListener('submit', (evt) => {
   if (proche && Math.abs(joursEntre(proche.date, date)) <= 14 && Math.abs(proche.poidsKg - poidsKg) > SAUT_POIDS_KG && poidsAConfirmer !== cle) {
     signalerPesee(`${nombre(Math.abs(proche.poidsKg - poidsKg), 1)} kg d'écart avec la pesée du ${dateLisible(proche.date)} (${nombre(proche.poidsKg, 1)} kg). Si c'est exact, appuie encore.`);
     poidsAConfirmer = cle;
-    ecrire('pesee-valider', 'Confirmer cette pesée');
+    ecrire('pesee-valider', 'Confirmer');
     return;
   }
   const remplacee = etat.pesees.some((p) => p.date === date);
@@ -4202,36 +4197,43 @@ function afficherRecalage(date) {
   $('recalage-actions').hidden = a.etape !== 'propose';
   $('recalage-retirer').hidden = correction === 0;
   const kg = (v) => nombre(v, 1) + ' kg';
-  let texte, suite;
+  let texte, suite = '', valeurs = [];
   if (a.etape === 'attente') {
-    texte = `Ta dépense est estimée par une formule, qui peut se tromper d'environ 10 %. En comparant ta balance à ce que tu manges, l'application la corrige.`;
-    suite = `Premier indice après ${JOURS_INDICE} jours, correction proposée après ${JOURS_RECALAGE}. Tu en es à ${compter(a.jours, 'jour', 'jours')}. Note tous tes repas et pèse-toi au moins 3 fois par semaine.`;
+    texte = `Jour ${a.jours}/${JOURS_RECALAGE} · premier indice à ${JOURS_INDICE} jours.`;
   } else if (a.etape === 'incomplet') {
-    texte = 'Il manque des données pour comparer ta balance à la prévision.';
-    suite = `Sur les ${a.utiles} derniers jours : ${compter(a.notes, 'jour noté', 'jours notés')} au journal sur ${a.besoin.notes} nécessaires, ${compter(a.pesees, 'pesée', 'pesées')} sur ${a.besoin.pesees}.${a.etendueCourte ? ' Tes pesées sont trop rapprochées : répartis-les sur toute la période.' : ''} Un jour compte s'il atteint la moitié de ton métabolisme de base.`;
+    texte = `Pas assez de données sur ${a.utiles} jours.`;
+    valeurs = [['Jours notés', `${a.notes}/${a.besoin.notes}`], ['Pesées', `${a.pesees}/${a.besoin.pesees}`]];
+    if (a.etendueCourte) suite = 'Répartis tes pesées sur toute la période.';
   } else {
     const ecartKg = a.observeKg - a.prevuKg, margeKg = a.margeKcal * a.utiles / KCAL_PAR_KG_CORPOREL;
-    const constat = `Tendance de tes pesées sur ${a.utiles} jours : ${kg(a.observeKg)}. Prévision d'après tes repas et tes séances : ${kg(a.prevuKg)}.`;
-    const dansLaMarge = Math.abs(ecartKg) <= margeKg;
+    valeurs = [['Prévu', kg(a.prevuKg), `en ${a.utiles} jours`], ['Observé', kg(a.observeKg), `écart ${signe(ecartKg, 1)} kg`]];
     if (a.etape === 'indice') {
-      texte = `Premier indice. ${constat}`;
-      suite = `Écart de ${signe(ecartKg, 1)} kg, pour une marge d'erreur de ± ${kg(margeKg)}. ${a.eau ? "Tu as changé d'écart il y a peu : une partie vient de l'eau. " : ''}Ta cible ne change pas : la correction se décide après ${JOURS_RECALAGE} jours, tu en es à ${a.jours}.`;
+      valeurs.push(['Marge', `± ${kg(margeKg)}`]);
+      texte = `Jour ${a.jours}/${JOURS_RECALAGE} · premier indice, cible inchangée.`;
+      if (a.eau) suite = "Écart changé il y a peu : une partie vient de l'eau.";
     } else if (a.etape === 'stable') {
-      texte = `Aucune correction utile. ${constat}`;
-      suite = `L'écart correspond à ${signe(a.ecartKcal)} kcal par jour, avec une marge de ± ${nombre(a.margeKcal)}. L'estimation actuelle convient.`;
+      valeurs.push(['Correction', 'aucune', `${signe(a.ecartKcal)} ± ${nombre(a.margeKcal)} kcal`]);
+      texte = "L'estimation actuelle convient.";
     } else {
       const { actuel, nouveau } = a;
-      texte = `${constat} Ta dépense réelle semble plus ${a.changementKcal > 0 ? 'haute' : 'basse'} que l'estimation.`;
-      suite = `Écart mesuré : ${signe(a.ecartKcal)} kcal par jour, à ± ${nombre(a.margeKcal)} près. Correction proposée : ${signe(a.changementKcal)} kcal, réduite selon cette marge. Ta cible hors séances passerait de ${nombre(actuel.cible.kcal)} à ${nombre(nouveau.cible.kcal)} kcal${nouveau.cible.plancherActif ? ', le minimum fixé par ton métabolisme de base' : ''}. ${dansLaMarge ? "L'écart reste dans la marge d'erreur : attendre une semaine de plus est raisonnable." : a.changementKcal < 0 ? "Des aliments oubliés au journal donnent le même résultat : la correction les compense aussi." : 'Des quantités surestimées au journal donnent le même résultat.'}`;
-      ecrire('recalage-accepter', Math.round(nouveau.cible.kcal) === Math.round(actuel.cible.kcal) ? 'Corriger ma dépense' : `Passer à ${nombre(nouveau.cible.kcal)} kcal`);
+      valeurs.push(['Correction', `${signe(a.changementKcal)} kcal`, `mesuré ${signe(a.ecartKcal)} ± ${nombre(a.margeKcal)}`]);
+      texte = Math.abs(ecartKg) <= margeKg ? "Dans la marge d'erreur : attendre une semaine est raisonnable."
+        : a.changementKcal < 0 ? 'Des aliments oubliés au journal donnent le même résultat.' : 'Des quantités surestimées au journal donnent le même résultat.';
+      if (nouveau.cible.plancherActif) suite = 'Cible limitée par ton métabolisme de base.';
+      const pareille = Math.round(nouveau.cible.kcal) === Math.round(actuel.cible.kcal);
+      ecrire('recalage-accepter', pareille ? 'Corriger ma dépense' : `Passer à ${nombre(nouveau.cible.kcal)} kcal`);
+      ecrire('recalage-refuser', pareille ? 'Ne rien changer' : `Garder ${nombre(actuel.cible.kcal)} kcal`);
     }
   }
+  afficherBilan('recalage-valeurs', valeurs);
+  $('recalage-valeurs').hidden = !valeurs.length;
   if (correction) {
     suite += ` Correction en cours : ${signe(correction)} kcal par jour.`;
-    if (changementFormule(date) > etat.calibrages.at(-1).date) suite += " Tu as changé ton activité ou ta masse grasse depuis : retire la correction si les deux font double emploi.";
+    if (changementFormule(date) > etat.calibrages.at(-1).date) suite += ' Profil modifié depuis : retire-la si les deux font double emploi.';
   }
   ecrire('recalage-texte', texte);
-  ecrire('recalage-suite', suite);
+  ecrire('recalage-suite', suite.trim());
+  $('recalage-suite').hidden = !suite;
 }
 function deciderRecalage(statut, message) {
   const date = dateLocale();
@@ -4247,7 +4249,7 @@ $('recalage-retirer').addEventListener('click', () => deciderRecalage('retire', 
 function afficherProgression() {
   const suivis = suivisPossibles();
   for (const id of ['progression-champ', 'progression-valeurs', 'progression-graphique', 'progression-details']) $(id).hidden = !suivis.length;
-  if (!suivis.length) { ecrire('progression-aide', 'Note une séance : tes charges, tes allures et tes totaux par semaine apparaîtront ici.'); return; }
+  if (!suivis.length) { ecrire('progression-aide', 'Note une séance pour la voir ici.'); $('progression-aide').hidden = false; return; }
   const suivi = suivis.find((x) => x.cle === suiviChoisi) || suivis[0];
   $('progression-choix').replaceChildren(...[...new Set(suivis.map((x) => x.groupe))].map((g) => {
     const groupe = creer('optgroup', '', ...suivis.filter((x) => x.groupe === g).map((x) => { const o = creer('option', x.nom); o.value = x.cle; return o; }));
@@ -4270,7 +4272,7 @@ function afficherProgression() {
     ]);
   } else {
     const ecart = dernier.valeur - premier.valeur;
-    const evolution = inverse ? `${ecart <= 0 ? '−' : '+'}${chrono(Math.abs(ecart))}` : `${signe(ecart, 1)}${suivi.mesure === '1RM estimé' ? ' kg' : ''}`;
+    const evolution = inverse ? `${ecart <= 0 ? '−' : '+'}${chrono(Math.abs(ecart))}` : `${signe(ecart, 1)}${suivi.mesure === 'Max estimé' ? ' kg' : ''}`;
     const court = (v) => (inverse ? chrono(v) : format(v));
     afficherBilan('progression-valeurs', [
       ['Dernière fois', court(dernier.valeur), dateCourte(dernier.date)],
@@ -4285,6 +4287,7 @@ function afficherProgression() {
     resume: `${suivi.nom}, ${suivi.mesure.toLowerCase()} : ${format(premier.valeur)} au début, ${format(dernier.valeur)} à la fin. Flèches gauche et droite pour lire chaque valeur.`
   });
   ecrire('progression-aide', suivi.note);
+  $('progression-aide').hidden = !suivi.note;
   remplirTableau('progression-tableau', [enColonnes ? 'Semaine du' : 'Date', suivi.mesure, 'Détail'], [...points].reverse().slice(0, 60).map((x) => [enColonnes ? dateCourte(x.date).replace(/^\S+ /, '') : dateCourte(x.date), format(x.valeur), x.detail]));
 }
 $('progression-choix').addEventListener('change', () => { suiviChoisi = $('progression-choix').value; afficherProgression(); });
@@ -4298,7 +4301,7 @@ $('choix-activite').append(...NIVEAUX_ACTIVITE.map((n) => {
   radio.name = 'facteurActivite';
   radio.value = n.facteur;
   radio.setAttribute('aria-describedby', 'err-facteurActivite');
-  return creer('label', '', radio, creer('span', n.nom), creer('span', nombre(n.facteur, 1)), creer('small', n.detail));
+  return creer('label', '', radio, creer('span', n.nom), creer('span', nombre(n.facteur, 1)));
 }));
 
 const formulaire = $('form-profil');
@@ -4319,7 +4322,7 @@ function remplirFormulaire() {
   f.poidsKg.value = String(pesee.poidsKg).replace('.', ',');
   f.masseGrassePct.value = profil.masseGrassePct === null ? '' : String(profil.masseGrassePct).replace('.', ',');
   f.facteurActivite.value = String(profil.facteurActivite);
-  ecrire('aide-poids', `Pesée du ${dateLisible(pesee.date)}. Changer le poids enregistre une pesée du jour. Pour tes pesées régulières, passe par le Bilan.`);
+  ecrire('aide-poids', `Pesée du ${dateLisible(pesee.date)}`);
 }
 
 function afficherErreurs(erreurs) {
@@ -4351,13 +4354,9 @@ let importEnAttente = null;
 
 function afficherDonnees() {
   const lignes = [
-    ['Versions du profil', nombre(etat.profils.length)],
     ['Pesées', nombre(etat.pesees.length)],
-    ['Lignes du journal', nombre(etat.journal.length)],
-    ['Aliments enregistrés', nombre(etat.aliments.length)],
+    ['Aliments notés', nombre(etat.journal.length)],
     ['Séances', nombre(etat.seances.length)],
-    ['Programme de la semaine', etat.programme ? `modifié le ${dateLisible(etat.programme.modifieLe)}` : 'aucun'],
-    ['Dernière pesée', etat.pesees.length ? dateLisible(etat.pesees.at(-1).date) : 'aucune'],
     ['Dernière sauvegarde', etat.reglages.dernierExport ? dateLisible(etat.reglages.dernierExport) : 'jamais']
   ];
   $('inventaire').replaceChildren(...lignes.map(([t, v]) => creer('div', '', creer('dt', t), creer('dd', v))));
@@ -4391,7 +4390,7 @@ async function exporter() {
 
 function resumer(e) {
   const derniere = e.pesees.length ? `, dernière pesée le ${dateLisible([...e.pesees].sort((a, b) => a.date.localeCompare(b.date)).at(-1).date)}` : '';
-  return `${compter(e.profils.length, 'version', 'versions')} du profil, ${compter(e.pesees.length, 'pesée', 'pesées')}${derniere}, ${compter(e.journal.length, 'ligne', 'lignes')} de journal, ${compter(e.seances.length, 'séance', 'séances')}`;
+  return `${compter(e.pesees.length, 'pesée', 'pesées')}${derniere}, ${compter(e.journal.length, 'aliment noté', 'aliments notés')}, ${compter(e.seances.length, 'séance', 'séances')}`;
 }
 
 function fermerImport() {
@@ -4406,8 +4405,8 @@ function preparerImport(texte) {
     let donnees;
     try { donnees = JSON.parse(texte); } catch { throw new Error("Ce fichier n'est pas un JSON lisible."); }
     importEnAttente = normaliser(verifierEtat(donnees));
-    const actuel = etat.profils.length ? `Il remplacera tes données actuelles : ${resumer(etat)}.` : 'Aucune donnée actuelle ne sera perdue.';
-    ecrire('import-resume', `Le fichier contient : ${resumer(importEnAttente)}. ${actuel}`);
+    const actuel = etat.profils.length ? `Il remplacera : ${resumer(etat)}.` : '';
+    ecrire('import-resume', `Fichier : ${resumer(importEnAttente)}. ${actuel}`.trim());
     $('import-confirmation').hidden = false;
     $('import-valider').focus();
   } catch (e) {
@@ -4454,7 +4453,7 @@ function montrerEcran(nom) {
   }
   if (nom === 'bilan') afficherBilanDuJour();
   if (nom === 'journal') afficherJournal();
-  if (nom === 'seances') { seancesVisibles = SEANCES_PAR_PAGE; afficherSeances(); }
+  if (nom === 'seances') { seancesVisibles = SEANCES_RECENTES; afficherSeances(); }
   if (nom === 'estimation') afficherEstimation();
   if (nom === 'donnees') { fermerImport(); fermerCsv(); afficherDonnees(); }
   scrollTo(0, 0);

@@ -33,7 +33,7 @@ const ETAT = {
   });
   const texte = async (p, id) => court(await p.textContent('#' + id));
   const etatDe = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('suivi.etat')));
-  const ajouter = (p, rang) => p.click(`#repas section:nth-child(${rang}) .actions-repas button:first-child`);
+  const ajouter = (p, rang) => p.click(`#repas section:nth-child(${rang}) .rond`);
   const choisir = (p, nom) => p.click(`#fen-recherche .liste button:has(strong:text-is("${nom}"))`);
 
   /* ---------- 1. Calculs ---------- */
@@ -58,7 +58,7 @@ const ETAT = {
   verifier('Vin rouge : lipides « < 0,5 » affichés tels quels, comptés 0', ['< 0,5', 0], await f(() => { const a = chercherCiqual('vin rouge')[0]; return [a.mentions.lipG, a.pour100.lipG]; }));
 
   /* ---------- 3. Une journée à l'écran ---------- */
-  verifier('Ouverture : reste = cible entière (homme, 75 kg, facteur 1,4)', "Il te reste environ 2 422", `${await texte(p, 'reste-titre')} ${await texte(p, 'reste-kcal')}`);
+  verifier('Ouverture : reste = cible entière (homme, 75 kg, facteur 1,4)', 'Reste estimé 2 422', `${await texte(p, 'reste-titre')} ${await texte(p, 'reste-kcal')}`);
   if (captures) await p.screenshot({ path: captures + '/20-journal-vide.png', fullPage: true });
   await ajouter(p, 2);
   await p.fill('#recherche', 'riz blanc cuit');
@@ -75,14 +75,14 @@ const ETAT = {
   await p.click('#resultats-off button');
   await p.waitForSelector('#resultats-off .liste');
   verifier('Recherche « skyr nature » : une seule requête, mot encodé', [1, true], [demandes.length, demandes[0].includes('q=skyr%20nature&')]);
-  verifier('... 29 produits affichés, 1 masqué sans énergie', [29, '1 produit masqué : énergie absente de la base.'], [await p.locator('#resultats-off .liste li').count(), court(await p.textContent('#resultats-off p:last-child'))]);
+  verifier('... 29 produits affichés, 1 masqué sans énergie', [29, '1 produit masqué, sans énergie connue.'], [await p.locator('#resultats-off .liste li').count(), court(await p.textContent('#resultats-off p:last-child'))]);
   if (captures) await p.screenshot({ path: captures + '/23-off.png' });
   await choisir(p, 'Skyr nature 850g');
   await p.fill('#quantite', '150'); await p.selectOption('#quantite-repas', 'collation'); await p.click('#quantite-valider');
   await p.click('#fen-recherche [data-fermer]');
   verifier('Riz 279 + skyr 78 : reste 2 422 − 357', '2 065', await texte(p, 'reste-kcal'));
   verifier('Protéines du jour : 5,96 + 13,35 sur 135 g', '19 / 135 g', court(await p.textContent('#suivi-macros div:first-child dd')));
-  verifier('Repas : déjeuner et collations', ['Déjeuner279 kcal', 'Collations78 kcal'], [court(await p.textContent('#repas section:nth-child(2) h2')), court(await p.textContent('#repas section:nth-child(4) h2'))]);
+  verifier('Repas : déjeuner et collations', ['Déjeuner279 kcal+', 'Collations78 kcal+'], [court(await p.textContent('#repas section:nth-child(2) .tete-bloc')), court(await p.textContent('#repas section:nth-child(4) .tete-bloc'))]);
   if (captures) await p.screenshot({ path: captures + '/24-journal.png', fullPage: true });
 
   await p.click('#repas section:nth-child(2) .liste button');
@@ -96,8 +96,8 @@ const ETAT = {
   verifier('Rechargement : journal conservé', captures ? 1 : 2, (await etatDe(p)).journal.length);
   await p.click('#jour-apres');
   verifier('Demain : jour vide', ['Demain', '2 422'], [await texte(p, 'jour-nom'), await texte(p, 'reste-kcal')]);
-  verifier('... le repas de la veille peut être repris', 'Reprendre la veille (78 kcal)', court(await p.textContent('#repas section:nth-child(4) .actions-repas button:nth-child(2)')));
-  await p.click('#repas section:nth-child(4) .actions-repas button:nth-child(2)');
+  verifier('... le repas de la veille peut être repris', 'Reprendre la veille (78 kcal)', court(await p.textContent('#repas section:nth-child(4) .bouton')));
+  await p.click('#repas section:nth-child(4) .bouton');
   verifier('... repris', '2 344', await texte(p, 'reste-kcal'));
   verifier('État enregistré : passe le contrôle d\'import', 'ok', await f(() => { try { verifierEtat(JSON.parse(localStorage.getItem('suivi.etat'))); return 'ok'; } catch (e) { return e.message; } }));
 
@@ -117,7 +117,7 @@ const ETAT = {
   verifier('Code avec clé fausse', 'Un chiffre est faux : la clé de contrôle ne correspond pas.', await texte(p, 'err-code'));
   await chercherCode(p, '2798765432102');
   await p.waitForSelector('#scan-creer:not([hidden])');
-  verifier('Produit absent de la base', "Le produit 2798765432102 est absent d'Open Food Facts. Recopie son étiquette : il sera reconnu au prochain scan.", await texte(p, 'scan-etat'));
+  verifier('Produit absent de la base', "Produit 2798765432102 absent d'Open Food Facts. Recopie son étiquette : il sera reconnu ensuite.", await texte(p, 'scan-etat'));
   await p.click('#scan-creer');
   const perso = async (page, v) => { for (const [k, x] of Object.entries(v)) await page.fill('#perso-' + k, x); };
   await perso(p, { nom: 'Barre maison', kcal: '1650', protG: '20', glucG: '45', lipG: '15' });
@@ -137,7 +137,7 @@ const ETAT = {
   await p.click('#fen-quantite [data-fermer]');
   await p.click('#ouvrir-scan'); await chercherCode(p, '3274080005003');
   await p.waitForSelector('#fen-perso[open]');
-  verifier('Produit sans valeurs : étiquette demandée, nom repris', ['isabelle', "Open Food Facts ne donne pas l'énergie de cet aliment. Complète avec l'étiquette ou une source que tu connais."], [await p.inputValue('#perso-nom'), await texte(p, 'perso-avis')]);
+  verifier('Produit sans valeurs : étiquette demandée, nom repris', ['isabelle', "Énergie inconnue : complète avec l'étiquette."], [await p.inputValue('#perso-nom'), await texte(p, 'perso-avis')]);
   await p.click('#fen-perso [data-fermer]'); await p.click('#fen-recherche [data-fermer]');
 
   /* ---------- 5. Scan à la caméra ---------- */
@@ -161,7 +161,7 @@ const ETAT = {
   await ajouter(c, 1); await c.click('#ouvrir-scan');
   if (captures) { await c.waitForFunction(() => document.getElementById('video').readyState >= 2); await c.screenshot({ path: captures + '/26-scan.png' }); }
   await c.waitForSelector('#fen-quantite[open]');
-  verifier('Code filmé de biais, avec ombre et flou : produit trouvé', ['Nutella', 'Ferrero, Open Food Facts'], [await texte(c, 'quantite-nom'), await texte(c, 'quantite-source')]);
+  verifier('Code filmé de biais, avec ombre et flou : produit trouvé', ['Nutella', 'Ferrero · Open Food Facts · 539 kcal pour 100 g'], [await texte(c, 'quantite-nom'), await texte(c, 'quantite-source')]);
   await c.fill('#quantite', '15');
   verifier('15 g à 539 kcal', '81 kcal', court(await c.textContent('#quantite-valeurs div:first-child dd')));
   verifier('Caméra coupée après la lecture', null, await c.evaluate(() => flux));
@@ -172,13 +172,13 @@ const ETAT = {
   const h = await ouvrir({ horsLigne: true });
   await ajouter(h, 2); await h.fill('#recherche', 'poulet'); await h.click('#resultats-off button');
   await h.waitForSelector('#resultats-off .bouton.second');
-  verifier('Hors ligne : message, Ciqual toujours là', ['Open Food Facts est injoignable. Vérifie ta connexion. Tes aliments et la table Ciqual restent disponibles.', true], [court(await h.textContent('#resultats-off p:nth-child(2)')), await h.isVisible('#resultats-ciqual .liste')]);
+  verifier('Hors ligne : message, Ciqual toujours là', ['Open Food Facts est injoignable. Vérifie ta connexion.', true], [court(await h.textContent('#resultats-off p:nth-child(2)')), await h.isVisible('#resultats-ciqual .liste')]);
   const hostile = JSON.parse(JSON.stringify(ETAT));
   hostile.journal.push({ id: 'x', date: '2026-12-22', repas: 'diner', alimentId: 'x', nom: '<img src=x onerror="window.pirate=1">', unite: 'g', quantite: 100, kcal: 3000, protG: null, glucG: 1, lipG: 1 });
   const m = await ouvrir({ etat: hostile });
   verifier('Nom contenant du HTML : affiché comme du texte', [undefined, 0], [await m.evaluate(() => window.pirate), await m.locator('#repas img').count()]);
-  verifier('3 000 kcal mangées : dépassement', 'Au-dessus de la cible de 578', `${await texte(m, 'reste-titre')} ${await texte(m, 'reste-kcal')}`);
-  verifier('Protéines inconnues : signalé', 'Totaux incomplets, valeur inconnue pour : protéines (1 aliment).', await texte(m, 'avis-manquants'));
+  verifier('3 000 kcal mangées : dépassement', 'Au-dessus de la cible 578', `${await texte(m, 'reste-titre')} ${await texte(m, 'reste-kcal')}`);
+  verifier('Protéines inconnues : signalé', 'Totaux incomplets : protéines (1 aliment).', await texte(m, 'avis-manquants'));
   if (captures) await m.screenshot({ path: captures + '/27-depassement.png', fullPage: true });
   const refus = (modifier) => m.evaluate(([e, code]) => { new Function('e', code)(e); try { verifierEtat(e); return 'accepté'; } catch (x) { return x.message; } }, [hostile, modifier]);
   verifier('Import : quantité −1 au journal', 'Ligne n° 1 du journal : valeurs invalides.', await refus('e.journal[0].quantite = -1'));
@@ -189,7 +189,7 @@ const ETAT = {
   for (const [largeur, theme] of [[320, 'light'], [390, 'dark'], [720, 'light']]) {
     const x = await ouvrir({ etat: await etatDe(p), contexte: { viewport: { width: largeur, height: 844 }, colorScheme: theme } });
     const deborde = () => x.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth)
-      + [...document.querySelectorAll('dialog[open], .suivi-macros dd, .valeurs dd, .valeurs dt, .bouton, .repas h2, .liste button, .onglets button, .barre-bas button')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth).length);
+      + [...document.querySelectorAll('dialog[open], .suivi-macros dd, .valeurs dd, .valeurs dt, .bouton, .tete-bloc > *, .liste button, .onglets button, .barre-bas button')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth).length);
     const releve = [await deborde()];
     if (captures) await x.screenshot({ path: `${captures}/28-journal-${largeur}-${theme}.png`, fullPage: true });
     await ajouter(x, 1); await x.fill('#recherche', 'poulet'); releve.push(await deborde());
