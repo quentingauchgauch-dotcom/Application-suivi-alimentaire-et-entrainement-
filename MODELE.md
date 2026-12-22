@@ -16,7 +16,7 @@
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `dejeuner`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
-| `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom`, `dureeMin`, `met`, `metSource`, puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } } ou `course` { `distanceKm`, `deniveleM` } | 3 |
+| `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal`, `statut` (`propose`, `accepte`, `refuse`) | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -37,6 +37,22 @@ Le journal copie les valeurs au moment de la saisie : corriger un aliment ne ré
 - « traces » et « < 0,5 » sont affichés tels quels et comptés 0 dans les totaux.
 - Un aliment sans énergie connue ne peut pas entrer au journal sans saisie de l'étiquette.
 
+La saisie de musculation en cours est gardée à part (clé `suivi.brouillon`), hors sauvegarde, puis effacée à l'enregistrement.
+
+## Dépense des séances
+
+Dépense nette = (MET − 1) × poids du jour × durée en heures. Elle s'ajoute à la dépense du jour **avant** l'écart de l'objectif : à −15 %, une séance de 188 kcal relève la cible de 159 kcal.
+
+| Activité | MET | Source |
+|---|---|---|
+| Musculation classique | 3,5 | [2024 Adult Compendium](https://pacompendium.com), code 02054 |
+| Musculation lourde | 5 | code 02052 |
+| Musculation très intense | 6 | code 02050 |
+| Course à plat | 6,5 à 6,6 km/h ; 7,8 à 7,3 ; 8,5 à 8,2 ; 9,3 à 9,9 ; 11 à 11,3 ; 12 à 12,9 ; 13 à 14,5 ; 14,8 à 16,1 | codes 12028, 12029, 12030, 12050, 12070, 12090, 12110, 12120 |
+| Montée | + 0,9 × D+ (m) ÷ durée (min) ÷ 3,5 | équation de course de l'ACSM |
+
+Entre deux vitesses, la valeur est interpolée. Hors de la table, le coût net par kilomètre de l'extrémité est conservé. La descente n'est pas créditée.
+
 ## Écrans
 
 | Écran | Contenu | Lot |
@@ -46,11 +62,11 @@ Le journal copie les valeurs au moment de la saisie : corriger un aliment ne ré
 | Données | Export et import JSON | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
-| Séances | Liste, saisie musculation, saisie course, import CSV | 3 |
+| Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
 | Bilan | Mangé, dépensé, reste du jour | 4 |
 | Progression | Pesées, tendance sur 7 jours, charges et allures, recalage | 4 |
 
-Navigation en bas de l'écran : Journal et Réglages (Estimation, Profil, Données). Séances s'ajoutera au lot 3, Bilan et Progression au lot 4.
+Navigation en bas de l'écran : Journal, Séances et Réglages (Estimation, Profil, Données). Bilan et Progression s'ajouteront au lot 4.
 
 ## Décisions prises
 
@@ -58,11 +74,11 @@ Navigation en bas de l'écran : Journal et Réglages (Estimation, Profil, Donné
 - Recalage : première indication après 14 jours sans changer la cible, ajustement proposé après 28 jours, toujours soumis à validation.
 - Course et trail : le dénivelé positif (`deniveleM`, facultatif) compte dans la dépense.
 
-## Format CSV proposé pour les séances (lot 3)
+## Format CSV des séances
 
-UTF-8, séparateur `;`, décimales avec virgule ou point, première ligne = en-têtes.
+UTF-8 ou Windows-1252, séparateur `;` (`,` et tabulation acceptés), décimales avec virgule ou point, dates `AAAA-MM-JJ` ou `JJ/MM/AAAA`, première ligne = en-têtes. Colonnes obligatoires : `date`, `type`, `duree_min`. Une seule erreur fait refuser tout le fichier. Une séance déjà notée à l'identique est ignorée, comme les séances dont le nom commence par « Exemple ».
 
-**`seances.csv`** : une ligne par série de musculation, ou une ligne par course. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance.
+**`seances.csv`** : une ligne par série de musculation, ou une ligne par course. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance qui les porte. `type` vaut `muscu` ou `course` (`musculation`, `trail` et `running` sont acceptés). Sans `met`, l'application prend ceux du tableau plus haut.
 
 ```csv
 date;type;seance;exercice;serie;reps;charge_kg;distance_km;denivele_m;duree_min;met

@@ -230,7 +230,7 @@ fieldset { border: 0; }
 /* ===== DEBUT MODULE : STYLES - BARRE DU BAS ===== */
 body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .barre-bas {
-  position: fixed; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: fixed; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--fond); border-top: 1px solid var(--trait);
 }
 .barre-bas button {
@@ -304,6 +304,27 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .viseur::after { content: ""; position: absolute; inset: 25% 10%; border: 3px solid var(--repere); border-radius: 12px; }
 /* ===== FIN MODULE : STYLES - FENETRES ===== */
 
+/* ===== DEBUT MODULE : STYLES - SEANCES ===== */
+#ecran-seances .sur-champ { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
+.semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; text-align: center; font-size: 14px; color: var(--champ-encre-2); }
+.semaine i { display: block; height: 24px; margin-bottom: 4px; border-radius: 4px; background: var(--champ-creux); }
+.semaine .fait i { background: var(--champ-encre); }
+.semaine .jour-meme { color: var(--champ-encre); font-weight: 700; }
+.ajout-seance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.bouton.repere-plein { background: var(--repere); border-color: var(--repere); color: #11152a; padding-inline: 10px; }
+.exo { padding-top: 20px; border-top: 1px solid var(--trait); }
+.exo-tete { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; align-items: center; }
+.exo input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 18px; }
+.exo .exo-nom { font-weight: 600; }
+.serie { display: grid; grid-template-columns: 24px minmax(0, 1fr) 14px minmax(0, 1fr) 44px; gap: 8px; align-items: center; margin-top: 8px; }
+.serie.titres { margin-top: 12px; font-size: 14px; color: var(--encre-2); }
+.serie > span:first-child { font-weight: 700; }
+.retirer { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--encre-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+.exo .lien { color: var(--action); }
+.duree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.duree small { display: block; margin-top: 4px; font-size: 14px; color: var(--encre-2); }
+/* ===== FIN MODULE : STYLES - SEANCES ===== */
+
 /* ===== DEBUT MODULE : STYLES - DONNEES ===== */
 .inventaire div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--trait); }
 .inventaire dd { font-weight: 700; text-align: right; }
@@ -331,6 +352,7 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 </div>
 <nav class="barre-bas" aria-label="Écrans">
   <button type="button" data-partie="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Journal</button>
+  <button type="button" data-partie="seances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5"/></svg>Séances</button>
   <button type="button" data-partie="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Réglages</button>
 </nav>
 <!-- ===== FIN MODULE : NAVIGATION ===== -->
@@ -359,10 +381,37 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
       <dl class="suivi-macros" id="suivi-macros"></dl>
       <p class="message" id="avis-manquants" role="status" hidden></p>
       <div class="pile" id="repas"></div>
+      <div id="journal-seances"></div>
     </div>
   </div>
 </section>
 <!-- ===== FIN MODULE : ECRAN JOURNAL ===== -->
+
+<!-- ===== DEBUT MODULE : ECRAN SEANCES ===== -->
+<section id="ecran-seances" hidden>
+  <div class="sur-champ bande">
+    <div class="colonne">
+      <h1>Cette semaine</h1>
+      <p class="cible"><span id="semaine-nombre"></span><small id="semaine-unite"></small></p>
+      <p class="sous-cible" id="semaine-detail"></p>
+      <ul class="semaine" id="semaine-jours"></ul>
+      <div class="ajout-seance">
+        <button type="button" class="bouton repere-plein" id="nouvelle-muscu"></button>
+        <button type="button" class="bouton repere-plein" id="nouvelle-course">Course ou trail</button>
+      </div>
+    </div>
+  </div>
+  <div class="bande">
+    <div class="colonne pile">
+      <h2>Séances enregistrées</h2>
+      <p id="seances-vide">Aucune séance pour l'instant. Note la première avec les boutons jaunes, ou importe un fichier CSV depuis Réglages, Données.</p>
+      <div id="seances-liste"></div>
+      <button type="button" class="bouton second large" id="seances-plus">Afficher les séances plus anciennes</button>
+      <p class="discret">Dépense nette = (MET − 1) × poids × durée. Les MET viennent du <a href="https://pacompendium.com" target="_blank" rel="noopener" style="color:inherit">2024 Adult Compendium of Physical Activities</a>, et le coût de la montée de l'équation de course de l'ACSM. Ce sont des moyennes : ta dépense réelle peut s'en écarter nettement.</p>
+    </div>
+  </div>
+</section>
+<!-- ===== FIN MODULE : ECRAN SEANCES ===== -->
 
 <!-- ===== DEBUT MODULE : ECRAN ESTIMATION ===== -->
 <section id="ecran-estimation" hidden>
@@ -550,6 +599,19 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
       <button type="button" class="bouton" id="import-valider">Importer ce fichier</button>
       <button type="button" class="bouton second" id="import-annuler">Annuler</button>
     </div>
+    <h2 style="margin-top:36px">Importer des séances</h2>
+    <p>Un fichier CSV avec une ligne par série de musculation, ou une ligne par course. Les séances s'ajoutent à celles déjà notées.</p>
+    <div class="actions">
+      <button type="button" class="bouton" id="csv-choisir">Choisir un fichier CSV</button>
+      <button type="button" class="bouton second" id="csv-modele">Obtenir le modèle</button>
+    </div>
+    <input type="file" id="fichier-csv" accept=".csv,text/csv,text/plain" class="lisible-seul-lecteur" tabindex="-1" aria-label="Fichier CSV de séances">
+    <div class="message grave" id="csv-erreur" role="alert" hidden></div>
+    <div class="message" id="csv-confirmation" role="alertdialog" aria-labelledby="csv-resume" hidden>
+      <p id="csv-resume"></p>
+      <button type="button" class="bouton" id="csv-valider">Ajouter ces séances</button>
+      <button type="button" class="bouton second" id="csv-annuler">Annuler</button>
+    </div>
   </div>
 </section>
 <!-- ===== FIN MODULE : ECRAN DONNEES ===== -->
@@ -642,6 +704,65 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE SCANNER ===== -->
+
+<!-- ===== DEBUT MODULE : FENETRE MUSCULATION ===== -->
+<dialog class="plein" id="fen-muscu" aria-labelledby="muscu-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="muscu-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer id="muscu-fermer"></button></div></div>
+  <form class="corps pile" id="form-muscu" novalidate>
+    <div class="message" id="muscu-brouillon" hidden>
+      <p>Ta saisie en cours a été reprise.</p>
+      <button type="button" class="bouton second petit" id="muscu-vider">Repartir de zéro</button>
+    </div>
+    <div class="champ" id="bloc-modele">
+      <label for="muscu-modele">Partir d'une séance passée</label>
+      <select id="muscu-modele"></select>
+    </div>
+    <div class="grille-2">
+      <div class="champ"><label for="muscu-date">Date</label><input type="date" id="muscu-date" aria-describedby="err-muscu-date"><p class="erreur" id="err-muscu-date"></p></div>
+      <div class="champ"><label for="muscu-nom">Nom (facultatif)</label><input id="muscu-nom" autocomplete="off" maxlength="80" placeholder="Haut du corps"></div>
+    </div>
+    <div class="pile" id="muscu-exercices"></div>
+    <button type="button" class="bouton second large" id="muscu-ajouter">Ajouter un exercice</button>
+    <p class="aide">Laisse la charge vide pour un exercice au poids du corps.</p>
+    <datalist id="exercices-connus"></datalist>
+    <div class="champ"><label for="muscu-duree">Durée totale, pauses comprises (min)</label><input id="muscu-duree" inputmode="decimal" autocomplete="off" aria-describedby="err-muscu-duree"><p class="erreur" id="err-muscu-duree"></p></div>
+    <fieldset>
+      <legend class="legende">Intensité</legend>
+      <div class="choix" id="muscu-intensite"></div>
+    </fieldset>
+    <dl class="valeurs" id="muscu-bilan"></dl>
+    <p class="erreur" id="err-muscu" role="alert"></p>
+    <button type="submit" class="bouton large">Enregistrer la séance</button>
+    <button type="button" class="bouton second large" id="muscu-supprimer">Supprimer la séance</button>
+  </form>
+</dialog>
+<!-- ===== FIN MODULE : FENETRE MUSCULATION ===== -->
+
+<!-- ===== DEBUT MODULE : FENETRE COURSE ===== -->
+<dialog class="plein" id="fen-course" aria-labelledby="course-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="course-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
+  <form class="corps pile" id="form-course" novalidate>
+    <div class="grille-2">
+      <div class="champ"><label for="course-date">Date</label><input type="date" id="course-date" aria-describedby="err-course-date"><p class="erreur" id="err-course-date"></p></div>
+      <div class="champ"><label for="course-nom">Nom (facultatif)</label><input id="course-nom" autocomplete="off" maxlength="80" placeholder="Sortie longue"></div>
+      <div class="champ"><label for="course-distance">Distance (km)</label><input id="course-distance" inputmode="decimal" autocomplete="off" aria-describedby="err-course-distance"><p class="erreur" id="err-course-distance"></p></div>
+      <div class="champ"><label for="course-denivele">Montée, D+ (m)</label><input id="course-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-course-denivele"><p class="erreur" id="err-course-denivele"></p></div>
+    </div>
+    <fieldset class="champ">
+      <legend class="legende">Durée</legend>
+      <div class="duree">
+        <div><input id="course-h" inputmode="numeric" autocomplete="off" aria-label="Heures" aria-describedby="err-course-duree"><small aria-hidden="true">heures</small></div>
+        <div><input id="course-m" inputmode="numeric" autocomplete="off" aria-label="Minutes" aria-describedby="err-course-duree"><small aria-hidden="true">minutes</small></div>
+        <div><input id="course-s" inputmode="numeric" autocomplete="off" aria-label="Secondes" aria-describedby="err-course-duree"><small aria-hidden="true">secondes</small></div>
+      </div>
+      <p class="erreur" id="err-course-duree"></p>
+    </fieldset>
+    <dl class="valeurs" id="course-bilan"></dl>
+    <button type="submit" class="bouton large">Enregistrer la course</button>
+    <button type="button" class="bouton second large" id="course-supprimer">Supprimer la course</button>
+  </form>
+</dialog>
+<!-- ===== FIN MODULE : FENETRE COURSE ===== -->
 <div id="annonce" role="status"></div>
 
 <script>
@@ -667,7 +788,13 @@ const BORNES = {
   kcal: { min: 0, max: 900 },   /* pour 100 g : 900 = lipides purs */
   protG: { min: 0, max: 100 },
   glucG: { min: 0, max: 150 },  /* un sirop dépasse 100 g pour 100 ml */
-  lipG: { min: 0, max: 100 }
+  lipG: { min: 0, max: 100 },
+  dureeMin: { min: 1, max: 2880 },
+  distanceKm: { min: 0.1, max: 300 },
+  deniveleM: { min: 0, max: 20000 },
+  reps: { min: 1, max: 500 },
+  chargeKg: { min: 0, max: 1000 },
+  met: { min: 1, max: 25 }
 };
 /* min et max : plage du curseur d'écart. ecartPct et protGKg : valeurs proposées au choix de l'objectif. */
 const OBJECTIFS = {
@@ -707,6 +834,33 @@ const SOURCES = { ciqual: 'Ciqual 2025', off: 'Open Food Facts', saisie: 'Saisie
 const JOURS_A_VENIR = 7;
 const SANS_NOM = 'Produit sans nom';
 const DELAI_RESEAU_MS = 12000;
+
+/* Lot 3 : séances. MET du 2024 Adult Compendium of Physical Activities (Herrmann et coll., 2024), code entre crochets. */
+const INTENSITES = {
+  classique: { nom: 'Classique', met: 3.5, detail: 'Plusieurs exercices, 8 à 15 répétitions' }, /* [02054] */
+  lourde: { nom: 'Lourde', met: 5, detail: 'Squat, soulevé de terre, séries lentes ou explosives' }, /* [02052] */
+  intense: { nom: 'Très intense', met: 6, detail: 'Force ou culturisme, effort vigoureux' } /* [02050] */
+};
+/* Course à plat. Vitesse : milieu de la plage du Compendium, convertie de mph en km/h. */
+const MET_COURSE = [
+  { kmh: 6.6, met: 6.5 },   /* [12028] 4 à 4,2 mph */
+  { kmh: 7.3, met: 7.8 },   /* [12029] 4,3 à 4,8 mph */
+  { kmh: 8.2, met: 8.5 },   /* [12030] 5 à 5,2 mph */
+  { kmh: 9.9, met: 9.3 },   /* [12050] 6 à 6,3 mph */
+  { kmh: 11.3, met: 11 },   /* [12070] 7 mph */
+  { kmh: 12.9, met: 12 },   /* [12090] 8 mph */
+  { kmh: 14.5, met: 13 },   /* [12110] 9 mph */
+  { kmh: 16.1, met: 14.8 }  /* [12120] 10 mph */
+];
+const ML_PAR_METRE_MONTE = 0.9; /* équation de course de l'ACSM : 0,9 ml d'oxygène par kg et par mètre monté */
+const ML_PAR_MET = 3.5;
+const VITESSE_MAX_KMH = 25;
+const PENTE_MAX_M_PAR_KM = 600;
+const CLE_BROUILLON = 'suivi.brouillon';
+const SEANCES_PAR_PAGE = 20;
+const EXERCICES_COURANTS = ['Squat', 'Soulevé de terre', 'Soulevé de terre roumain', 'Développé couché', 'Développé incliné', 'Développé militaire', 'Dips', 'Tractions',
+  'Tirage vertical', 'Rowing barre', 'Rowing haltère', 'Presse à cuisses', 'Fentes', 'Leg curl', 'Leg extension', 'Hip thrust', 'Mollets debout', 'Élévations latérales',
+  'Curl biceps', 'Extension triceps', 'Face pull', 'Pompes', 'Crunch'];
 /* ===== FIN MODULE : CONFIGURATION ===== */
 
 /* ===== DEBUT MODULE : CALCUL ===== */
@@ -797,6 +951,28 @@ function ecartPourDelai({ profil, age, poidsKg, jours }) {
   return meilleur;
 }
 /* ===== FIN MODULE : CALCUL ===== */
+
+/* ===== DEBUT MODULE : CALCUL DES SEANCES ===== */
+/* Entre deux vitesses de la table : interpolation. En dehors : même coût net par kilomètre qu'à l'extrémité. */
+function metCourseAPlat(kmh) {
+  const bout = kmh <= MET_COURSE[0].kmh ? MET_COURSE[0] : kmh >= MET_COURSE.at(-1).kmh ? MET_COURSE.at(-1) : null;
+  if (bout) return 1 + (bout.met - 1) * kmh / bout.kmh;
+  const i = MET_COURSE.findIndex((x) => x.kmh > kmh);
+  const a = MET_COURSE[i - 1], b = MET_COURSE[i];
+  return a.met + (b.met - a.met) * (kmh - a.kmh) / (b.kmh - a.kmh);
+}
+/* La montée ajoute 0,9 ml/kg par mètre, réparti sur la durée. La descente n'est pas créditée. */
+function metCourse({ distanceKm, deniveleM, dureeMin }) {
+  return metCourseAPlat(distanceKm / (dureeMin / 60)) + ML_PAR_METRE_MONTE * (deniveleM || 0) / dureeMin / ML_PAR_MET;
+}
+/* « met » n'est renseigné que s'il vient d'un fichier : il l'emporte alors sur la table. */
+function metSeance(s) {
+  if (s.met !== null) return s.met;
+  return s.type === 'muscu' ? INTENSITES[s.intensite].met : metCourse({ ...s.course, dureeMin: s.dureeMin });
+}
+const seriesDe = (s) => (s.exercices || []).flatMap((x) => x.series);
+const volumeKg = (series) => series.reduce((t, x) => t + x.reps * x.chargeKg, 0);
+/* ===== FIN MODULE : CALCUL DES SEANCES ===== */
 
 /* ===== DEBUT MODULE : CALCUL DES APPORTS ===== */
 /* Une valeur inconnue vaut null : elle n'est jamais comptée comme un zéro sans le signaler. */
@@ -984,6 +1160,20 @@ function compter(n, singulier, pluriel) {
 function signe(valeur, decimales = 0) {
   return (Number(valeur.toFixed(decimales)) > 0 ? '+' : '') + nombre(valeur, decimales);
 }
+function dateCourte(texte) {
+  const [a, m, j] = texte.split('-').map(Number);
+  return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', ...(a === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+}
+/* Secondes -> « 52:30 » ou « 1:05:30 » */
+function chrono(secondes) {
+  const s = Math.round(secondes), deux = (n) => String(n).padStart(2, '0');
+  return s < 3600 ? `${Math.floor(s / 60)}:${deux(s % 60)}` : `${Math.floor(s / 3600)}:${deux(Math.floor(s / 60) % 60)}:${deux(s % 60)}`;
+}
+function heures(minutes) {
+  const m = Math.round(minutes);
+  return m < 60 ? `${m} min` : `${nombre(Math.floor(m / 60))} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}`;
+}
+const allure = (dureeMin, distanceKm) => chrono(dureeMin * 60 / distanceKm) + ' min/km';
 /* Accepte « 72,5 », « 72.5 » et « 1 800 ». Renvoie null si vide, NaN si illisible. */
 function lireNombre(texte) {
   const propre = String(texte ?? '').replace(/\s/g, '').replace(',', '.').replace('−', '-');
@@ -1007,18 +1197,25 @@ const LIBELLES = {
   kcal: { le: "L'énergie", unite: 'kcal', exemple: '120' },
   protG: { le: 'La teneur en protéines', unite: 'g', exemple: '9,5' },
   glucG: { le: 'La teneur en glucides', unite: 'g', exemple: '12' },
-  lipG: { le: 'La teneur en lipides', unite: 'g', exemple: '3' }
+  lipG: { le: 'La teneur en lipides', unite: 'g', exemple: '3' },
+  dureeMin: { le: 'La durée', unite: 'min', exemple: '60' },
+  distanceKm: { le: 'La distance', unite: 'km', exemple: '10,5' },
+  deniveleM: { le: 'Le dénivelé', unite: 'm', exemple: '350', masculin: true },
+  reps: { le: 'Le nombre de répétitions', unite: '', exemple: '10' },
+  chargeKg: { le: 'La charge', unite: 'kg', exemple: '62,5' },
+  met: { le: 'Le MET', unite: '', exemple: '3,5' }
 };
 
 /* Renvoie un message d'erreur, ou '' si la valeur est acceptée. */
 function erreurNombre(champ, v) {
-  const { le, unite, exemple } = LIBELLES[champ];
+  const { le, unite, exemple, masculin } = LIBELLES[champ];
   const { min, max } = BORNES[champ];
   const u = unite ? ' ' + unite : '';
   if (v === null || v === undefined) return `${le} est à renseigner.`;
   if (typeof v !== 'number' || !Number.isFinite(v)) return `${le} doit être un nombre, par exemple ${exemple}.`;
   if (min > 0 && v <= 0) return `${le} doit dépasser 0${u}.`;
-  if (min === 0 && v < 0) return `${le} ne peut pas être négative.`;
+  if (min === 0 && v < 0) return `${le} ne peut pas être ${masculin ? 'négatif' : 'négative'}.`;
+  if (champ === 'reps' && !Number.isInteger(v)) return 'Le nombre de répétitions doit être entier.';
   if (champ === 'kcal' && v > max) return `Au-delà de ${max} kcal pour 100 g, c'est impossible. As-tu saisi des kJ ?`;
   if (champ === 'tailleCm' && v >= 1 && v < 3) return `La taille se saisit en centimètres : ${nombre(v * 100)} pour ${nombre(v, 2)} m.`;
   if (champ === 'age' && !Number.isInteger(v)) return "L'âge doit être un nombre entier.";
@@ -1115,6 +1312,42 @@ function verifierJournal(e, refuser) {
   }
 }
 
+/* Vitesse et pente possibles ? Renvoie { distance, denivele } avec un message ou ''. */
+function erreursCourse({ distanceKm, deniveleM, dureeMin }) {
+  const kmh = distanceKm / (dureeMin / 60);
+  return {
+    distance: kmh > VITESSE_MAX_KMH ? `Cela ferait ${nombre(kmh, 1)} km/h. Vérifie la distance et la durée.` : '',
+    denivele: deniveleM > distanceKm * PENTE_MAX_M_PAR_KM ? `Cela ferait ${nombre(deniveleM / distanceKm)} m de montée par km. Vérifie la distance et le dénivelé.` : ''
+  };
+}
+/* Contrôle d'une séance entière : saisie, CSV et sauvegarde JSON passent tous ici. Renvoie un message ou ''. */
+function erreurSeance(s) {
+  const texte = (v, max) => typeof v === 'string' && v.length <= max;
+  if (!s || !texte(s.id, 80) || !s.id || !texte(s.nom, 80)) return 'nom ou identifiant invalide.';
+  if (!dateValide(s.date)) return 'date invalide.';
+  const m = erreurNombre('dureeMin', s.dureeMin) || (s.met === null ? '' : erreurNombre('met', s.met));
+  if (m) return m;
+  if (s.type === 'muscu') {
+    if (!Object.hasOwn(INTENSITES, s.intensite)) return 'intensité inconnue.';
+    if (!Array.isArray(s.exercices) || s.exercices.length > 60) return "liste d'exercices invalide.";
+    for (const x of s.exercices) {
+      if (!x || !texte(x.nom, 80) || !x.nom) return "nom d'exercice manquant ou trop long.";
+      if (!Array.isArray(x.series) || !x.series.length || x.series.length > 60) return `${x.nom} : séries manquantes.`;
+      for (const [i, serie] of x.series.entries()) {
+        const e = erreurNombre('reps', serie && serie.reps) || erreurNombre('chargeKg', serie.chargeKg);
+        if (e) return `${x.nom}, série ${i + 1} : ${e}`;
+      }
+    }
+    return '';
+  }
+  if (s.type !== 'course' || !s.course) return 'type de séance inconnu.';
+  const { distanceKm, deniveleM } = s.course;
+  const c = erreurNombre('distanceKm', distanceKm) || (deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM));
+  if (c) return c;
+  const { distance, denivele } = erreursCourse({ distanceKm, deniveleM, dureeMin: s.dureeMin });
+  return distance || denivele;
+}
+
 /* Contrôle complet d'un état lu (stockage ou import). Lève une erreur au premier problème. */
 function verifierEtat(e) {
   const refuser = (message) => { throw new Error(message); };
@@ -1154,6 +1387,11 @@ function verifierEtat(e) {
     if (m) refuser(`Pesée du ${dateLisible(p.date)} : ${m}`);
   });
   verifierJournal(e, refuser);
+  e.seances.forEach((s, i) => {
+    const m = erreurSeance(s);
+    if (m) refuser(`Séance n° ${i + 1} : ${m}`);
+  });
+  if (new Set(e.seances.map((s) => s.id)).size !== e.seances.length) refuser('Deux séances ont le même identifiant.');
   uniques(e.profils, 'depuis', 'profils');
   uniques(e.pesees, 'date', 'pesees');
   if (e.profils.length && !e.pesees.length) refuser('La sauvegarde contient un profil mais aucun poids.');
@@ -1254,10 +1492,38 @@ function creerLigne({ aliment, quantite, repas, date }) {
 }
 const lignesDu = (date, repas = null) => etat.journal.filter((l) => l.date === date && (repas === null || l.repas === repas));
 
-/* Cible du jour affiché, avec le profil et le poids en vigueur à cette date */
+const seancesDu = (date) => etat.seances.filter((s) => s.date === date);
+const kcalSeance = (s) => depenseNetteSeance({ met: metSeance(s), dureeMin: s.dureeMin, poidsKg: peseeAu(s.date).poidsKg });
+
+/* Cible du jour affiché, avec le profil, le poids et les séances de cette date.
+   « gainSeancesKcal » : ce que les séances ajoutent à la cible, écart de l'objectif compris. */
 function bilanCible(date) {
   const profil = profilAu(date);
-  return calculerJour({ profil, age: ageAu(profil, date), poidsKg: peseeAu(date).poidsKg });
+  const jour = { profil, age: ageAu(profil, date), poidsKg: peseeAu(date).poidsKg };
+  const avec = calculerJour({ ...jour, seances: seancesDu(date).map((s) => ({ met: metSeance(s), dureeMin: s.dureeMin })) });
+  return { ...avec, gainSeancesKcal: avec.cible.kcal - calculerJour(jour).cible.kcal };
+}
+/* Même exercice malgré la casse, les accents ou un pluriel */
+const cleExercice = (nom) => decouper(nom).map((m) => m.racine).join(' ');
+/* Séances de la plus récente à la plus ancienne ; à date égale, la dernière saisie d'abord */
+const seancesRecentes = () => etat.seances.map((s, i) => ({ s, i })).sort((a, b) => b.s.date.localeCompare(a.s.date) || b.i - a.i).map((x) => x.s);
+/* Dernière fois où l'exercice a été fait, à cette date ou avant, hors séance en cours de modification */
+function derniereFois(nom, date, saufId) {
+  const cle = cleExercice(nom);
+  if (!cle) return null;
+  for (const s of seancesRecentes()) {
+    if (s.type !== 'muscu' || s.date > date || s.id === saufId) continue;
+    const exercice = s.exercices.find((x) => cleExercice(x.nom) === cle);
+    if (exercice) return { date: s.date, exercice };
+  }
+  return null;
+}
+function nomsExercices() {
+  const noms = new Map();
+  for (const n of [...seancesRecentes().flatMap((s) => (s.exercices || []).map((x) => x.nom)), ...EXERCICES_COURANTS]) {
+    if (!noms.has(cleExercice(n))) noms.set(cleExercice(n), n);
+  }
+  return noms;
 }
 /* Aliments déjà utilisés, les plus fréquents puis les plus récents d'abord, avec leur dernière quantité */
 function alimentsConnus() {
@@ -1277,7 +1543,7 @@ function alimentsConnus() {
 /* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
 const $ = (id) => document.getElementById(id);
 /* Espace insécable entre un nombre et son unité, et avant les deux-points. */
-const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|cm|ans|g|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»])/g, '\u00a0');
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/× /g, '×\u00a0');
 const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
 function creer(balise, texte, ...enfants) {
   const el = document.createElement(balise);
@@ -1392,6 +1658,9 @@ function afficherEstimation() {
   }
 
   /* Détail du calcul */
+  const seances = seancesDu(date);
+  const avecSeances = bilanCible(date);
+  const facteurEcart = `× (1 ${profil.ecartPct < 0 ? '−' : '+'} ${Math.abs(profil.ecartPct)} %)`;
   const etape = (titre, resultat, ...lignes) => creer('li', '', creer('strong', '', titre, creer('span', resultat)), ...lignes.map((l) => creer('p', l)));
   const detailBase = base.formule === 'Katch-McArdle'
     ? [`Formule de Katch-McArdle, car la masse grasse est renseignée (${nombre(profil.masseGrassePct, 1)} %).`,
@@ -1401,10 +1670,14 @@ function afficherEstimation() {
   $('etapes').replaceChildren(
     etape('Métabolisme de base', nombre(base.kcal) + ' kcal', ...detailBase),
     etape('Dépense hors sport', nombre(j.horsSportKcal) + ' kcal', `${nombre(base.kcal)} × facteur d'activité ${nombre(profil.facteurActivite, 1)}`),
-    etape('Séances du jour', '0 kcal', "Le suivi des séances arrive au lot 3. Chaque séance ajoutera (MET − 1) × poids × durée en heures."),
-    etape('Cible', nombre(cible.kcal) + ' kcal',
-      `${nombre(j.depenseKcal)} × (1 ${profil.ecartPct < 0 ? '−' : '+'} ${Math.abs(profil.ecartPct)} %) = ${nombre(cible.brute)}`,
+    etape('Cible sans séance', nombre(cible.kcal) + ' kcal',
+      `${nombre(j.depenseKcal)} ${facteurEcart} = ${nombre(cible.brute)}`,
       ...(cible.plancherActif ? [`Relevée au métabolisme de base : ${nombre(base.kcal)}`] : [])),
+    etape("Séances d'aujourd'hui", signe(avecSeances.seancesKcal) + ' kcal',
+      ...(seances.length ? seances.map((s) => `${nomSeance(s)} : (${nombre(metSeance(s), 1)} MET − 1) × ${nombre(poidsKg, 1)} kg × ${nombre(s.dureeMin / 60, 2)} h`)
+        : ['Une séance ajoute (MET − 1) × poids × durée en heures à la dépense du jour. Le repos est déjà compté plus haut : il est retiré.'])),
+    ...(seances.length ? [etape("Cible d'aujourd'hui, dans le Journal", nombre(avecSeances.cible.kcal) + ' kcal',
+      `(${nombre(j.depenseKcal)} + ${nombre(avecSeances.seancesKcal)}) ${facteurEcart}`)] : []),
     ...(projection && projection.jours ? [etape('Arrivée au poids visé', dureeLisible(projection.jours),
       `Simulation jour par jour de ${nombre(poidsKg, 1)} à ${nombre(profil.poidsCibleKg, 1)} kg : écart du jour ÷ 7 700, puis nouveau calcul de la dépense au nouveau poids. Les séances ne sont pas comptées.`)] : []),
     etape('Glucides', nombre(m.glucG) + ' g',
@@ -1586,7 +1859,7 @@ function nomDuJour(date) {
 }
 
 function afficherJournal() {
-  const { cible, macros } = bilanCible(jourAffiche);
+  const { cible, macros, seancesKcal, gainSeancesKcal } = bilanCible(jourAffiche);
   const total = totaliser(lignesDu(jourAffiche));
   const reste = cible.kcal - total.kcal;
 
@@ -1596,7 +1869,7 @@ function afficherJournal() {
   $('jour-apres').disabled = joursEntre(dateLocale(), jourAffiche) >= JOURS_A_VENIR;
   ecrire('reste-titre', reste >= 0 ? 'Il te reste environ' : 'Au-dessus de la cible de');
   ecrire('reste-kcal', nombre(Math.abs(reste)));
-  ecrire('reste-detail', `${nombre(total.kcal)} kcal mangées sur ${nombre(cible.kcal)} visées, sans séance.`);
+  ecrire('reste-detail', `${nombre(total.kcal)} kcal mangées sur ${nombre(cible.kcal)} visées, ${seancesKcal > 0 ? `dont ${nombre(gainSeancesKcal)} pour tes séances` : 'sans séance'}.`);
   const echelle = Math.max(cible.kcal, total.kcal);
   $('mange-barre').style.width = (total.kcal / echelle) * 100 + '%';
   $('mange-repere').hidden = reste >= 0;
@@ -1644,6 +1917,11 @@ function afficherJournal() {
     bloc.append(actions);
     return bloc;
   }));
+
+  const seances = seancesDu(jourAffiche);
+  const blocSeances = creer('section', '', creer('h2', 'Séances', creer('span', signe(seancesKcal) + ' kcal')), creerListe(seances.map(ligneSeance)));
+  blocSeances.className = 'repas';
+  $('journal-seances').replaceChildren(...(seances.length ? [blocSeances] : []));
 }
 
 /* lignes : [{ nom, droite, detail, faire }] */
@@ -1659,15 +1937,17 @@ function creerListe(lignes) {
   return liste;
 }
 
-/* Remplace le journal, enregistre, et propose d'annuler. */
-function changerJournal(nouveau, message) {
-  const avant = etat.journal;
-  etat.journal = nouveau;
-  if (!enregistrerEtat()) { etat.journal = avant; annoncer("Non enregistré : le stockage est plein ou bloqué"); afficherJournal(); return false; }
-  afficherJournal();
-  annoncer(message, { nom: 'Annuler', faire: () => { etat.journal = avant; enregistrerEtat(); afficherJournal(); } });
+/* Remplace une liste de l'état (« journal » ou « seances »), enregistre, et propose d'annuler. */
+function changerListe(liste, nouveau, message) {
+  const avant = etat[liste];
+  const rafraichir = () => { afficherDonnees(); if (etat.profils.length) { afficherJournal(); afficherSeances(); } };
+  etat[liste] = nouveau;
+  if (!enregistrerEtat()) { etat[liste] = avant; annoncer("Non enregistré : le stockage est plein ou bloqué"); rafraichir(); return false; }
+  rafraichir();
+  annoncer(message, { nom: 'Annuler', faire: () => { etat[liste] = avant; enregistrerEtat(); rafraichir(); } });
   return true;
 }
+const changerJournal = (nouveau, message) => changerListe('journal', nouveau, message);
 
 function allerAuJour(date) {
   if (!dateValide(date) || joursEntre(dateLocale(), date) > JOURS_A_VENIR) { $('jour-date').value = jourAffiche; return; }
@@ -2035,6 +2315,529 @@ $('form-code').addEventListener('submit', (evt) => {
 $('scan-creer').addEventListener('click', () => ouvrirPerso({ code: $('code').value.replace(/\D/g, '') }));
 /* ===== FIN MODULE : VUE SCANNER ===== */
 
+/* ===== DEBUT MODULE : VUE SEANCES ===== */
+let seancesVisibles = SEANCES_PAR_PAGE;
+const nomSeance = (s) => s.nom || (s.type === 'muscu' ? 'Musculation' : s.course.deniveleM ? 'Course avec dénivelé' : 'Course');
+
+function detailSeance(s) {
+  if (s.type === 'course') {
+    const { distanceKm, deniveleM } = s.course;
+    return [`${nombre(distanceKm, 2)} km en ${chrono(s.dureeMin * 60)}`, allure(s.dureeMin, distanceKm), deniveleM ? `${nombre(deniveleM)} m D+` : ''].filter(Boolean).join(', ');
+  }
+  const series = seriesDe(s);
+  return [heures(s.dureeMin), series.length ? compter(series.length, 'série', 'séries') : '', volumeKg(series) ? `${nombre(volumeKg(series))} kg soulevés` : ''].filter(Boolean).join(', ');
+}
+const ligneSeance = (s) => ({
+  nom: nomSeance(s), droite: signe(kcalSeance(s)) + ' kcal', detail: `${dateCourte(s.date)} : ${detailSeance(s)}`,
+  faire: () => (s.type === 'muscu' ? ouvrirMuscu(s) : ouvrirCourse(s))
+});
+
+function afficherSeances() {
+  const aujourdhui = dateLocale();
+  const [a, m, j] = aujourdhui.split('-').map(Number);
+  const lundi = ajouterJours(aujourdhui, -((new Date(a, m - 1, j).getDay() + 6) % 7));
+  const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i));
+  const semaine = etat.seances.filter((s) => s.date >= jours[0] && s.date <= jours[6]);
+  const somme = (f) => semaine.reduce((t, s) => t + f(s), 0);
+  const km = somme((s) => (s.type === 'course' ? s.course.distanceKm : 0));
+  const montee = somme((s) => (s.type === 'course' ? s.course.deniveleM || 0 : 0));
+  const volume = somme((s) => volumeKg(seriesDe(s)));
+
+  ecrire('semaine-nombre', nombre(semaine.length));
+  ecrire('semaine-unite', semaine.length > 1 ? 'séances' : 'séance');
+  ecrire('semaine-detail', semaine.length
+    ? [heures(somme((s) => s.dureeMin)), `environ ${nombre(somme(kcalSeance))} kcal`, km ? `${nombre(km, 1)} km` : '', montee ? `${nombre(montee)} m D+` : '', volume ? `${nombre(volume)} kg soulevés` : ''].filter(Boolean).join(', ') + '.'
+    : 'Rien de noté depuis lundi.');
+  $('semaine-jours').replaceChildren(...jours.map((jour, i) => {
+    const nombreDuJour = seancesDu(jour).length;
+    const nom = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][i];
+    const lettre = creer('span', nom.charAt(0).toUpperCase());
+    lettre.setAttribute('aria-hidden', 'true');
+    const lu = creer('span', `${nom} : ${compter(nombreDuJour, 'séance', 'séances')}`);
+    lu.className = 'lisible-seul-lecteur';
+    const li = creer('li', '', creer('i'), lettre, lu);
+    li.className = (nombreDuJour ? 'fait' : '') + (jour === aujourdhui ? ' jour-meme' : '');
+    return li;
+  }));
+  ecrire('nouvelle-muscu', lireBrouillon() ? 'Reprendre la musculation' : 'Musculation');
+
+  const toutes = seancesRecentes();
+  $('seances-vide').hidden = toutes.length > 0;
+  $('seances-liste').replaceChildren(...(toutes.length ? [creerListe(toutes.slice(0, seancesVisibles).map(ligneSeance))] : []));
+  $('seances-plus').hidden = toutes.length <= seancesVisibles;
+}
+$('seances-plus').addEventListener('click', () => { seancesVisibles += SEANCES_PAR_PAGE; afficherSeances(); });
+$('nouvelle-muscu').addEventListener('click', () => ouvrirMuscu());
+$('nouvelle-course').addEventListener('click', () => ouvrirCourse());
+
+function afficherBilan(id, lignes) {
+  $(id).replaceChildren(...lignes.map(([nom, valeur, precision]) => creer('div', '', creer('dt', nom), creer('dd', valeur), creer('dd', precision))));
+}
+function erreurDateSeance(date) {
+  if (!dateValide(date)) return 'Cette date est incomplète.';
+  return date > dateLocale() ? 'Cette date est à venir : une séance se note une fois faite.' : '';
+}
+/* Ajoute ou remplace une séance */
+function enregistrerSeance(seance, message) {
+  const existe = etat.seances.some((s) => s.id === seance.id);
+  return changerListe('seances', existe ? etat.seances.map((s) => (s.id === seance.id ? seance : s)) : [...etat.seances, seance], message);
+}
+function supprimerSeance(seance, fenetre) {
+  $(fenetre).close();
+  changerListe('seances', etat.seances.filter((s) => s.id !== seance.id), 'Séance supprimée');
+}
+/* ===== FIN MODULE : VUE SEANCES ===== */
+
+/* ===== DEBUT MODULE : VUE MUSCULATION ===== */
+/* La saisie dure le temps d'une séance : elle est mise de côté à chaque frappe, au cas où le téléphone ferme l'application. */
+let muscuOuverte = null; /* séance en cours de modification, ou null pour une nouvelle */
+let muscuTentee = false; /* après un refus, les messages suivent la correction en direct */
+
+function lireBrouillon() {
+  try {
+    const b = JSON.parse(localStorage.getItem(CLE_BROUILLON));
+    return b && Array.isArray(b.exercices) && b.exercices.every((x) => x && Array.isArray(x.series)) ? b : null;
+  } catch { return null; }
+}
+function garderBrouillon(brut) {
+  const rempli = brut && (brut.nom || brut.duree || brut.exercices.some((x) => x.nom || x.series.some((s) => s.reps || s.charge)));
+  try {
+    if (rempli) localStorage.setItem(CLE_BROUILLON, JSON.stringify(brut)); else localStorage.removeItem(CLE_BROUILLON);
+  } catch { /* stockage bloqué : l'alerte de démarrage l'a déjà signalé */ }
+}
+const enSaisie = (v) => String(v).replace('.', ',');
+const versSaisie = (exercices) => exercices.map((x) => ({ nom: x.nom, series: x.series.map((s) => ({ reps: enSaisie(s.reps), charge: s.chargeKg ? enSaisie(s.chargeKg) : '' })) }));
+
+$('muscu-intensite').append(...Object.entries(INTENSITES).map(([cle, n]) => {
+  const radio = creer('input');
+  radio.type = 'radio';
+  radio.name = 'intensite';
+  radio.value = cle;
+  return creer('label', '', radio, creer('span', n.nom), creer('span', `${nombre(n.met, 1)} MET`), creer('small', n.detail));
+}));
+
+function boutonRetirer(nom, action) {
+  const b = creer('button', '×');
+  b.type = 'button';
+  b.className = 'retirer';
+  b.dataset.action = action;
+  b.setAttribute('aria-label', nom);
+  return b;
+}
+function creerSerie({ reps = '', charge = '' } = {}) {
+  const champ = (classe, mode, valeur, nom) => {
+    const c = creer('input');
+    c.className = classe;
+    c.inputMode = mode;
+    c.autocomplete = 'off';
+    c.value = valeur;
+    c.setAttribute('aria-label', nom);
+    return c;
+  };
+  const ligne = creer('div', '', creer('span'), champ('reps', 'numeric', reps, 'Répétitions'), creer('span', '×'), champ('charge', 'decimal', charge, 'Charge en kg'), boutonRetirer('Retirer cette série', 'retirer-serie'));
+  ligne.className = 'serie';
+  return ligne;
+}
+function creerExercice({ nom = '', series = [{}] } = {}) {
+  const saisie = creer('input');
+  saisie.className = 'exo-nom';
+  saisie.setAttribute('list', 'exercices-connus');
+  saisie.placeholder = 'Exercice';
+  saisie.autocomplete = 'off';
+  saisie.maxLength = 80;
+  saisie.value = nom;
+  saisie.setAttribute('aria-label', "Nom de l'exercice");
+  const tete = creer('div', '', saisie, boutonRetirer("Retirer l'exercice", 'retirer-exo'));
+  tete.className = 'exo-tete';
+  const avant = creer('p');
+  avant.className = 'aide exo-avant';
+  const titres = creer('div', '', creer('span'), creer('span', 'Répétitions'), creer('span'), creer('span', 'Charge (kg)'));
+  titres.className = 'serie titres';
+  titres.setAttribute('aria-hidden', 'true');
+  const lignes = creer('div', '', ...series.map(creerSerie));
+  lignes.className = 'exo-series';
+  const erreur = creer('p');
+  erreur.className = 'erreur';
+  const ajouter = creer('button', 'Ajouter une série');
+  ajouter.type = 'button';
+  ajouter.className = 'lien';
+  ajouter.dataset.action = 'ajouter-serie';
+  const bloc = creer('section', '', tete, avant, titres, lignes, erreur, ajouter);
+  bloc.className = 'exo';
+  return bloc;
+}
+
+function lireMuscu() {
+  return {
+    date: $('muscu-date').value, nom: $('muscu-nom').value.trim(), duree: $('muscu-duree').value.trim(), intensite: $('form-muscu').elements.intensite.value,
+    exercices: [...$('muscu-exercices').children].map((bloc) => ({
+      nom: bloc.querySelector('.exo-nom').value.trim(),
+      series: [...bloc.querySelectorAll('.exo-series .serie')].map((l) => ({ reps: l.querySelector('.reps').value.trim(), charge: l.querySelector('.charge').value.trim() }))
+    }))
+  };
+}
+
+/* Saisie -> { seance, erreurs }. Une charge vide vaut 0 : poids du corps. Les lignes entièrement vides sont ignorées. */
+function validerMuscu(brut) {
+  const erreurs = { date: erreurDateSeance(brut.date), exercices: [] };
+  const dureeMin = lireNombre(brut.duree);
+  erreurs.duree = erreurNombre('dureeMin', dureeMin);
+  const noms = nomsExercices();
+  const exercices = [];
+  brut.exercices.forEach((x, i) => {
+    const remplies = x.series.map((s, rang) => ({ ...s, rang })).filter((s) => s.reps || s.charge);
+    if (!x.nom && !remplies.length) return;
+    let message = x.nom ? '' : "Donne un nom à l'exercice.";
+    if (!message && !remplies.length) message = 'Remplis au moins une série, ou retire cet exercice.';
+    const series = remplies.map((s) => {
+      const reps = lireNombre(s.reps), chargeKg = s.charge ? lireNombre(s.charge) : 0;
+      const m = erreurNombre('reps', reps) || erreurNombre('chargeKg', chargeKg);
+      if (m && !message) message = `Série ${s.rang + 1} : ${m}`;
+      return { reps, chargeKg };
+    });
+    if (message) erreurs.exercices[i] = message;
+    exercices.push({ nom: noms.get(cleExercice(x.nom)) || x.nom, series }); /* même orthographe d'une séance à l'autre */
+  });
+  const seance = { id: muscuOuverte ? muscuOuverte.id : nouvelId(), date: brut.date, type: 'muscu', nom: brut.nom, dureeMin, met: null, intensite: brut.intensite, exercices };
+  /* Un MET venu d'un fichier reste valable tant que l'intensité n'est pas changée. */
+  if (muscuOuverte && muscuOuverte.met !== null && muscuOuverte.intensite === brut.intensite) seance.met = muscuOuverte.met;
+  return { seance, erreurs, valide: !erreurs.date && !erreurs.duree && !erreurs.exercices.some(Boolean) };
+}
+
+function montrerErreursMuscu({ erreurs, valide }) {
+  signalerErreur('muscu-date', erreurs.date);
+  signalerErreur('muscu-duree', erreurs.duree);
+  [...$('muscu-exercices').children].forEach((bloc, i) => { bloc.querySelector('.erreur').textContent = insecable(erreurs.exercices[i] || ''); });
+  ecrire('err-muscu', valide ? '' : 'Séance non enregistrée : corrige les points en rouge plus haut.');
+}
+
+function actualiserMuscu() {
+  const brut = lireMuscu();
+  if (!muscuOuverte) garderBrouillon(brut);
+  [...$('muscu-exercices').children].forEach((bloc, i) => {
+    bloc.querySelectorAll('.exo-series .serie').forEach((l, n) => { l.firstChild.textContent = n + 1; });
+    const passe = derniereFois(brut.exercices[i].nom, dateValide(brut.date) ? brut.date : dateLocale(), muscuOuverte && muscuOuverte.id);
+    const avant = bloc.querySelector('.exo-avant');
+    avant.hidden = !passe;
+    if (passe) avant.textContent = insecable(`Dernière fois, ${dateCourte(passe.date)} : ${passe.exercice.series.map((s) => (s.chargeKg ? `${s.reps} × ${nombre(s.chargeKg, 2)} kg` : `${s.reps} rép.`)).join(', ')}`);
+  });
+  const series = brut.exercices.flatMap((x) => x.series).map((s) => ({ reps: lireNombre(s.reps), chargeKg: s.charge ? lireNombre(s.charge) : 0 }))
+    .filter((s) => !erreurNombre('reps', s.reps) && !erreurNombre('chargeKg', s.chargeKg));
+  const dureeMin = lireNombre(brut.duree);
+  const controle = validerMuscu(brut);
+  if (muscuTentee) montrerErreursMuscu(controle);
+  const { met } = controle.seance;
+  const metRetenu = met === null ? INTENSITES[brut.intensite].met : met;
+  const poidsKg = peseeAu(dateValide(brut.date) ? brut.date : dateLocale()).poidsKg;
+  afficherBilan('muscu-bilan', [
+    ['Séries', nombre(series.length), `${nombre(series.reduce((t, s) => t + s.reps, 0))} répétitions`],
+    ['Volume', `${nombre(volumeKg(series))} kg`, 'répétitions × charge'],
+    ['Dépense nette', erreurNombre('dureeMin', dureeMin) ? '–' : `${nombre(depenseNetteSeance({ met: metRetenu, poidsKg, dureeMin }))} kcal`, `estimation à ${nombre(metRetenu, 1)} MET`]
+  ]);
+}
+
+function remplirMuscu({ date, nom, duree, intensite, exercices }) {
+  $('muscu-date').value = date;
+  $('muscu-date').max = dateLocale();
+  $('muscu-nom').value = nom;
+  $('muscu-duree').value = duree;
+  $('form-muscu').elements.intensite.value = Object.hasOwn(INTENSITES, intensite) ? intensite : 'classique';
+  $('muscu-exercices').replaceChildren(...(exercices.length ? exercices : [{}]).map(creerExercice));
+  signalerErreur('muscu-date', '');
+  signalerErreur('muscu-duree', '');
+  ecrire('err-muscu', '');
+  actualiserMuscu();
+}
+const MUSCU_VIDE = () => ({ date: dateLocale(), nom: '', duree: '', intensite: 'classique', exercices: [] });
+
+function ouvrirMuscu(seance = null) {
+  muscuOuverte = seance;
+  muscuTentee = false;
+  const brouillon = seance ? null : lireBrouillon();
+  ecrire('muscu-titre', seance ? 'Modifier la séance' : 'Musculation');
+  ecrire('muscu-fermer', seance ? 'Annuler' : 'Fermer');
+  $('muscu-brouillon').hidden = !brouillon;
+  $('muscu-supprimer').hidden = !seance;
+  $('exercices-connus').replaceChildren(...[...nomsExercices().values()].map((n) => { const o = creer('option'); o.value = n; return o; }));
+  /* Une entrée par séance différente : même nom, ou mêmes exercices si elle n'a pas de nom */
+  const modeles = new Map();
+  for (const s of seancesRecentes()) {
+    if (s.type !== 'muscu' || !s.exercices.length) continue;
+    const cle = s.nom.toLowerCase() || s.exercices.map((x) => cleExercice(x.nom)).join('|');
+    if (!modeles.has(cle)) modeles.set(cle, s);
+  }
+  $('bloc-modele').hidden = Boolean(seance) || !modeles.size;
+  $('muscu-modele').replaceChildren(creer('option', 'Choisir…'), ...[...modeles.values()].slice(0, 15).map((s) => {
+    const o = creer('option', `${s.nom || s.exercices.map((x) => x.nom).join(', ')} (${dateCourte(s.date)})`);
+    o.value = s.id;
+    return o;
+  }));
+  $('muscu-modele').options[0].value = '';
+  $('muscu-modele').value = '';
+  remplirMuscu(seance ? { ...seance, duree: enSaisie(Number(seance.dureeMin.toFixed(1))), exercices: versSaisie(seance.exercices) } : brouillon || MUSCU_VIDE());
+  ouvrirFenetre('fen-muscu');
+}
+
+$('muscu-modele').addEventListener('change', () => {
+  const s = etat.seances.find((x) => x.id === $('muscu-modele').value);
+  if (s) remplirMuscu({ ...lireMuscu(), nom: s.nom, intensite: s.intensite, exercices: versSaisie(s.exercices) });
+});
+$('muscu-vider').addEventListener('click', () => { garderBrouillon(null); $('muscu-brouillon').hidden = true; remplirMuscu(MUSCU_VIDE()); });
+$('muscu-ajouter').addEventListener('click', () => {
+  const bloc = creerExercice();
+  $('muscu-exercices').append(bloc);
+  actualiserMuscu();
+  bloc.querySelector('.exo-nom').focus();
+});
+$('muscu-exercices').addEventListener('click', (evt) => {
+  const bouton = evt.target.closest('[data-action]');
+  if (!bouton) return;
+  const bloc = bouton.closest('.exo');
+  const lignes = bloc.querySelector('.exo-series');
+  if (bouton.dataset.action === 'ajouter-serie') {
+    const derniere = lignes.lastElementChild; /* la nouvelle série reprend les valeurs de la précédente */
+    lignes.append(creerSerie(derniere ? { reps: derniere.querySelector('.reps').value, charge: derniere.querySelector('.charge').value } : {}));
+  } else if (bouton.dataset.action === 'retirer-serie') {
+    bouton.closest('.serie').remove();
+  } else {
+    bloc.remove();
+  }
+  actualiserMuscu();
+});
+$('form-muscu').addEventListener('input', (evt) => { if (evt.target !== $('muscu-modele')) actualiserMuscu(); });
+/* « Entrée » passe au champ suivant : une séance en cours ne doit pas s'enregistrer par accident. */
+$('form-muscu').addEventListener('keydown', (evt) => {
+  if (evt.key !== 'Enter' || evt.target.tagName !== 'INPUT') return;
+  evt.preventDefault();
+  const champs = [...$('form-muscu').querySelectorAll('input')];
+  const suivant = champs[champs.indexOf(evt.target) + 1];
+  if (suivant) suivant.focus();
+});
+$('form-muscu').addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  const { seance, erreurs, valide } = validerMuscu(lireMuscu());
+  muscuTentee = true;
+  montrerErreursMuscu({ erreurs, valide });
+  if (!valide) {
+    const fautif = erreurs.date ? $('muscu-date') : erreurs.exercices.some(Boolean) ? $('muscu-exercices').children[erreurs.exercices.findIndex(Boolean)].querySelector('input') : $('muscu-duree');
+    fautif.focus();
+    return;
+  }
+  const nouvelle = !muscuOuverte;
+  $('fen-muscu').close();
+  if (nouvelle) garderBrouillon(null);
+  /* En cas d'échec d'écriture, la saisie est remise de côté. */
+  if (!enregistrerSeance(seance, nouvelle ? `Séance enregistrée : ${nombre(kcalSeance(seance))} kcal` : 'Séance modifiée') && nouvelle) garderBrouillon(lireMuscu());
+});
+$('muscu-supprimer').addEventListener('click', () => supprimerSeance(muscuOuverte, 'fen-muscu'));
+$('fen-muscu').addEventListener('close', () => { if (!$('ecran-seances').hidden) afficherSeances(); });
+/* ===== FIN MODULE : VUE MUSCULATION ===== */
+
+/* ===== DEBUT MODULE : VUE COURSE ===== */
+let courseOuverte = null;
+let courseTentee = false; /* après un refus, les messages suivent la correction en direct */
+
+/* Trois champs -> { dureeMin, erreur }. 75 minutes sans heure est accepté. */
+function lireDuree(h, m, s) {
+  const [heure, minute, seconde] = [h, m, s].map(lireNombre);
+  if (heure === null && minute === null && seconde === null) return { dureeMin: null, erreur: 'La durée est à renseigner.' };
+  const parties = [heure || 0, minute || 0, seconde || 0];
+  if ([heure, minute, seconde].some((v) => v !== null && Number.isNaN(v)) || parties.some((v) => !Number.isInteger(v))) return { dureeMin: null, erreur: 'La durée se saisit en nombres entiers.' };
+  if (parties.some((v) => v < 0)) return { dureeMin: null, erreur: 'La durée ne peut pas être négative.' };
+  if (parties[2] > 59) return { dureeMin: null, erreur: 'Les secondes vont de 0 à 59.' };
+  if (parties[0] > 0 && parties[1] > 59) return { dureeMin: null, erreur: 'Avec des heures, les minutes vont de 0 à 59.' };
+  const dureeMin = parties[0] * 60 + parties[1] + parties[2] / 60;
+  return { dureeMin, erreur: erreurNombre('dureeMin', dureeMin) };
+}
+function validerCourse() {
+  const date = $('course-date').value;
+  const distanceKm = lireNombre($('course-distance').value), deniveleM = lireNombre($('course-denivele').value);
+  const { dureeMin, erreur } = lireDuree($('course-h').value, $('course-m').value, $('course-s').value);
+  const erreurs = {
+    date: erreurDateSeance(date), distance: erreurNombre('distanceKm', distanceKm),
+    denivele: deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM), duree: erreur
+  };
+  if (!erreurs.distance && !erreurs.denivele && !erreurs.duree) Object.assign(erreurs, erreursCourse({ distanceKm, deniveleM, dureeMin }));
+  const seance = { id: courseOuverte ? courseOuverte.id : nouvelId(), date, type: 'course', nom: $('course-nom').value.trim(), dureeMin, met: null, course: { distanceKm, deniveleM } };
+  /* Un MET venu d'un fichier reste valable tant que la distance, la durée et le dénivelé ne changent pas. */
+  if (courseOuverte && courseOuverte.met !== null && Math.abs(courseOuverte.dureeMin - dureeMin) < 0.01
+    && courseOuverte.course.distanceKm === distanceKm && courseOuverte.course.deniveleM === deniveleM) seance.met = courseOuverte.met;
+  return { seance, erreurs, valide: !Object.values(erreurs).some(Boolean) };
+}
+function actualiserCourse() {
+  const { seance, erreurs } = validerCourse();
+  const pret = !erreurs.distance && !erreurs.denivele && !erreurs.duree;
+  const { distanceKm } = seance.course;
+  const kmh = distanceKm / (seance.dureeMin / 60);
+  if (courseTentee) montrerErreursCourse(erreurs);
+  const poidsKg = peseeAu(erreurs.date ? dateLocale() : seance.date).poidsKg;
+  afficherBilan('course-bilan', [
+    ['Allure', pret ? chrono(seance.dureeMin * 60 / distanceKm) : '–', pret ? `min par km, soit ${nombre(kmh, 1)} km/h` : 'distance et durée à remplir'],
+    ['Dépense nette', pret ? `${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret ? `estimation à ${nombre(metSeance(seance), 1)} MET${kmh < MET_COURSE[0].kmh ? ', haute si tu as marché' : ''}` : '']
+  ]);
+}
+function montrerErreursCourse(erreurs) {
+  for (const c of ['date', 'distance', 'denivele']) signalerErreur('course-' + c, erreurs[c] || '');
+  ecrire('err-course-duree', erreurs.duree || '');
+  for (const c of ['h', 'm', 's']) { if (erreurs.duree) $('course-' + c).setAttribute('aria-invalid', 'true'); else $('course-' + c).removeAttribute('aria-invalid'); }
+}
+function ouvrirCourse(seance = null) {
+  courseOuverte = seance;
+  courseTentee = false;
+  ecrire('course-titre', seance ? 'Modifier la course' : 'Course ou trail');
+  $('course-supprimer').hidden = !seance;
+  $('course-date').value = seance ? seance.date : dateLocale();
+  $('course-date').max = dateLocale();
+  $('course-nom').value = seance ? seance.nom : '';
+  $('course-distance').value = seance ? enSaisie(seance.course.distanceKm) : '';
+  $('course-denivele').value = seance && seance.course.deniveleM !== null ? enSaisie(seance.course.deniveleM) : '';
+  const secondes = seance ? Math.round(seance.dureeMin * 60) : null;
+  $('course-h').value = seance ? Math.floor(secondes / 3600) || '' : '';
+  $('course-m').value = seance ? Math.floor(secondes / 60) % 60 : '';
+  $('course-s').value = seance ? secondes % 60 || '' : '';
+  montrerErreursCourse({});
+  actualiserCourse();
+  ouvrirFenetre('fen-course');
+}
+$('form-course').addEventListener('input', actualiserCourse);
+$('form-course').addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  const { seance, erreurs, valide } = validerCourse();
+  courseTentee = true;
+  montrerErreursCourse(erreurs);
+  if (!valide) { $('course-' + ({ duree: 'm' }[Object.keys(erreurs).find((c) => erreurs[c])] || Object.keys(erreurs).find((c) => erreurs[c]))).focus(); return; }
+  const nouvelle = !courseOuverte;
+  $('fen-course').close();
+  enregistrerSeance(seance, nouvelle ? `Course enregistrée : ${nombre(kcalSeance(seance))} kcal` : 'Course modifiée');
+});
+$('course-supprimer').addEventListener('click', () => supprimerSeance(courseOuverte, 'fen-course'));
+/* ===== FIN MODULE : VUE COURSE ===== */
+
+/* ===== DEBUT MODULE : IMPORT CSV DES SEANCES ===== */
+const COLONNES_CSV = ['date', 'type', 'seance', 'exercice', 'serie', 'reps', 'charge_kg', 'distance_km', 'denivele_m', 'duree_min', 'met'];
+const TYPES_CSV = { muscu: 'muscu', musculation: 'muscu', course: 'course', trail: 'course', running: 'course' };
+const MODELE_CSV = [
+  COLONNES_CSV.join(';'),
+  '2026-01-05;muscu;Exemple haut du corps;Développé couché;1;10;60;;;55;',
+  '2026-01-05;muscu;Exemple haut du corps;Développé couché;2;8;62,5;;;;',
+  '2026-01-05;muscu;Exemple haut du corps;Tractions;1;8;0;;;;',
+  '2026-01-07;course;Exemple sortie trail;;;;;12,4;350;82,5;'
+].join('\r\n');
+
+/* Texte -> lignes de cellules. Gère les guillemets, et le séparateur ; , ou tabulation selon la ligne d'en-têtes. */
+function decouperCsv(texte) {
+  const propre = texte.replace(/^\uFEFF/, '');
+  const entete = propre.split(/\r?\n/, 1)[0];
+  const separateur = [';', '\t', ','].reduce((a, b) => (entete.split(b).length > entete.split(a).length ? b : a));
+  const lignes = [[]];
+  let cellule = '', guillemets = false;
+  for (let i = 0; i < propre.length; i++) {
+    const c = propre[i];
+    if (guillemets) {
+      if (c === '"' && propre[i + 1] === '"') { cellule += '"'; i++; } else if (c === '"') guillemets = false; else cellule += c;
+    } else if (c === '"' && !cellule) guillemets = true;
+    else if (c === separateur) { lignes.at(-1).push(cellule.trim()); cellule = ''; }
+    else if (c === '\n') { lignes.at(-1).push(cellule.trim()); cellule = ''; lignes.push([]); }
+    else if (c !== '\r') cellule += c;
+  }
+  lignes.at(-1).push(cellule.trim());
+  return lignes;
+}
+/* AAAA-MM-JJ, ou JJ/MM/AAAA comme l'écrit un Excel français */
+function lireDateCsv(texte) {
+  const fr = texte.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return fr ? `${fr[3]}-${fr[2].padStart(2, '0')}-${fr[1].padStart(2, '0')}` : texte;
+}
+
+/* Fichier -> { seances, erreurs, exemples }. Une seule erreur suffit à refuser le fichier : rien n'est importé à moitié. */
+function convertirCsv(texte) {
+  const [entete, ...corps] = decouperCsv(texte);
+  const colonnes = entete.map((c) => c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '_').replace(/^_|_$/g, ''));
+  const absentes = ['date', 'type', 'duree_min'].filter((c) => !colonnes.includes(c));
+  if (absentes.length) return { seances: [], exemples: 0, erreurs: [`Colonnes absentes de la première ligne : ${absentes.join(', ')}. Pars du modèle.`] };
+
+  const erreurs = [], groupes = new Map();
+  let exemples = 0;
+  corps.forEach((cellules, i) => {
+    if (cellules.every((c) => !c)) return;
+    const ligne = i + 2;
+    const v = Object.fromEntries(COLONNES_CSV.map((c) => [c, colonnes.includes(c) ? cellules[colonnes.indexOf(c)] || '' : '']));
+    if (/^exemple\b/i.test(v.seance)) { exemples++; return; }
+    const date = lireDateCsv(v.date), type = TYPES_CSV[v.type.toLowerCase()];
+    if (!type) { erreurs.push(`Ligne ${ligne} : type « ${v.type} » inconnu, écris muscu ou course.`); return; }
+    const e = erreurDateSeance(date);
+    if (e) { erreurs.push(`Ligne ${ligne} : date « ${v.date} » refusée. ${e}`); return; }
+    /* Musculation : les lignes de même date et même nom forment une séance. Course : une ligne, une séance. */
+    const cle = type === 'muscu' ? `${date}|${v.seance.toLowerCase()}` : `ligne ${ligne}`;
+    if (!groupes.has(cle)) {
+      groupes.set(cle, { ligne, seance: { id: nouvelId(), date, type, nom: v.seance.slice(0, 80), dureeMin: null, met: null, ...(type === 'muscu' ? { intensite: 'classique', exercices: [] } : { course: { distanceKm: lireNombre(v.distance_km), deniveleM: lireNombre(v.denivele_m) } }) } });
+    }
+    const { seance } = groupes.get(cle);
+    if (seance.dureeMin === null) seance.dureeMin = lireNombre(v.duree_min);
+    if (seance.met === null) seance.met = lireNombre(v.met);
+    if (type !== 'muscu' || !(v.exercice || v.reps || v.charge_kg)) return;
+    const serie = { reps: lireNombre(v.reps), chargeKg: v.charge_kg ? lireNombre(v.charge_kg) : 0 };
+    const m = (v.exercice ? '' : "Le nom de l'exercice manque.") || erreurNombre('reps', serie.reps) || erreurNombre('chargeKg', serie.chargeKg);
+    if (m) { erreurs.push(`Ligne ${ligne} : ${m}`); return; }
+    const nom = (nomsExercices().get(cleExercice(v.exercice)) || v.exercice).slice(0, 80);
+    const connu = seance.exercices.find((x) => cleExercice(x.nom) === cleExercice(nom));
+    if (connu) connu.series.push(serie); else seance.exercices.push({ nom, series: [serie] });
+  });
+  const seances = [...groupes.values()].map(({ ligne, seance }) => {
+    const m = erreurSeance(seance);
+    if (m) erreurs.push(`Ligne ${ligne} : ${m}`);
+    return seance;
+  });
+  return { seances, erreurs, exemples };
+}
+
+let csvEnAttente = null;
+function fermerCsv() {
+  csvEnAttente = null;
+  $('csv-confirmation').hidden = true;
+  $('csv-erreur').hidden = true;
+}
+function preparerCsv(texte) {
+  fermerCsv();
+  const { seances, erreurs, exemples } = convertirCsv(texte);
+  const empreinte = (s) => JSON.stringify([s.date, s.type, s.nom.toLowerCase(), s.dureeMin, s.exercices || s.course]);
+  const deja = new Set(etat.seances.map(empreinte));
+  const nouvelles = seances.filter((s) => !deja.has(empreinte(s)));
+  if (!erreurs.length && !nouvelles.length) erreurs.push(seances.length ? 'Toutes les séances de ce fichier sont déjà notées.' : exemples ? 'Ce fichier ne contient que les lignes « Exemple » du modèle.' : 'Ce fichier ne contient aucune séance.');
+  if (erreurs.length) {
+    $('csv-erreur').replaceChildren(creer('p', 'Import refusé, rien n\'a été ajouté.'), ...erreurs.slice(0, 6).map((e) => creer('p', e)), ...(erreurs.length > 6 ? [creer('p', `Et ${compter(erreurs.length - 6, 'autre erreur', 'autres erreurs')}.`)] : []));
+    $('csv-erreur').hidden = false;
+    return;
+  }
+  csvEnAttente = nouvelles;
+  const dates = nouvelles.map((s) => s.date).sort();
+  const nombreMuscu = nouvelles.filter((s) => s.type === 'muscu').length;
+  const doublons = seances.length - nouvelles.length;
+  ecrire('csv-resume', `${compter(nouvelles.length, 'nouvelle séance', 'nouvelles séances')} : ${nombre(nombreMuscu)} de musculation et ${compter(nouvelles.length - nombreMuscu, 'course', 'courses')}, du ${dateLisible(dates[0])} au ${dateLisible(dates.at(-1))}.${doublons ? ` ${compter(doublons, 'séance déjà notée sera ignorée', 'séances déjà notées seront ignorées')}.` : ''}`);
+  $('csv-confirmation').hidden = false;
+  $('csv-valider').focus();
+}
+/* Excel enregistre souvent en Windows-1252 : on y revient si le texte n'est pas de l'UTF-8 valide. */
+function decoderTexte(octets) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(octets); } catch { return new TextDecoder('windows-1252').decode(octets); }
+}
+
+$('csv-choisir').addEventListener('click', () => $('fichier-csv').click());
+$('csv-modele').addEventListener('click', () => remettreFichier('modele-seances.csv', '\uFEFF' + MODELE_CSV, 'text/csv'));
+$('fichier-csv').addEventListener('change', async (evt) => {
+  const fichier = evt.target.files[0];
+  evt.target.value = '';
+  if (fichier) preparerCsv(decoderTexte(await fichier.arrayBuffer()));
+});
+$('csv-annuler').addEventListener('click', fermerCsv);
+$('csv-valider').addEventListener('click', () => {
+  const ajoutees = csvEnAttente;
+  fermerCsv();
+  changerListe('seances', [...etat.seances, ...ajoutees], compter(ajoutees.length, 'séance ajoutée', 'séances ajoutées'));
+  afficherDonnees();
+});
+/* ===== FIN MODULE : IMPORT CSV DES SEANCES ===== */
+
 /* ===== DEBUT MODULE : VUE PROFIL ===== */
 $('choix-activite').append(...NIVEAUX_ACTIVITE.map((n) => {
   const radio = creer('input');
@@ -2099,28 +2902,33 @@ function afficherDonnees() {
     ['Pesées', nombre(etat.pesees.length)],
     ['Lignes du journal', nombre(etat.journal.length)],
     ['Aliments enregistrés', nombre(etat.aliments.length)],
+    ['Séances', nombre(etat.seances.length)],
     ['Dernière pesée', etat.pesees.length ? dateLisible(etat.pesees.at(-1).date) : 'aucune'],
     ['Dernière sauvegarde', etat.reglages.dernierExport ? dateLisible(etat.reglages.dernierExport) : 'jamais']
   ];
   $('inventaire').replaceChildren(...lignes.map(([t, v]) => creer('div', '', creer('dt', t), creer('dd', v))));
 }
 
+/* Sur téléphone : feuille de partage. Ailleurs : téléchargement. Renvoie false si l'utilisateur annule. */
+async function remettreFichier(nom, contenu, type) {
+  const fichier = new File([contenu], nom, { type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [fichier] })) {
+    try {
+      await navigator.share({ files: [fichier] });
+      return true;
+    } catch (e) {
+      if (e.name === 'AbortError') return false;
+    }
+  }
+  telecharger(nom, contenu, type);
+  return true;
+}
+
 async function exporter() {
   const date = dateLocale();
   const nom = `suivi-${date}.json`;
   const contenu = JSON.stringify({ ...etat, reglages: { ...etat.reglages, dernierExport: date }, exporteLe: new Date().toISOString() }, null, 2);
-  const fichier = new File([contenu], nom, { type: 'application/json' });
-  const tactile = matchMedia('(pointer: coarse)').matches;
-  if (tactile && navigator.canShare && navigator.canShare({ files: [fichier] })) {
-    try {
-      await navigator.share({ files: [fichier] });
-    } catch (e) {
-      if (e.name === 'AbortError') return; /* partage annulé : aucune sauvegarde faite */
-      telecharger(nom, contenu, 'application/json');
-    }
-  } else {
-    telecharger(nom, contenu, 'application/json');
-  }
+  if (!await remettreFichier(nom, contenu, 'application/json')) return; /* partage annulé : aucune sauvegarde faite */
   etat.reglages.dernierExport = date;
   enregistrerEtat();
   afficherDonnees();
@@ -2129,7 +2937,7 @@ async function exporter() {
 
 function resumer(e) {
   const derniere = e.pesees.length ? `, dernière pesée le ${dateLisible([...e.pesees].sort((a, b) => a.date.localeCompare(b.date)).at(-1).date)}` : '';
-  return `${compter(e.profils.length, 'version', 'versions')} du profil, ${compter(e.pesees.length, 'pesée', 'pesées')}${derniere}, ${compter(e.journal.length, 'ligne', 'lignes')} de journal`;
+  return `${compter(e.profils.length, 'version', 'versions')} du profil, ${compter(e.pesees.length, 'pesée', 'pesées')}${derniere}, ${compter(e.journal.length, 'ligne', 'lignes')} de journal, ${compter(e.seances.length, 'séance', 'séances')}`;
 }
 
 function fermerImport() {
@@ -2174,14 +2982,16 @@ $('alerte-telecharger').addEventListener('click', () => telecharger('suivi-illis
 /* ===== FIN MODULE : VUE DONNEES (EXPORT ET IMPORT JSON) ===== */
 
 /* ===== DEBUT MODULE : NAVIGATION ET DEMARRAGE ===== */
-const ECRANS = ['journal', 'estimation', 'profil', 'donnees'];
+const ECRANS = ['journal', 'seances', 'estimation', 'profil', 'donnees'];
+const EXIGENT_PROFIL = ['journal', 'seances', 'estimation'];
 
 function montrerEcran(nom) {
-  if ((nom === 'estimation' || nom === 'journal') && !etat.profils.length) nom = 'profil';
-  $('entete-reglages').hidden = nom === 'journal';
+  if (EXIGENT_PROFIL.includes(nom) && !etat.profils.length) nom = 'profil';
+  const partie = nom === 'journal' || nom === 'seances' ? nom : 'reglages';
+  $('entete-reglages').hidden = partie !== 'reglages';
   for (const b of document.querySelectorAll('.barre-bas button')) {
-    if ((b.dataset.partie === 'journal') === (nom === 'journal')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    if (b.dataset.partie === 'journal') b.disabled = !etat.profils.length;
+    if (b.dataset.partie === partie) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    b.disabled = EXIGENT_PROFIL.includes(b.dataset.partie) && !etat.profils.length;
   }
   for (const e of ECRANS) $('ecran-' + e).hidden = e !== nom;
   for (const b of document.querySelectorAll('.onglets button')) {
@@ -2189,13 +2999,14 @@ function montrerEcran(nom) {
     if (b.dataset.ecran === 'estimation') b.disabled = !etat.profils.length;
   }
   if (nom === 'journal') afficherJournal();
+  if (nom === 'seances') { seancesVisibles = SEANCES_PAR_PAGE; afficherSeances(); }
   if (nom === 'estimation') afficherEstimation();
-  if (nom === 'donnees') { fermerImport(); afficherDonnees(); }
+  if (nom === 'donnees') { fermerImport(); fermerCsv(); afficherDonnees(); }
   scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll('.onglets button')) b.addEventListener('click', () => montrerEcran(b.dataset.ecran));
 
-for (const b of document.querySelectorAll('.barre-bas button')) b.addEventListener('click', () => montrerEcran(b.dataset.partie === 'journal' ? 'journal' : 'estimation'));
+for (const b of document.querySelectorAll('.barre-bas button')) b.addEventListener('click', () => montrerEcran(b.dataset.partie === 'reglages' ? 'estimation' : b.dataset.partie));
 
 /* Modification faite dans un autre onglet : relire, pour ne pas l'écraser. */
 addEventListener('storage', (evt) => {
@@ -2215,6 +3026,7 @@ document.addEventListener('visibilitychange', () => {
   if (!etat.profils.length) return;
   if (!$('ecran-estimation').hidden) afficherEstimation();
   if (!$('ecran-journal').hidden) afficherJournal();
+  if (!$('ecran-seances').hidden) afficherSeances();
 });
 
 chargerEtat();
