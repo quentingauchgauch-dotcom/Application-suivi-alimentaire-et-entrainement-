@@ -296,7 +296,7 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 #form-quantite .grille-2 { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 #form-quantite select { padding-inline: 10px 4px; }
 .corps > div:empty { display: none; }
-.corps > :is([hidden], :empty):first-child + *, .corps > :empty:first-child + :empty + * { margin-top: 0; }
+.corps > :is([hidden], :empty):first-child + *, .corps > :empty:first-child + :empty + *, .corps > [hidden]:first-child + [hidden] + * { margin-top: 0; }
 .valeurs dd + dd { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--encre-2); }
 .champ select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 16px; }
 .viseur { position: relative; background: #000; aspect-ratio: 4 / 3; overflow: hidden; }
@@ -312,6 +312,12 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .semaine .jour-meme { color: var(--champ-encre); font-weight: 700; }
 .ajout-seance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
 .bouton.repere-plein { background: var(--repere); border-color: var(--repere); color: #11152a; padding-inline: 10px; }
+.bouton.sur-bleu { background: none; border-color: var(--champ-encre-2); color: var(--champ-encre); padding-inline: 10px; }
+#prevu-jour { display: grid; gap: 10px; margin-top: 22px; }
+#prevu-jour p { font-weight: 700; }
+.liste .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+.champ textarea { display: block; width: 100%; min-height: 260px; padding: 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.champ textarea[aria-invalid="true"] { border-color: var(--erreur); }
 .exo { padding-top: 20px; border-top: 1px solid var(--trait); }
 .exo-tete { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; align-items: center; }
 .exo input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 18px; }
@@ -395,10 +401,19 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
       <p class="cible"><span id="semaine-nombre"></span><small id="semaine-unite"></small></p>
       <p class="sous-cible" id="semaine-detail"></p>
       <ul class="semaine" id="semaine-jours"></ul>
+      <div id="prevu-jour" hidden></div>
       <div class="ajout-seance">
         <button type="button" class="bouton repere-plein" id="nouvelle-muscu"></button>
         <button type="button" class="bouton repere-plein" id="nouvelle-course">Course ou trail</button>
       </div>
+    </div>
+  </div>
+  <div class="bande teinte">
+    <div class="colonne pile">
+      <h2>Programme de la semaine</h2>
+      <p id="programme-vide">Colle ton programme : l'application te proposera la séance du jour, avec tes exercices et tes charges.</p>
+      <div id="programme-liste"></div>
+      <button type="button" class="bouton second large" id="programme-ouvrir"></button>
     </div>
   </div>
   <div class="bande">
@@ -738,6 +753,26 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 </dialog>
 <!-- ===== FIN MODULE : FENETRE MUSCULATION ===== -->
 
+<!-- ===== DEBUT MODULE : FENETRE PROGRAMME ===== -->
+<dialog class="plein" id="fen-programme" aria-labelledby="programme-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="programme-titre" tabindex="-1" autofocus>Mon programme</h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
+  <form class="corps pile" id="form-programme" novalidate>
+    <p>Une ligne « jour : séance », puis une ligne par exercice. Séries, répétitions et charge sont facultatives.</p>
+    <div class="champ">
+      <label for="programme-texte">Programme</label>
+      <textarea id="programme-texte" maxlength="20000" spellcheck="false" aria-describedby="err-programme-texte" placeholder="Mardi : Haut du corps&#10;Développé couché : 3 × 10 à 60 kg&#10;Tractions : 4 × 6 PDC&#10;&#10;Dimanche : Sortie longue"></textarea>
+      <p class="erreur" id="err-programme-texte" style="white-space:pre-line"></p>
+    </div>
+    <button type="button" class="bouton second large" id="programme-fichier-choisir">Choisir un fichier texte</button>
+    <input type="file" id="programme-fichier" accept=".txt,text/plain" class="lisible-seul-lecteur" tabindex="-1" aria-label="Fichier texte du programme">
+    <button type="submit" class="bouton large">Enregistrer le programme</button>
+    <h2>Compris ainsi</h2>
+    <div id="programme-apercu"></div>
+    <button type="button" class="bouton second large" id="programme-supprimer">Supprimer le programme</button>
+  </form>
+</dialog>
+<!-- ===== FIN MODULE : FENETRE PROGRAMME ===== -->
+
 <!-- ===== DEBUT MODULE : FENETRE COURSE ===== -->
 <dialog class="plein" id="fen-course" aria-labelledby="course-titre">
   <div class="tete"><div class="tete-ligne"><h2 id="course-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer>Annuler</button></div></div>
@@ -857,6 +892,8 @@ const ML_PAR_MET = 3.5;
 const VITESSE_MAX_KMH = 25;
 const PENTE_MAX_M_PAR_KM = 600;
 const CLE_BROUILLON = 'suivi.brouillon';
+const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const MOTS_COURSE = /\b(fraction\p{L}*|ef|endurance|footing|course|trail|sortie|run|running|vma|seuil|tempo)(?![\p{L}\d])/iu;
 const SEANCES_PAR_PAGE = 20;
 const EXERCICES_COURANTS = ['Squat', 'Soulevé de terre', 'Soulevé de terre roumain', 'Développé couché', 'Développé incliné', 'Développé militaire', 'Dips', 'Tractions',
   'Tirage vertical', 'Rowing barre', 'Rowing haltère', 'Presse à cuisses', 'Fentes', 'Leg curl', 'Leg extension', 'Hip thrust', 'Mollets debout', 'Élévations latérales',
@@ -1182,6 +1219,65 @@ function lireNombre(texte) {
 }
 /* ===== FIN MODULE : DATES ET FORMATS ===== */
 
+/* ===== DEBUT MODULE : LECTURE DU PROGRAMME ===== */
+/* Le programme est gardé tel que tu l'écris ; il est relu à chaque affichage. */
+
+/* « 4 × 6 PDC », « 3 × 8-12 à 60 kg », « 3 × 10 × 60 kg », « 2 × 20 kg » (deux disques : 40 kg), « dégressif » */
+function lireExercice(ligne) {
+  const coupe = ligne.indexOf(':');
+  let reste = coupe < 0 ? '' : ligne.slice(coupe + 1);
+  const x = { nom: (coupe < 0 ? ligne : ligne.slice(0, coupe)).trim(), series: null, reps: null, repsTexte: '', chargeKg: null, disques: '', note: '' };
+  const prendre = (motif, faire) => {
+    const m = reste.match(new RegExp(motif.replace(/FOIS/g, '\\s*[x×*]\\s*').replace(/POIDS/g, '(\\d+(?:[.,]\\d+)?)\\s*kg'), 'i'));
+    if (m) { faire(m); reste = reste.replace(m[0], ' '); }
+    return Boolean(m);
+  };
+  const plage = (m) => { x.series = Number(m[1]); x.repsTexte = m[3] ? `${m[2]}-${m[3]}` : m[2]; if (!m[3]) x.reps = Number(m[2]); };
+  prendre('(\\d+)FOIS(\\d+)(?:\\s*[-–]\\s*(\\d+))?FOISPOIDS', (m) => { plage(m); x.chargeKg = lireNombre(m[4]); })
+    || prendre('(\\d+)FOISPOIDS', (m) => { x.chargeKg = Number(m[1]) * lireNombre(m[2]); x.disques = `${m[1]} × ${m[2]}`; });
+  if (x.series === null) prendre('(\\d+)FOIS(\\d+)(?:\\s*[-–]\\s*(\\d+))?', plage);
+  if (x.chargeKg === null) prendre('POIDS', (m) => { x.chargeKg = lireNombre(m[1]); });
+  prendre('\\b(?:pdc|poids du corps)\\b', () => { if (x.chargeKg === null) x.chargeKg = 0; });
+  x.note = reste.replace(/\s+/g, ' ').replace(/^(?:[\s,;+–-]|(?:et|à|de)(?=\s|$))+/i, '').replace(/(?:[\s,;+–-]|\s(?:et|à|de))+$/i, '');
+  return x;
+}
+function texteExercice(x) {
+  const charge = x.chargeKg === null ? 'charge à préciser' : x.chargeKg === 0 ? 'poids du corps' : `${nombre(x.chargeKg, 2)} kg${x.disques ? ` (${x.disques})` : ''}`;
+  return [x.series ? `${x.series} × ${x.repsTexte}` : '', charge, x.note].filter(Boolean).join(', ');
+}
+
+/* Texte -> { seances: [{ jour, nom, note, type, exercices }], erreurs }. Un titre avant le premier jour est ignoré. */
+function lireProgramme(texte) {
+  const seances = [], erreurs = [];
+  texte.split(/\r?\n/).forEach((brute, i) => {
+    const ligne = brute.trim();
+    if (!ligne) return;
+    const entete = ligne.match(/^(\p{L}+)\s*:\s*(.*)$/u);
+    const jour = entete ? JOURS_SEMAINE.indexOf(entete[1].toLowerCase()) : -1;
+    if (jour >= 0) {
+      const [, nom, note] = entete[2].match(/^([^,(]*)[,(]?(.*?)\)?$/);
+      const propre = nom.replace(/\s*\?+\s*$/, '').trim();
+      if (!propre) erreurs.push(`Ligne ${i + 1} : donne un nom à la séance du ${entete[1].toLowerCase()}, ou écris « Repos ».`);
+      if (propre.length > 80) erreurs.push(`Ligne ${i + 1} : nom trop long, 80 caractères au maximum.`);
+      seances.push({ jour, nom: propre, note: note.trim(), exercices: [] });
+      return;
+    }
+    if (!seances.length) {
+      if (ligne.includes(':')) erreurs.push(`Ligne ${i + 1} : commence par un jour, par exemple « Mardi : Haut du corps ».`);
+      return;
+    }
+    const x = lireExercice(ligne);
+    const m = !x.nom || x.nom.length > 80 ? "Le nom de l'exercice manque ou dépasse 80 caractères." : (x.reps === null ? '' : erreurNombre('reps', x.reps)) || (x.chargeKg === null ? '' : erreurNombre('chargeKg', x.chargeKg))
+      || (x.series !== null && (x.series < 1 || x.series > 20) ? 'Le nombre de séries doit être entre 1 et 20.' : '');
+    if (m) erreurs.push(`Ligne ${i + 1} : ${m}`);
+    seances.at(-1).exercices.push(x);
+  });
+  for (const s of seances) s.type = s.exercices.length ? 'muscu' : /^repos/i.test(s.nom) ? 'repos' : MOTS_COURSE.test(s.nom) ? 'course' : 'muscu';
+  if (!seances.length && !erreurs.length) erreurs.push('Aucun jour trouvé. Commence par exemple par « Mardi : Haut du corps ».');
+  return { seances: seances.map((s, rang) => ({ ...s, rang })).sort((a, b) => a.jour - b.jour || a.rang - b.rang), erreurs };
+}
+/* ===== FIN MODULE : LECTURE DU PROGRAMME ===== */
+
 /* ===== DEBUT MODULE : VALIDATION ===== */
 const LIBELLES = {
   age: { le: "L'âge", unite: 'ans', exemple: '35' },
@@ -1391,6 +1487,12 @@ function verifierEtat(e) {
     const m = erreurSeance(s);
     if (m) refuser(`Séance n° ${i + 1} : ${m}`);
   });
+  if (e.programme) {
+    const { texte, modifieLe } = e.programme;
+    if (typeof texte !== 'string' || texte.length > 20000 || !dateValide(modifieLe)) refuser('Le programme de la semaine est illisible.');
+    const [m] = lireProgramme(texte).erreurs;
+    if (m) refuser(`Programme de la semaine. ${m}`);
+  }
   if (new Set(e.seances.map((s) => s.id)).size !== e.seances.length) refuser('Deux séances ont le même identifiant.');
   uniques(e.profils, 'depuis', 'profils');
   uniques(e.pesees, 'date', 'pesees');
@@ -1403,7 +1505,7 @@ function verifierEtat(e) {
 function etatVide() {
   return {
     application: 'suivi', version: VERSION_SCHEMA,
-    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [],
+    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [], programme: null,
     reglages: { dernierExport: null }
   };
 }
@@ -1929,7 +2031,9 @@ function creerListe(lignes) {
   const liste = creer('ul');
   liste.className = 'liste';
   liste.append(...lignes.map((l) => {
-    const bouton = creer('button', '', creer('strong', l.nom), creer('span', l.droite), creer('small', l.detail));
+    const contenu = [creer('strong', l.nom), creer('span', l.droite), creer('small', l.detail)];
+    if (!l.faire) { const fixe = creer('div', '', ...contenu); fixe.className = 'ligne'; return creer('li', '', fixe); }
+    const bouton = creer('button', '', ...contenu);
     bouton.type = 'button';
     bouton.addEventListener('click', l.faire);
     return creer('li', '', bouton);
@@ -1937,7 +2041,7 @@ function creerListe(lignes) {
   return liste;
 }
 
-/* Remplace une liste de l'état (« journal » ou « seances »), enregistre, et propose d'annuler. */
+/* Remplace une partie de l'état (« journal », « seances » ou « programme »), enregistre, et propose d'annuler. */
 function changerListe(liste, nouveau, message) {
   const avant = etat[liste];
   const rafraichir = () => { afficherDonnees(); if (etat.profils.length) { afficherJournal(); afficherSeances(); } };
@@ -2332,6 +2436,9 @@ const ligneSeance = (s) => ({
   faire: () => (s.type === 'muscu' ? ouvrirMuscu(s) : ouvrirCourse(s))
 });
 
+const majuscule = (mot) => mot.charAt(0).toUpperCase() + mot.slice(1);
+const ouvrirPrevue = (x) => (x.type === 'course' ? ouvrirCourse(null, x.nom) : ouvrirMuscu(null, x));
+
 function afficherSeances() {
   const aujourdhui = dateLocale();
   const [a, m, j] = aujourdhui.split('-').map(Number);
@@ -2350,7 +2457,7 @@ function afficherSeances() {
     : 'Rien de noté depuis lundi.');
   $('semaine-jours').replaceChildren(...jours.map((jour, i) => {
     const nombreDuJour = seancesDu(jour).length;
-    const nom = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][i];
+    const nom = JOURS_SEMAINE[i];
     const lettre = creer('span', nom.charAt(0).toUpperCase());
     lettre.setAttribute('aria-hidden', 'true');
     const lu = creer('span', `${nom} : ${compter(nombreDuJour, 'séance', 'séances')}`);
@@ -2359,6 +2466,30 @@ function afficherSeances() {
     li.className = (nombreDuJour ? 'fait' : '') + (jour === aujourdhui ? ' jour-meme' : '');
     return li;
   }));
+  /* Programme : une séance prévue est faite dès qu'une séance du même nom est notée dans la semaine. */
+  const prevues = etat.programme ? lireProgramme(etat.programme.texte).seances : [];
+  const estFaite = (x) => semaine.some((s) => s.type === x.type && s.nom.toLowerCase() === x.nom.toLowerCase());
+  const duJour = prevues.filter((x) => jours[x.jour] === aujourdhui && x.type !== 'repos' && !estFaite(x));
+  $('prevu-jour').hidden = !duJour.length;
+  $('prevu-jour').replaceChildren(creer('p', "Prévu aujourd'hui"), ...duJour.map((x) => {
+    const b = creer('button', x.nom);
+    b.type = 'button';
+    b.className = 'bouton repere-plein';
+    b.addEventListener('click', () => ouvrirPrevue(x));
+    return b;
+  }));
+  for (const id of ['nouvelle-muscu', 'nouvelle-course']) {
+    const discret = duJour.length > 0 && !(id === 'nouvelle-muscu' && lireBrouillon());
+    $(id).classList.toggle('sur-bleu', discret);
+    $(id).classList.toggle('repere-plein', !discret);
+  }
+  $('programme-vide').hidden = prevues.length > 0;
+  ecrire('programme-ouvrir', prevues.length ? 'Modifier le programme' : 'Ajouter mon programme');
+  $('programme-liste').replaceChildren(...(prevues.length ? [creerListe(prevues.map((x) => ({
+    nom: x.nom, droite: x.type === 'repos' ? '' : estFaite(x) ? 'Fait' : jours[x.jour] === aujourdhui ? "Aujourd'hui" : '',
+    detail: [majuscule(JOURS_SEMAINE[x.jour]), x.exercices.length ? compter(x.exercices.length, 'exercice', 'exercices') : '', x.note].filter(Boolean).join(', '),
+    faire: x.type === 'repos' ? null : () => ouvrirPrevue(x)
+  })))] : []));
   ecrire('nouvelle-muscu', lireBrouillon() ? 'Reprendre la musculation' : 'Musculation');
 
   const toutes = seancesRecentes();
@@ -2438,7 +2569,7 @@ function creerSerie({ reps = '', charge = '' } = {}) {
   ligne.className = 'serie';
   return ligne;
 }
-function creerExercice({ nom = '', series = [{}] } = {}) {
+function creerExercice({ nom = '', series = [{}], prevu = '' } = {}) {
   const saisie = creer('input');
   saisie.className = 'exo-nom';
   saisie.setAttribute('list', 'exercices-connus');
@@ -2449,6 +2580,9 @@ function creerExercice({ nom = '', series = [{}] } = {}) {
   saisie.setAttribute('aria-label', "Nom de l'exercice");
   const tete = creer('div', '', saisie, boutonRetirer("Retirer l'exercice", 'retirer-exo'));
   tete.className = 'exo-tete';
+  const cible = creer('p', prevu ? `Prévu : ${prevu}` : '');
+  cible.className = 'aide exo-prevu';
+  cible.hidden = !prevu;
   const avant = creer('p');
   avant.className = 'aide exo-avant';
   const titres = creer('div', '', creer('span'), creer('span', 'Répétitions'), creer('span'), creer('span', 'Charge (kg)'));
@@ -2462,8 +2596,9 @@ function creerExercice({ nom = '', series = [{}] } = {}) {
   ajouter.type = 'button';
   ajouter.className = 'lien';
   ajouter.dataset.action = 'ajouter-serie';
-  const bloc = creer('section', '', tete, avant, titres, lignes, erreur, ajouter);
+  const bloc = creer('section', '', tete, cible, avant, titres, lignes, erreur, ajouter);
   bloc.className = 'exo';
+  bloc.dataset.prevu = prevu;
   return bloc;
 }
 
@@ -2471,7 +2606,7 @@ function lireMuscu() {
   return {
     date: $('muscu-date').value, nom: $('muscu-nom').value.trim(), duree: $('muscu-duree').value.trim(), intensite: $('form-muscu').elements.intensite.value,
     exercices: [...$('muscu-exercices').children].map((bloc) => ({
-      nom: bloc.querySelector('.exo-nom').value.trim(),
+      nom: bloc.querySelector('.exo-nom').value.trim(), prevu: bloc.dataset.prevu,
       series: [...bloc.querySelectorAll('.exo-series .serie')].map((l) => ({ reps: l.querySelector('.reps').value.trim(), charge: l.querySelector('.charge').value.trim() }))
     }))
   };
@@ -2511,9 +2646,10 @@ function montrerErreursMuscu({ erreurs, valide }) {
   ecrire('err-muscu', valide ? '' : 'Séance non enregistrée : corrige les points en rouge plus haut.');
 }
 
-function actualiserMuscu() {
+/* « saisie » : l'appel vient d'un geste de l'utilisateur. Un simple préremplissage ne crée pas de brouillon. */
+function actualiserMuscu(saisie = false) {
   const brut = lireMuscu();
-  if (!muscuOuverte) garderBrouillon(brut);
+  if (!muscuOuverte && saisie) garderBrouillon(brut);
   [...$('muscu-exercices').children].forEach((bloc, i) => {
     bloc.querySelectorAll('.exo-series .serie').forEach((l, n) => { l.firstChild.textContent = n + 1; });
     const passe = derniereFois(brut.exercices[i].nom, dateValide(brut.date) ? brut.date : dateLocale(), muscuOuverte && muscuOuverte.id);
@@ -2548,9 +2684,27 @@ function remplirMuscu({ date, nom, duree, intensite, exercices }) {
   ecrire('err-muscu', '');
   actualiserMuscu();
 }
-const MUSCU_VIDE = () => ({ date: dateLocale(), nom: '', duree: '', intensite: 'classique', exercices: [] });
+/* Départ d'une séance prévue. La dernière performance l'emporte, sauf si le programme a été modifié depuis.
+   Ce que le programme ne précise pas vient de la dernière fois, ou reste vide. */
+function departPrevu(prevue) {
+  const date = dateLocale();
+  const passee = seancesRecentes().find((s) => s.type === 'muscu' && s.nom.toLowerCase() === prevue.nom.toLowerCase());
+  const exercices = prevue.exercices.map((x) => {
+    const passe = derniereFois(x.nom, date, null);
+    const anciennes = passe ? versSaisie([passe.exercice])[0].series : [];
+    const aJour = passe && passe.date >= etat.programme.modifieLe;
+    const series = aJour ? anciennes : Array.from({ length: x.series || anciennes.length || 1 }, (_, i) => {
+      const ancienne = anciennes[Math.min(i, anciennes.length - 1)] || { reps: '', charge: '' };
+      return { reps: x.reps === null ? ancienne.reps : enSaisie(x.reps), charge: x.chargeKg === null ? ancienne.charge : x.chargeKg ? enSaisie(x.chargeKg) : '' };
+    });
+    return { nom: x.nom, prevu: texteExercice(x), series };
+  });
+  return { date, nom: prevue.nom, duree: '', intensite: passee ? passee.intensite : 'classique', exercices };
+}
+let departMuscu = null; /* formulaire de départ : vide, ou tiré du programme */
 
-function ouvrirMuscu(seance = null) {
+function ouvrirMuscu(seance = null, prevue = null) {
+  departMuscu = () => (prevue ? departPrevu(prevue) : { date: dateLocale(), nom: '', duree: '', intensite: 'classique', exercices: [] });
   muscuOuverte = seance;
   muscuTentee = false;
   const brouillon = seance ? null : lireBrouillon();
@@ -2566,7 +2720,7 @@ function ouvrirMuscu(seance = null) {
     const cle = s.nom.toLowerCase() || s.exercices.map((x) => cleExercice(x.nom)).join('|');
     if (!modeles.has(cle)) modeles.set(cle, s);
   }
-  $('bloc-modele').hidden = Boolean(seance) || !modeles.size;
+  $('bloc-modele').hidden = Boolean(seance || prevue) || !modeles.size;
   $('muscu-modele').replaceChildren(creer('option', 'Choisir…'), ...[...modeles.values()].slice(0, 15).map((s) => {
     const o = creer('option', `${s.nom || s.exercices.map((x) => x.nom).join(', ')} (${dateCourte(s.date)})`);
     o.value = s.id;
@@ -2574,7 +2728,7 @@ function ouvrirMuscu(seance = null) {
   }));
   $('muscu-modele').options[0].value = '';
   $('muscu-modele').value = '';
-  remplirMuscu(seance ? { ...seance, duree: enSaisie(Number(seance.dureeMin.toFixed(1))), exercices: versSaisie(seance.exercices) } : brouillon || MUSCU_VIDE());
+  remplirMuscu(seance ? { ...seance, duree: enSaisie(Number(seance.dureeMin.toFixed(1))), exercices: versSaisie(seance.exercices) } : brouillon || departMuscu());
   ouvrirFenetre('fen-muscu');
 }
 
@@ -2582,11 +2736,11 @@ $('muscu-modele').addEventListener('change', () => {
   const s = etat.seances.find((x) => x.id === $('muscu-modele').value);
   if (s) remplirMuscu({ ...lireMuscu(), nom: s.nom, intensite: s.intensite, exercices: versSaisie(s.exercices) });
 });
-$('muscu-vider').addEventListener('click', () => { garderBrouillon(null); $('muscu-brouillon').hidden = true; remplirMuscu(MUSCU_VIDE()); });
+$('muscu-vider').addEventListener('click', () => { garderBrouillon(null); $('muscu-brouillon').hidden = true; remplirMuscu(departMuscu()); });
 $('muscu-ajouter').addEventListener('click', () => {
   const bloc = creerExercice();
   $('muscu-exercices').append(bloc);
-  actualiserMuscu();
+  actualiserMuscu(true);
   bloc.querySelector('.exo-nom').focus();
 });
 $('muscu-exercices').addEventListener('click', (evt) => {
@@ -2602,9 +2756,9 @@ $('muscu-exercices').addEventListener('click', (evt) => {
   } else {
     bloc.remove();
   }
-  actualiserMuscu();
+  actualiserMuscu(true);
 });
-$('form-muscu').addEventListener('input', (evt) => { if (evt.target !== $('muscu-modele')) actualiserMuscu(); });
+$('form-muscu').addEventListener('input', (evt) => { if (evt.target !== $('muscu-modele')) actualiserMuscu(true); });
 /* « Entrée » passe au champ suivant : une séance en cours ne doit pas s'enregistrer par accident. */
 $('form-muscu').addEventListener('keydown', (evt) => {
   if (evt.key !== 'Enter' || evt.target.tagName !== 'INPUT') return;
@@ -2632,6 +2786,48 @@ $('form-muscu').addEventListener('submit', (evt) => {
 $('muscu-supprimer').addEventListener('click', () => supprimerSeance(muscuOuverte, 'fen-muscu'));
 $('fen-muscu').addEventListener('close', () => { if (!$('ecran-seances').hidden) afficherSeances(); });
 /* ===== FIN MODULE : VUE MUSCULATION ===== */
+
+/* ===== DEBUT MODULE : VUE PROGRAMME ===== */
+function apercuProgramme() {
+  const { seances } = lireProgramme($('programme-texte').value);
+  $('programme-apercu').replaceChildren(...(seances.length ? seances : []).map((x) => {
+    const lignes = x.exercices.map((e) => creer('li', '', creer('strong', '', e.nom, creer('span', '')), creer('p', texteExercice(e))));
+    const liste = creer('ol', '', ...lignes);
+    liste.className = 'etapes';
+    const titre = creer('p', `${majuscule(JOURS_SEMAINE[x.jour])} : ${x.nom || 'sans nom'}${{ course: ' (course)', repos: '', muscu: ' (musculation)' }[x.type]}`);
+    titre.className = 'sous-titre';
+    titre.style.margin = '18px 0 6px';
+    return creer('div', '', titre, ...(x.note ? [creer('p', x.note)] : []), ...(lignes.length ? [liste] : []));
+  }));
+}
+$('programme-ouvrir').addEventListener('click', () => {
+  $('programme-texte').value = etat.programme ? etat.programme.texte : '';
+  $('programme-supprimer').hidden = !etat.programme;
+  signalerErreur('programme-texte', '');
+  apercuProgramme();
+  ouvrirFenetre('fen-programme');
+});
+$('programme-texte').addEventListener('input', () => { signalerErreur('programme-texte', ''); apercuProgramme(); });
+$('programme-fichier-choisir').addEventListener('click', () => $('programme-fichier').click());
+$('programme-fichier').addEventListener('change', async (evt) => {
+  const fichier = evt.target.files[0];
+  evt.target.value = '';
+  if (!fichier) return;
+  $('programme-texte').value = fichier.size > 80000 ? '' : decoderTexte(await fichier.arrayBuffer()).replace(/^\uFEFF/, '').slice(0, 20000);
+  signalerErreur('programme-texte', fichier.size > 80000 ? 'Ce fichier est trop gros pour un programme.' : '');
+  apercuProgramme();
+});
+$('form-programme').addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  const texte = $('programme-texte').value.trim();
+  const { erreurs } = lireProgramme(texte);
+  signalerErreur('programme-texte', erreurs.slice(0, 5).join('\n'));
+  if (erreurs.length) { $('programme-texte').focus(); return; }
+  $('fen-programme').close();
+  changerListe('programme', { texte, modifieLe: dateLocale() }, 'Programme enregistré');
+});
+$('programme-supprimer').addEventListener('click', () => { $('fen-programme').close(); changerListe('programme', null, 'Programme supprimé'); });
+/* ===== FIN MODULE : VUE PROGRAMME ===== */
 
 /* ===== DEBUT MODULE : VUE COURSE ===== */
 let courseOuverte = null;
@@ -2681,14 +2877,14 @@ function montrerErreursCourse(erreurs) {
   ecrire('err-course-duree', erreurs.duree || '');
   for (const c of ['h', 'm', 's']) { if (erreurs.duree) $('course-' + c).setAttribute('aria-invalid', 'true'); else $('course-' + c).removeAttribute('aria-invalid'); }
 }
-function ouvrirCourse(seance = null) {
+function ouvrirCourse(seance = null, nomPrevu = '') {
   courseOuverte = seance;
   courseTentee = false;
   ecrire('course-titre', seance ? 'Modifier la course' : 'Course ou trail');
   $('course-supprimer').hidden = !seance;
   $('course-date').value = seance ? seance.date : dateLocale();
   $('course-date').max = dateLocale();
-  $('course-nom').value = seance ? seance.nom : '';
+  $('course-nom').value = seance ? seance.nom : nomPrevu;
   $('course-distance').value = seance ? enSaisie(seance.course.distanceKm) : '';
   $('course-denivele').value = seance && seance.course.deniveleM !== null ? enSaisie(seance.course.deniveleM) : '';
   const secondes = seance ? Math.round(seance.dureeMin * 60) : null;
@@ -2903,6 +3099,7 @@ function afficherDonnees() {
     ['Lignes du journal', nombre(etat.journal.length)],
     ['Aliments enregistrés', nombre(etat.aliments.length)],
     ['Séances', nombre(etat.seances.length)],
+    ['Programme de la semaine', etat.programme ? `modifié le ${dateLisible(etat.programme.modifieLe)}` : 'aucun'],
     ['Dernière pesée', etat.pesees.length ? dateLisible(etat.pesees.at(-1).date) : 'aucune'],
     ['Dernière sauvegarde', etat.reglages.dernierExport ? dateLisible(etat.reglages.dernierExport) : 'jamais']
   ];

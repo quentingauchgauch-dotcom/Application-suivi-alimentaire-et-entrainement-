@@ -98,6 +98,8 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   verifier('Partir d\'une séance passée : exercices repris, durée à remplir', ['Développé couché', 'Tractions', ''], [await p.inputValue(`${exo(1)} .exo-nom`), await p.inputValue(`${exo(2)} .exo-nom`), await p.inputValue('#muscu-duree')]);
   verifier('Rappel de la dernière performance', 'Dernière fois, mar. 22 déc. : 10 × 60 kg, 8 × 62,5 kg', court(await p.textContent(`${exo(1)} .exo-avant`)));
   await p.click('#muscu-fermer');
+  verifier('Préremplir sans rien taper ne crée pas de brouillon', null, await f(() => localStorage.getItem('suivi.brouillon')));
+  await p.click('#nouvelle-muscu'); await p.fill('#muscu-nom', 'Essai'); await p.click('#muscu-fermer');
   await p.click('#nouvelle-muscu'); await p.click('#muscu-vider');
   verifier('Repartir de zéro', ['', null], [await p.inputValue(`${exo(1)} .exo-nom`), await f(() => localStorage.getItem('suivi.brouillon'))]);
   await p.click('#muscu-fermer');
@@ -167,7 +169,49 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await importer(bon);
   verifier('Même fichier une seconde fois', 'Import refusé, rien n\'a été ajouté.Toutes les séances de ce fichier sont déjà notées.', await texte(c, 'csv-erreur'));
 
-  /* ---------- 5. Sauvegarde et robustesse ---------- */
+  /* ---------- 5. Programme de la semaine (exemple inventé) ---------- */
+  const lireLigne = (ligne) => f((l) => { const x = lireExercice(l); return [x.nom, x.series, x.repsTexte, x.chargeKg, x.note]; }, ligne);
+  verifier('« Squat : 80 kg »', ['Squat', null, '', 80, ''], await lireLigne('Squat : 80 kg'));
+  verifier('« Tractions : 5 x 5 PDC »', ['Tractions', 5, '5', 0, ''], await lireLigne('Tractions : 5 x 5 PDC'));
+  verifier('« Dips : 3 × 8-12 à 10 kg »', ['Dips', 3, '8-12', 10, ''], await lireLigne('Dips : 3 × 8-12 à 10 kg'));
+  verifier('« Rowing : 3 × 10-12 × 52,5kg »', ['Rowing', 3, '10-12', 52.5, ''], await lireLigne('Rowing : 3 × 10-12 × 52,5kg'));
+  verifier('« Presse : 2 x 25 kg » : deux disques', ['Presse', null, '', 50, ''], await lireLigne('Presse : 2 x 25 kg'));
+  verifier('« Curl : 14 kg et » (charge oubliée)', ['Curl', null, '', 14, ''], await lireLigne('Curl : 14 kg et '));
+  verifier('« Triceps : dégressif »', ['Triceps', null, '', null, 'dégressif'], await lireLigne('Triceps : dégressif'));
+  const jours = (t) => f((x) => { const r = lireProgramme(x); return r.erreurs.length ? r.erreurs : r.seances.map((s) => [s.jour, s.type, s.nom, s.note]); }, t);
+  verifier('Jours, types et notes', [[0, 'course', 'EF', 'facultatif'], [1, 'muscu', 'Dos et EF', ''], [6, 'repos', 'Repos', '']], await jours('Mon programme\nDimanche : Repos\nmardi : Dos et EF ?\nRowing : 50 kg\nLundi : EF (facultatif)'));
+  verifier('Exercice avant tout jour', ['Ligne 1 : commence par un jour, par exemple « Mardi : Haut du corps ».'], await jours('Squat : 80 kg'));
+  verifier('Charge impossible', ['Ligne 2 : La charge doit être entre 0 et 1 000 kg.'], await jours('Lundi : Jambes\nSquat : 8000 kg'));
+
+  const g = await ouvrir();
+  await partie(g, 'seances');
+  verifier('Sans programme : rien de prévu', [false, 'Ajouter mon programme'], [await g.isVisible('#prevu-jour'), await texte(g, 'programme-ouvrir')]);
+  await g.click('#programme-ouvrir'); await g.click('#form-programme button[type=submit]');
+  verifier('Programme vide', 'Aucun jour trouvé. Commence par exemple par « Mardi : Haut du corps ».', await texte(g, 'err-programme-texte'));
+  await g.setInputFiles('#programme-fichier', { name: 'p.txt', mimeType: 'text/plain', buffer: Buffer.from('Programme\r\nMardi : Force A\r\nSquat : 3 x 5 à 80 kg\r\nCrunch : 15 kg\r\nMardi : Footing\r\nMercredi : Repos\r\n') });
+  await g.waitForSelector('#programme-apercu .etapes');
+  if (captures) await g.screenshot({ path: captures + '/37-programme.png' });
+  await g.click('#form-programme button[type=submit]');
+  verifier('Mardi : deux séances proposées', ['Force A', 'Footing'], (await g.locator('#prevu-jour button').allTextContents()).map(court));
+  if (captures) await g.screenshot({ path: captures + '/38-prevu.png', fullPage: true });
+  await g.click('#prevu-jour button');
+  verifier('Séance préremplie : 3 séries de 5 à 80 kg', ['Force A', 3, '5', '80', 'Prévu : 3 × 5, 80 kg'], [await g.inputValue('#muscu-nom'), await g.locator(`${exo(1)} .exo-series .serie`).count(), await g.inputValue(`${exo(1)} .exo-series .serie:nth-child(3) .reps`), await g.inputValue(`${exo(1)} .exo-series .serie:nth-child(3) .charge`), court(await g.textContent(`${exo(1)} .exo-prevu`))]);
+  verifier('... répétitions non prévues : laissées vides', ['', '15'], [await g.inputValue(`${exo(2)} .reps`), await g.inputValue(`${exo(2)} .charge`)]);
+  await serie(g, 1, 3, '4', '82,5'); await serie(g, 2, 1, '12', '15'); await g.fill('#muscu-duree', '50'); await enregistrer(g, 'muscu');
+  verifier('Une fois notée : plus proposée, marquée « Fait »', [['Footing'], 'Force AFaitMardi, 2 exercices'], [(await g.locator('#prevu-jour button').allTextContents()).map(court), court(await g.textContent('#programme-liste button'))]);
+  await g.click('#programme-liste button');
+  verifier('Fois suivante : dernière performance reprise', ['4', '82,5', '12'], [await g.inputValue(`${exo(1)} .exo-series .serie:nth-child(3) .reps`), await g.inputValue(`${exo(1)} .exo-series .serie:nth-child(3) .charge`), await g.inputValue(`${exo(2)} .reps`)]);
+  await g.click('#muscu-fermer');
+  await g.clock.setFixedTime(new Date(2026, 11, 29, 18));
+  await g.click('#programme-ouvrir'); await g.fill('#programme-texte', 'Mardi : Force A\nSquat : 85 kg'); await g.click('#form-programme button[type=submit]');
+  await g.click('#prevu-jour button');
+  verifier('Programme modifié ensuite à 85 kg : la nouvelle charge l\'emporte, les répétitions sont reprises', ['85', '4', 3], [await g.inputValue(`${exo(1)} .exo-series .serie:nth-child(3) .charge`), await g.inputValue(`${exo(1)} .exo-series .serie:nth-child(3) .reps`), await g.locator(`${exo(1)} .exo-series .serie`).count()]);
+  await g.click('#muscu-fermer');
+  verifier('Programme conservé et valide à l\'import JSON', 'ok', await g.evaluate(() => { try { verifierEtat(JSON.parse(localStorage.getItem('suivi.etat'))); return 'ok'; } catch (x) { return x.message; } }));
+  verifier('Sauvegarde d\'avant ce lot, sans programme : acceptée', null, await g.evaluate((e) => normaliser(verifierEtat(e)).programme, ETAT));
+  p.erreurs.push(...g.erreurs);
+
+  /* ---------- 6. Sauvegarde et robustesse ---------- */
   const complet = await etatDe(c);
   verifier('État enregistré : passe le contrôle d\'import JSON', 'ok', await c.evaluate((e) => { try { verifierEtat(e); return 'ok'; } catch (x) { return x.message; } }, complet));
   const refus = (code) => c.evaluate(([e, code]) => { new Function('e', code)(e); try { verifierEtat(e); return 'accepté'; } catch (x) { return x.message; } }, [copie(complet), code]);
@@ -180,16 +224,18 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await partie(h, 'seances'); await h.click('#seances-liste button');
   verifier('Nom contenant du HTML : affiché comme du texte', [undefined, 0], [await h.evaluate(() => window.pirate), await h.locator('main img, dialog img, dialog b').count()]);
 
-  /* ---------- 6. Affichage ---------- */
+  /* ---------- 7. Affichage ---------- */
   const charge = copie(complet);
+  charge.programme = { texte: 'Mardi : Renforcement général du haut du corps (salle)\nDéveloppé couché avec haltères : 3 × 20 kg, superset avec les élévations\nMardi : Sortie longue\nDimanche : Repos', modifieLe: '2026-12-01' };
   charge.seances.push({ id: 'gros', date: '2026-12-21', type: 'course', nom: 'Ultra-trail de la montagne noire', dureeMin: 1500, met: null, course: { distanceKm: 102.55, deniveleM: 5800 } });
   for (const [largeur, theme] of [[320, 'light'], [390, 'dark'], [720, 'light']]) {
     const x = await ouvrir({ etat: charge, contexte: { viewport: { width: largeur, height: 844 }, colorScheme: theme } });
     const deborde = () => x.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth)
-      + [...document.querySelectorAll('dialog[open], .valeurs dd, .valeurs dt, .bouton, .repas h2, .liste button, .barre-bas button, .serie span, .choix label, .cible, .semaine li')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth).length);
+      + [...document.querySelectorAll('dialog[open], .valeurs dd, .valeurs dt, .bouton, .repas h2, .liste button, .barre-bas button, .serie span, .choix label, .cible, .semaine li, .ligne, .etapes li')].filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth).length);
     await partie(x, 'seances');
     const releve = [await deborde()];
     if (captures) await x.screenshot({ path: `${captures}/36-seances-${largeur}-${theme}.png`, fullPage: true });
+    await x.click('#programme-ouvrir'); releve[0] += await deborde(); await x.click('#fen-programme [data-fermer]');
     await x.click('#nouvelle-muscu'); await x.selectOption('#muscu-modele', { index: 1 }); await x.fill('#muscu-duree', '75'); releve.push(await deborde());
     if (captures) await x.screenshot({ path: `${captures}/36-muscu-${largeur}-${theme}.png` });
     if (captures) { await x.evaluate(() => { document.getElementById('fen-muscu').scrollTop = 9999; }); await x.screenshot({ path: `${captures}/36-muscubas-${largeur}-${theme}.png` }); }

@@ -17,6 +17,7 @@
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `dejeuner`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
+| `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe` | 3 |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal`, `statut` (`propose`, `accepte`, `refuse`) | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -38,6 +39,22 @@ Le journal copie les valeurs au moment de la saisie : corriger un aliment ne ré
 - Un aliment sans énergie connue ne peut pas entrer au journal sans saisie de l'étiquette.
 
 La saisie de musculation en cours est gardée à part (clé `suivi.brouillon`), hors sauvegarde, puis effacée à l'enregistrement.
+
+## Programme de la semaine
+
+Texte libre, relu à chaque affichage. Une ligne « jour : séance », puis une ligne par exercice. Il reste sur le téléphone et dans la sauvegarde JSON.
+
+```
+Mardi : Haut du corps
+Développé couché : 3 × 10 à 60 kg
+Tractions : 4 × 6 PDC
+Dimanche : Sortie longue
+```
+
+- `2 × 20 kg` se lit comme deux disques, soit 40 kg. `3 × 10 × 60 kg` se lit comme 3 séries de 10 à 60 kg.
+- Une séance sans exercice est une course si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
+- Une séance prévue est faite quand une séance du même nom est notée dans la semaine.
+- Préremplissage : dernière performance, sauf si le programme a été modifié depuis. Ce qui n'est pas précisé reste vide.
 
 ## Dépense des séances
 
