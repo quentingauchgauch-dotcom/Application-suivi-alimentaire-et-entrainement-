@@ -57,7 +57,16 @@ Dimanche : Sortie longue 12 km, 300 m D+
 - `6-8` est la plage de répétitions, `+5 kg` la marge de progression, `12 km` la distance de départ.
 - Une séance sans exercice est une course si elle porte une distance, ou si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
 - Une séance prévue est faite quand une séance du même nom est notée dans la semaine.
-- Préremplissage : charge de l'objectif. Les répétitions visées sont en gris dans le champ et ne comptent pas tant qu'elles ne sont pas saisies.
+
+## Tableau de la séance
+
+Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il se remplit pendant la séance.
+
+- La charge de l'objectif est préremplie. Les répétitions visées sont en gris et ne comptent pas tant qu'elles ne sont pas saisies.
+- ✓ note la série comme prévu, un second appui l'efface. Changer une charge la reporte sur les séries suivantes pas encore faites.
+- Une charge inconnue (« ? ») est demandée à l'enregistrement. « PDC » : case vide, poids du corps.
+- Toucher le nom d'un exercice ouvre son détail : renommer, dernière performance, ajouter ou retirer une série.
+- Chaque chiffre est gardé tout de suite dans `suivi.brouillon`. Une séance fermée avant la fin se reprend depuis l'écran Séances.
 
 ## Plan sur plusieurs semaines
 

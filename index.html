@@ -321,13 +321,31 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .liste .ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
 .champ textarea { display: block; width: 100%; min-height: 260px; padding: 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
 .champ textarea[aria-invalid="true"] { border-color: var(--erreur); }
-.exo { padding-top: 20px; border-top: 1px solid var(--trait); }
+.exo { padding: 12px 0; border-top: 1px solid var(--trait); }
+#muscu-exercices { gap: 0; border-bottom: 1px solid var(--trait); }
+#muscu-exercices > * { margin-top: 0; }
 .exo-tete { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 4px; align-items: center; }
-.exo input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--fond); color: var(--encre); font: inherit; font-size: 18px; }
-.exo .exo-nom { font-weight: 600; }
-.serie { display: grid; grid-template-columns: 24px minmax(0, 1fr) 14px minmax(0, 1fr) 44px; gap: 8px; align-items: center; margin-top: 8px; }
-.serie.titres { margin-top: 12px; font-size: 14px; color: var(--encre-2); }
-.serie > span:first-child { font-weight: 700; }
+.exo input { width: 100%; min-height: 44px; border: 1.5px solid var(--trait); border-radius: 8px; background: var(--fond); color: var(--encre); font: inherit; }
+.exo .exo-nom { padding: 8px 12px; font-size: 18px; font-weight: 600; }
+.exo-detail { margin-bottom: 12px; padding: 12px; border-radius: 12px; background: var(--fond-2); }
+/* Une ligne par exercice, une colonne par série. --n : nombre de séries de l'exercice le plus long, pour aligner les colonnes. */
+.exo-grille { display: grid; grid-template-columns: minmax(84px, 1fr) 26px minmax(0, calc(var(--n, 3) * 60px)); gap: 6px; }
+.exo-titre { align-self: start; min-height: 44px; padding: 8px 0 0; border: 0; background: none; color: var(--encre); font: inherit; font-size: 16px; line-height: 1.25; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.exo-titre strong { display: block; text-decoration: underline; text-decoration-color: var(--trait); text-underline-offset: 3px; }
+.exo-prevu { display: block; margin-top: 4px; white-space: pre-line; font-size: 14px; color: var(--encre-2); }
+.exo-unites, .serie { display: grid; grid-template-rows: 40px 44px 44px; gap: 4px; }
+.exo-unites { align-items: center; justify-items: end; font-size: 13px; color: var(--encre-2); }
+.exo-series { display: grid; grid-auto-flow: column; grid-auto-columns: max(46px, calc((100% - (var(--n, 3) - 1) * 4px) / var(--n, 3))); gap: 4px; overflow-x: auto; }
+.serie input { padding: 4px 1px; font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.cocher { border: 1.5px solid var(--trait); border-radius: 8px; padding: 0; background: none; color: var(--encre-2); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cocher:disabled { border-color: transparent; cursor: default; }
+.cocher:disabled i { display: none; }
+.cocher i { font-style: normal; opacity: .55; }
+.serie.faite .cocher { background: var(--barre-seances); border-color: var(--barre-seances); color: #11152a; }
+.serie.faite .cocher i { display: inline; opacity: 1; }
+.serie.faite input { border-color: var(--barre-seances); }
+.serie.faite .reps { font-weight: 700; }
+#muscu-avance { font-size: 15px; color: var(--champ-encre-2); }
 .retirer { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--encre-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
 .exo .lien { color: var(--action); }
 .duree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -337,9 +355,20 @@ dialog::backdrop { background: rgba(10, 14, 32, .6); }
 .plan-nav strong { outline: none; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .liste .suite { grid-column: 1 / -1; white-space: normal; font-size: 14px; font-weight: 600; color: var(--encre); }
-.exo .objectif { margin-top: 6px; font-size: 15px; font-weight: 600; color: var(--encre); }
 .exo input::placeholder { color: var(--encre-2); opacity: .75; }
-.exo-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 8px; }
+.exo-actions { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.exo-actions button:disabled { opacity: .45; cursor: default; }
+.tableau.plan td { padding: 4px 8px 4px 0; }
+.tableau.plan :is(th, td):last-child { padding-right: 0; }
+.tableau.plan:not(.fait) :is(th, td):last-child { text-align: right; }
+.tableau.plan small { display: block; font-size: 13px; color: var(--encre-2); }
+.tableau.plan td + td { font-variant-numeric: tabular-nums; }
+@media (min-width: 350px) { .tableau.plan:not(.fait) td + td { white-space: nowrap; } }
+.tableau.plan strong { overflow-wrap: anywhere; }
+.tableau.plan tr:has(+ .verdict) td { border-bottom: 0; padding-bottom: 0; }
+.tableau.plan .verdict td { padding: 0 0 10px; font-size: 14px; }
+.nom-exo { width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--encre); font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--trait); text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
+.repas > .bouton { margin-top: 14px; }
 /* ===== FIN MODULE : STYLES - SEANCES ===== */
 
 /* ===== DEBUT MODULE : STYLES - BILAN ===== */
@@ -840,24 +869,25 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
 
 <!-- ===== DEBUT MODULE : FENETRE MUSCULATION ===== -->
 <dialog class="plein" id="fen-muscu" aria-labelledby="muscu-titre">
-  <div class="tete"><div class="tete-ligne"><h2 id="muscu-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer id="muscu-fermer"></button></div></div>
+  <div class="tete"><div class="tete-ligne"><h2 id="muscu-titre" tabindex="-1" autofocus></h2><button type="button" class="lien" data-fermer id="muscu-fermer"></button></div><p id="muscu-avance"></p></div>
   <form class="corps pile" id="form-muscu" novalidate>
     <div class="message" id="muscu-brouillon" hidden>
-      <p>Ta saisie en cours a été reprise.</p>
+      <p id="muscu-repris"></p>
       <button type="button" class="bouton second petit" id="muscu-vider">Repartir de zéro</button>
     </div>
     <div class="champ" id="bloc-modele">
       <label for="muscu-modele">Partir d'une séance passée</label>
       <select id="muscu-modele"></select>
     </div>
+    <p class="aide" id="muscu-aide"></p>
+    <div class="pile" id="muscu-exercices"></div>
+    <button type="button" class="bouton second large" id="muscu-ajouter">Ajouter un exercice</button>
+    <datalist id="exercices-connus"></datalist>
+    <p class="sous-titre">Fin de séance</p>
     <div class="grille-2">
       <div class="champ"><label for="muscu-date">Date</label><input type="date" id="muscu-date" aria-describedby="err-muscu-date"><p class="erreur" id="err-muscu-date"></p></div>
       <div class="champ"><label for="muscu-nom">Nom (facultatif)</label><input id="muscu-nom" autocomplete="off" maxlength="80" placeholder="Haut du corps"></div>
     </div>
-    <div class="pile" id="muscu-exercices"></div>
-    <button type="button" class="bouton second large" id="muscu-ajouter">Ajouter un exercice</button>
-    <p class="aide">Laisse la charge vide pour un exercice au poids du corps.</p>
-    <datalist id="exercices-connus"></datalist>
     <div class="champ"><label for="muscu-duree">Durée totale, pauses comprises (min)</label><input id="muscu-duree" inputmode="decimal" autocomplete="off" aria-describedby="err-muscu-duree"><p class="erreur" id="err-muscu-duree"></p></div>
     <fieldset>
       <legend class="legende">Intensité</legend>
@@ -2185,7 +2215,7 @@ function suivisPossibles() {
 /* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
 const $ = (id) => document.getElementById(id);
 /* Espace insécable entre un nombre et son unité, et avant les deux-points. */
-const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±]) /g, '$1\u00a0');
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±«]) /g, '$1\u00a0');
 const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
 function creer(balise, texte, ...enfants) {
   const el = document.createElement(balise);
@@ -2990,6 +3020,9 @@ const ligneSeance = (s) => ({
 const majuscule = (mot) => mot.charAt(0).toUpperCase() + mot.slice(1);
 const ouvrirPrevue = (x) => (x.type === 'course' ? ouvrirCourse(null, x) : ouvrirMuscu(null, x));
 
+/* Séance commencée mais pas encore enregistrée */
+const estEnCours = (x) => { const b = lireBrouillon(); return Boolean(b) && x.type === 'muscu' && b.nom.toLowerCase() === x.nom.toLowerCase(); };
+const nomBouton = (x, verbe = '') => `${estEnCours(x) ? 'Reprendre ' : verbe}${x.nom}`;
 function afficherSeances() {
   const aujourdhui = dateLocale();
   const lundi = lundiDe(aujourdhui);
@@ -3020,16 +3053,17 @@ function afficherSeances() {
   const prevues = etat.programme ? lireProgramme(etat.programme.texte).seances : [];
   const estFaite = (x) => semaine.some((s) => s.type === x.type && s.nom.toLowerCase() === x.nom.toLowerCase());
   const duJour = prevues.filter((x) => jours[x.jour] === aujourdhui && x.type !== 'repos' && !estFaite(x));
+  const enCours = lireBrouillon();
   $('prevu-jour').hidden = !duJour.length;
   $('prevu-jour').replaceChildren(creer('p', "Prévu aujourd'hui"), ...duJour.map((x) => {
-    const b = creer('button', x.nom);
+    const b = creer('button', nomBouton(x));
     b.type = 'button';
     b.className = 'bouton repere-plein';
     b.addEventListener('click', () => ouvrirPrevue(x));
     return b;
   }));
   for (const id of ['nouvelle-muscu', 'nouvelle-course']) {
-    const discret = duJour.length > 0 && !(id === 'nouvelle-muscu' && lireBrouillon());
+    const discret = duJour.length > 0 && !(id === 'nouvelle-muscu' && enCours && !duJour.some(estEnCours));
     $(id).classList.toggle('sur-bleu', discret);
     $(id).classList.toggle('repere-plein', !discret);
   }
@@ -3047,7 +3081,7 @@ function afficherSeances() {
     detail: [majuscule(JOURS_SEMAINE[x.jour]), x.exercices.length ? compter(x.exercices.length, 'exercice', 'exercices') : '', x.note].filter(Boolean).join(', '),
     faire: x.type === 'repos' ? null : () => ouvrirPrevue(x)
   })))] : []));
-  ecrire('nouvelle-muscu', lireBrouillon() ? 'Reprendre la musculation' : 'Musculation');
+  ecrire('nouvelle-muscu', !enCours ? 'Musculation' : enCours.nom ? `Reprendre ${enCours.nom}` : 'Reprendre la musculation');
 
   const toutes = seancesRecentes();
   $('seances-vide').hidden = toutes.length > 0;
@@ -3113,23 +3147,34 @@ function boutonRetirer(nom, action) {
   b.setAttribute('aria-label', nom);
   return b;
 }
-function creerSerie({ reps = '', charge = '', vise = '' } = {}) {
-  const champ = (classe, mode, valeur, nom) => {
+/* Une colonne du tableau : bouton ✓, charge, répétitions. Le gris montre l'objectif : seul ce qui est saisi compte comme fait. */
+function creerSerie({ reps = '', charge = '', vise = '', inconnue = false } = {}) {
+  const champ = (classe, mode, valeur, gris) => {
     const c = creer('input');
     c.className = classe;
     c.inputMode = mode;
+    c.enterKeyHint = 'next';
     c.autocomplete = 'off';
     c.value = valeur;
-    c.setAttribute('aria-label', nom);
+    c.placeholder = gris;
     return c;
   };
-  const ligne = creer('div', '', creer('span'), champ('reps', 'numeric', reps, 'Répétitions'), creer('span', '×'), champ('charge', 'decimal', charge, 'Charge en kg'), boutonRetirer('Retirer cette série', 'retirer-serie'));
-  ligne.className = 'serie';
-  /* Objectif en gris dans le champ : seul ce qui est saisi compte comme fait. */
-  if (vise) { ligne.querySelector('.reps').placeholder = vise; ligne.querySelector('.reps').setAttribute('aria-label', `Répétitions, objectif ${vise}`); }
-  return ligne;
+  const cocher = creer('button', '', creer('span'), creer('i', ' ✓'));
+  cocher.type = 'button';
+  cocher.className = 'cocher';
+  cocher.dataset.action = 'cocher';
+  const colonne = creer('div', '', cocher, champ('charge', 'decimal', charge, inconnue ? '?' : 'PDC'), champ('reps', 'numeric', reps, vise));
+  colonne.className = 'serie';
+  return colonne;
 }
 function creerExercice({ nom = '', series = [{}], prevu = '' } = {}) {
+  const bouton = (texte, action, classe) => {
+    const b = creer('button', texte);
+    b.type = 'button';
+    b.className = classe;
+    b.dataset.action = action;
+    return b;
+  };
   const saisie = creer('input');
   saisie.className = 'exo-nom';
   saisie.setAttribute('list', 'exercices-connus');
@@ -3140,35 +3185,38 @@ function creerExercice({ nom = '', series = [{}], prevu = '' } = {}) {
   saisie.setAttribute('aria-label', "Nom de l'exercice");
   const tete = creer('div', '', saisie, boutonRetirer("Retirer l'exercice", 'retirer-exo'));
   tete.className = 'exo-tete';
-  const cible = creer('p', prevu);
-  cible.className = 'objectif exo-prevu';
-  cible.hidden = !prevu;
   const avant = creer('p');
   avant.className = 'aide exo-avant';
-  const titres = creer('div', '', creer('span'), creer('span', 'Répétitions'), creer('span'), creer('span', 'Charge (kg)'));
-  titres.className = 'serie titres';
-  titres.setAttribute('aria-hidden', 'true');
-  const lignes = creer('div', '', ...series.map(creerSerie));
-  lignes.className = 'exo-series';
+  const actions = creer('div', '', bouton('Ajouter une série', 'ajouter-serie', 'lien'), bouton('Retirer la dernière', 'retirer-serie', 'lien'));
+  actions.className = 'exo-actions';
+  const detail = creer('div', '', tete, avant, actions);
+  detail.className = 'exo-detail';
+  detail.hidden = Boolean(nom);
+  const cible = creer('span', prevu);
+  cible.className = 'exo-prevu';
+  const titre = bouton('', 'detail', 'exo-titre');
+  titre.append(creer('strong'), cible);
+  titre.setAttribute('aria-expanded', String(!nom));
+  const unites = creer('div', '', creer('span'), creer('span', 'kg'), creer('span', 'rép.'));
+  unites.className = 'exo-unites';
+  unites.setAttribute('aria-hidden', 'true');
+  const colonnes = creer('div', '', ...series.map(creerSerie));
+  colonnes.className = 'exo-series';
+  const grille = creer('div', '', titre, unites, colonnes);
+  grille.className = 'exo-grille';
   const erreur = creer('p');
   erreur.className = 'erreur';
-  const ajouter = creer('button', 'Ajouter une série');
-  ajouter.type = 'button';
-  ajouter.className = 'lien';
-  ajouter.dataset.action = 'ajouter-serie';
-  const actions = creer('div', '', ajouter);
-  actions.className = 'exo-actions';
-  if (series.some((x) => x.vise)) {
-    const atteint = creer('button', 'Objectif atteint');
-    atteint.type = 'button';
-    atteint.className = 'bouton second petit';
-    atteint.dataset.action = 'atteint';
-    actions.append(atteint);
-  }
-  const bloc = creer('section', '', tete, cible, avant, titres, lignes, erreur, actions);
+  const bloc = creer('section', '', detail, grille, erreur);
   bloc.className = 'exo';
   bloc.dataset.prevu = prevu;
   return bloc;
+}
+/* Ouvre ou ferme le détail d'un exercice sans faire bouger la ligne touchée */
+function ouvrirDetail(bloc, ouvert) {
+  const titre = bloc.querySelector('.exo-titre'), y = titre.getBoundingClientRect().top;
+  bloc.querySelector('.exo-detail').hidden = !ouvert;
+  titre.setAttribute('aria-expanded', String(ouvert));
+  $('fen-muscu').scrollTop += titre.getBoundingClientRect().top - y;
 }
 
 function lireMuscu() {
@@ -3176,7 +3224,7 @@ function lireMuscu() {
     date: $('muscu-date').value, nom: $('muscu-nom').value.trim(), duree: $('muscu-duree').value.trim(), intensite: $('form-muscu').elements.intensite.value,
     exercices: [...$('muscu-exercices').children].map((bloc) => ({
       nom: bloc.querySelector('.exo-nom').value.trim(), prevu: bloc.dataset.prevu,
-      series: [...bloc.querySelectorAll('.exo-series .serie')].map((l) => ({ reps: l.querySelector('.reps').value.trim(), charge: l.querySelector('.charge').value.trim(), vise: l.querySelector('.reps').placeholder }))
+      series: [...bloc.querySelectorAll('.exo-series .serie')].map((l) => ({ reps: l.querySelector('.reps').value.trim(), charge: l.querySelector('.charge').value.trim(), vise: l.querySelector('.reps').placeholder, inconnue: l.querySelector('.charge').placeholder === '?' }))
     }))
   };
 }
@@ -3184,7 +3232,7 @@ function lireMuscu() {
 /* Saisie -> { seance, erreurs, vides }. Une charge vide vaut 0 : poids du corps. Les lignes entièrement vides sont ignorées.
    « vides » : séries prévues par le plan et laissées sans répétitions, donc non faites. */
 function validerMuscu(brut) {
-  const erreurs = { date: erreurDateSeance(brut.date), exercices: [] };
+  const erreurs = { date: erreurDateSeance(brut.date), exercices: [], rangs: [] };
   const dureeMin = lireNombre(brut.duree);
   erreurs.duree = erreurNombre('dureeMin', dureeMin);
   const noms = nomsExercices();
@@ -3199,8 +3247,8 @@ function validerMuscu(brut) {
     if (!message && !remplies.length) message = 'Remplis au moins une série, ou retire cet exercice.';
     const series = remplies.map((s) => {
       const reps = lireNombre(s.reps), chargeKg = s.charge ? lireNombre(s.charge) : 0;
-      const m = erreurNombre('reps', reps) || erreurNombre('chargeKg', chargeKg);
-      if (m && !message) message = `Série ${s.rang + 1} : ${m}`;
+      const m = erreurNombre('reps', reps) || (s.inconnue && !s.charge ? 'Note la charge, ou 0 pour le poids du corps.' : '') || erreurNombre('chargeKg', chargeKg);
+      if (m && !message) { message = `Série ${s.rang + 1} : ${m}`; erreurs.rangs[i] = s.rang; }
       return { reps, chargeKg };
     });
     if (message) erreurs.exercices[i] = message;
@@ -3209,7 +3257,7 @@ function validerMuscu(brut) {
   const seance = { id: muscuOuverte ? muscuOuverte.id : nouvelId(), date: brut.date, type: 'muscu', nom: brut.nom, dureeMin, met: null, intensite: brut.intensite, exercices };
   /* Un MET venu d'un fichier reste valable tant que l'intensité n'est pas changée. */
   if (muscuOuverte && muscuOuverte.met !== null && muscuOuverte.intensite === brut.intensite) seance.met = muscuOuverte.met;
-  if (vides && !exercices.length) erreurs.rien = 'Note au moins une série : tape tes répétitions, ou touche « Objectif atteint ».';
+  if (vides && !exercices.length) erreurs.rien = 'Note au moins une série : tape tes répétitions, ou touche ✓.';
   return { seance, erreurs, vides, valide: !erreurs.date && !erreurs.duree && !erreurs.rien && !erreurs.exercices.some(Boolean) };
 }
 
@@ -3226,13 +3274,34 @@ function actualiserMuscu(saisie = false) {
   if (!muscuOuverte && saisie) garderBrouillon(brut);
   if (saisie && videsAcceptees) { videsAcceptees = false; ecrire('err-muscu', ''); }
   [...$('muscu-exercices').children].forEach((bloc, i) => {
-    bloc.querySelectorAll('.exo-series .serie').forEach((l, n) => { l.firstChild.textContent = n + 1; });
+    bloc.querySelector('.exo-titre strong').textContent = brut.exercices[i].nom || 'Nouvel exercice';
+    const colonnes = [...bloc.querySelectorAll('.exo-series .serie')];
+    colonnes.forEach((l, n) => {
+      const { reps, vise } = brut.exercices[i].series[n];
+      const faite = !erreurNombre('reps', lireNombre(reps));
+      const cocher = l.querySelector('.cocher');
+      l.classList.toggle('faite', faite);
+      cocher.firstChild.textContent = n + 1;
+      cocher.disabled = !vise;
+      cocher.setAttribute('aria-pressed', String(faite));
+      cocher.setAttribute('aria-label', `Série ${n + 1} faite${vise ? ` comme prévu, ${vise} répétitions` : ''}`);
+      l.querySelector('.charge').setAttribute('aria-label', `Série ${n + 1}, charge en kg`);
+      l.querySelector('.reps').setAttribute('aria-label', `Série ${n + 1}, répétitions${vise ? `, objectif ${vise}` : ''}`);
+    });
+    bloc.querySelector('[data-action=retirer-serie]').disabled = colonnes.length < 2;
     const passe = derniereFois(brut.exercices[i].nom, dateValide(brut.date) ? brut.date : dateLocale(), muscuOuverte && muscuOuverte.id);
     const avant = bloc.querySelector('.exo-avant');
     avant.hidden = !passe;
+    if (!bloc.dataset.prevu) bloc.querySelector('.exo-prevu').textContent = insecable(passe ? `Dernière fois : ${texteSeries(passe.exercice.series)}` : '');
     if (passe) avant.textContent = insecable(`Dernière fois, ${dateCourte(passe.date)} : ${passe.exercice.series.map((s) => (s.chargeKg ? `${s.reps} × ${nombre(s.chargeKg, 2)} kg` : `${s.reps} rép.`)).join(', ')}`);
   });
-  const series = brut.exercices.flatMap((x) => x.series).map((s) => ({ reps: lireNombre(s.reps), chargeKg: s.charge ? lireNombre(s.charge) : 0 }))
+  const toutes = brut.exercices.flatMap((x) => x.series), prevues = toutes.filter((x) => x.vise).length;
+  $('muscu-exercices').style.setProperty('--n', Math.max(3, ...brut.exercices.map((x) => x.series.length)));
+  if (!muscuOuverte) ecrire('muscu-titre', brut.nom || 'Musculation');
+  const faites = $('muscu-exercices').querySelectorAll('.faite').length;
+  ecrire('muscu-avance', prevues ? `${compter(faites, 'série faite', 'séries faites')} sur ${toutes.length}` : compter(faites, 'série notée', 'séries notées'));
+  ecrire('muscu-aide', `${prevues ? 'Touche ✓ si la série est faite comme prévu. Sinon, tape ta charge et tes répétitions.' : 'Laisse la charge vide pour le poids du corps (PDC).'} Touche le nom d'un exercice pour ajouter une série.${muscuOuverte ? '' : ' Tout est gardé au fur et à mesure sur ce téléphone.'}`);
+  const series = toutes.map((s) => ({ reps: lireNombre(s.reps), chargeKg: s.charge ? lireNombre(s.charge) : 0 }))
     .filter((s) => !erreurNombre('reps', s.reps) && !erreurNombre('chargeKg', s.chargeKg));
   const dureeMin = lireNombre(brut.duree);
   const controle = validerMuscu(brut);
@@ -3268,8 +3337,8 @@ function departPrevu(prevue) {
     if (semaine.etat === 'fait') semaine = semaineExercice(plan, prevue, x, ajouterJours(lundi, 7)); /* déjà faite cette semaine : objectif suivant */
     const ecart = texteEcart(semaine);
     return {
-      nom: x.nom, prevu: `Objectif : ${texteSeries(semaine.objectif)}${ecart ? ` (${ecart})` : ''}${x.note ? `. ${majuscule(x.note)}` : ''}`,
-      series: semaine.objectif.map((o) => ({ reps: '', vise: String(o.reps), charge: o.chargeKg ? enSaisie(o.chargeKg) : '' }))
+      nom: x.nom, prevu: [texteSeries(semaine.objectif), ecart, majuscule(x.note)].filter(Boolean).join('\n'),
+      series: semaine.objectif.map((o) => ({ reps: '', vise: String(o.reps), charge: o.chargeKg ? enSaisie(o.chargeKg) : '', inconnue: o.chargeKg === null }))
     };
   });
   return { date, nom: prevue.nom, duree: '', intensite: passee ? passee.intensite : 'classique', exercices };
@@ -3281,9 +3350,14 @@ function ouvrirMuscu(seance = null, prevue = null) {
   muscuOuverte = seance;
   muscuTentee = videsAcceptees = false;
   const brouillon = seance ? null : lireBrouillon();
-  ecrire('muscu-titre', seance ? 'Modifier la séance' : 'Musculation');
+  if (seance) ecrire('muscu-titre', 'Modifier la séance');
   ecrire('muscu-fermer', seance ? 'Annuler' : 'Fermer');
   $('muscu-brouillon').hidden = !brouillon;
+  if (brouillon) {
+    const autre = prevue && brouillon.nom && brouillon.nom.toLowerCase() !== prevue.nom.toLowerCase();
+    ecrire('muscu-repris', autre ? `Ta séance « ${brouillon.nom} » n'est pas encore enregistrée. La voici.` : 'Ta saisie en cours a été reprise.');
+    ecrire('muscu-vider', autre ? `Effacer et commencer ${prevue.nom}` : 'Repartir de zéro');
+  }
   $('muscu-supprimer').hidden = !seance;
   $('exercices-connus').replaceChildren(...[...nomsExercices().values()].map((n) => { const o = creer('option'); o.value = n; return o; }));
   /* Une entrée par séance différente : même nom, ou mêmes exercices si elle n'a pas de nom */
@@ -3309,7 +3383,13 @@ $('muscu-modele').addEventListener('change', () => {
   const s = etat.seances.find((x) => x.id === $('muscu-modele').value);
   if (s) remplirMuscu({ ...lireMuscu(), nom: s.nom, intensite: s.intensite, exercices: versSaisie(s.exercices) });
 });
-$('muscu-vider').addEventListener('click', () => { garderBrouillon(null); $('muscu-brouillon').hidden = true; remplirMuscu(departMuscu()); });
+$('muscu-vider').addEventListener('click', () => {
+  const efface = lireMuscu();
+  garderBrouillon(null);
+  $('muscu-brouillon').hidden = true;
+  remplirMuscu(departMuscu());
+  annoncer('Saisie effacée', { nom: 'Annuler', faire: () => { garderBrouillon(efface); if ($('fen-muscu').open && !muscuOuverte) remplirMuscu(efface); else afficherSeances(); } });
+});
 $('muscu-ajouter').addEventListener('click', () => {
   const bloc = creerExercice();
   $('muscu-exercices').append(bloc);
@@ -3320,25 +3400,42 @@ $('muscu-exercices').addEventListener('click', (evt) => {
   const bouton = evt.target.closest('[data-action]');
   if (!bouton) return;
   const bloc = bouton.closest('.exo');
-  const lignes = bloc.querySelector('.exo-series');
-  if (bouton.dataset.action === 'atteint') {
-    for (const champ of lignes.querySelectorAll('.reps')) if (!champ.value) champ.value = champ.placeholder;
-  } else if (bouton.dataset.action === 'ajouter-serie') {
-    const derniere = lignes.lastElementChild; /* la nouvelle série reprend les valeurs de la précédente */
-    lignes.append(creerSerie(derniere ? { reps: derniere.querySelector('.reps').value, charge: derniere.querySelector('.charge').value } : {}));
-  } else if (bouton.dataset.action === 'retirer-serie') {
-    bouton.closest('.serie').remove();
+  const colonnes = bloc.querySelector('.exo-series');
+  const { action } = bouton.dataset;
+  if (action === 'detail') { ouvrirDetail(bloc, bloc.querySelector('.exo-detail').hidden); return; }
+  if (action === 'cocher') {
+    const reps = bouton.closest('.serie').querySelector('.reps'), charge = bouton.closest('.serie').querySelector('.charge');
+    reps.value = reps.value ? '' : reps.placeholder;
+    if (reps.value && !charge.value && charge.placeholder === '?') charge.focus();
+  } else if (action === 'ajouter-serie') {
+    /* La nouvelle série reprend la précédente. Dans une séance prévue, ses répétitions restent à faire. */
+    const d = lireMuscu().exercices[[...$('muscu-exercices').children].indexOf(bloc)].series.at(-1);
+    colonnes.append(creerSerie(d.vise ? { ...d, reps: '' } : d));
+    colonnes.scrollLeft = colonnes.scrollWidth;
+  } else if (action === 'retirer-serie') {
+    if (colonnes.children.length > 1) colonnes.lastElementChild.remove();
   } else {
     bloc.remove();
   }
   actualiserMuscu(true);
 });
 $('form-muscu').addEventListener('input', (evt) => { if (evt.target !== $('muscu-modele')) actualiserMuscu(true); });
+/* Charge changée : les séries suivantes, pas encore faites et à la même charge, suivent. */
+$('muscu-exercices').addEventListener('focusin', ({ target }) => { if (target.classList.contains('charge')) target.dataset.avant = target.value; });
+$('muscu-exercices').addEventListener('change', ({ target }) => {
+  if (!target.classList.contains('charge')) return;
+  const { avant } = target.dataset;
+  target.dataset.avant = target.value;
+  for (let l = target.closest('.serie').nextElementSibling; l; l = l.nextElementSibling) {
+    if (!l.querySelector('.reps').value && l.querySelector('.charge').value === avant) l.querySelector('.charge').value = target.value;
+  }
+  actualiserMuscu(true);
+});
 /* « Entrée » passe au champ suivant : une séance en cours ne doit pas s'enregistrer par accident. */
 $('form-muscu').addEventListener('keydown', (evt) => {
   if (evt.key !== 'Enter' || evt.target.tagName !== 'INPUT') return;
   evt.preventDefault();
-  const champs = [...$('form-muscu').querySelectorAll('input')];
+  const champs = [...$('form-muscu').querySelectorAll('input')].filter((c) => c.offsetParent);
   const suivant = champs[champs.indexOf(evt.target) + 1];
   if (suivant) suivant.focus();
 });
@@ -3348,7 +3445,10 @@ $('form-muscu').addEventListener('submit', (evt) => {
   muscuTentee = true;
   montrerErreursMuscu({ erreurs, valide });
   if (!valide) {
-    const fautif = erreurs.date ? $('muscu-date') : erreurs.exercices.some(Boolean) ? $('muscu-exercices').children[erreurs.exercices.findIndex(Boolean)].querySelector('input') : $('muscu-duree');
+    const i = erreurs.exercices.findIndex(Boolean);
+    const bloc = $('muscu-exercices').children[i];
+    if (bloc && !bloc.querySelector('.exo-nom').value.trim()) ouvrirDetail(bloc, true);
+    const fautif = bloc ? (bloc.querySelector('.exo-nom').value.trim() ? bloc.querySelectorAll('.serie')[erreurs.rangs[i] || 0].querySelector('.reps') : bloc.querySelector('.exo-nom')) : erreurs.date ? $('muscu-date') : $('muscu-duree');
     if (!erreurs.rien) fautif.focus();
     return;
   }
@@ -3373,14 +3473,15 @@ $('fen-muscu').addEventListener('close', () => { if (!$('ecran-seances').hidden)
 function apercuProgramme() {
   const { seances } = lireProgramme($('programme-texte').value);
   $('programme-apercu').replaceChildren(...(seances.length ? seances : []).map((x) => {
-    const lignes = x.exercices.map((e) => creer('li', '', creer('strong', '', e.nom, creer('span', '')), creer('p', texteReglage(e))));
-    const liste = creer('ol', '', ...lignes);
-    liste.className = 'etapes';
+    const tableau = creerTableau(['Exercice', 'Séries', 'Charge', 'Marge'], x.exercices.map((e) => {
+      const r = reglageExercice(e), charge = morceauxSeries([{ reps: 0, chargeKg: e.chargeKg }]).charge;
+      return [enDeux(creer('strong', e.nom), e.note), enDeux(`${r.series} × ${r.min === r.max ? r.min : `${r.min}-${r.max}`}`, r.propose ? 'proposé' : ''), enDeux(charge, e.disques), `+${nombre(r.pas(e.chargeKg), 2)} kg`];
+    }));
     const titre = creer('p', `${majuscule(JOURS_SEMAINE[x.jour])} : ${x.nom || 'sans nom'}${{ course: ' (course)', repos: '', muscu: ' (musculation)' }[x.type]}`);
     titre.className = 'sous-titre';
     titre.style.margin = '18px 0 6px';
     const depart = x.type === 'course' && x.distanceKm !== null ? [creer('p', `Départ : ${texteCourse({ km: x.distanceKm, dplus: x.deniveleM })}`)] : [];
-    return creer('div', '', titre, ...(x.note ? [creer('p', x.note)] : []), ...depart, ...(lignes.length ? [liste] : []));
+    return creer('div', '', titre, ...(x.note ? [creer('p', x.note)] : []), ...depart, ...(x.exercices.length ? [tableau] : []));
   }));
 }
 $('programme-ouvrir').addEventListener('click', () => {
@@ -3426,11 +3527,42 @@ function texteSeries(l) {
   return chargeKg === null ? `${reps}, charge à trouver` : chargeKg === 0 ? `${reps} au poids du corps` : `${reps} à ${charge(chargeKg)}`;
 }
 const texteCourse = (o) => `${nombre(o.km, 1)} km${o.dplus ? `, ${nombre(o.dplus)} m D+` : ''}`;
-/* Réglages lus dans le programme, ou proposés quand il ne les donne pas */
-function texteReglage(x) {
-  const r = reglageExercice(x), pas = r.pas(x.chargeKg);
-  const charge = x.chargeKg === null ? 'charge à trouver' : x.chargeKg === 0 ? 'poids du corps' : `${nombre(x.chargeKg, 2)} kg${x.disques ? ` (${x.disques})` : ''}`;
-  return [`${r.series} × ${r.min} à ${r.max}${r.propose ? ' (proposé)' : ''}`, charge, `marge +${nombre(pas, 2)} kg`, x.note].filter(Boolean).join(', ');
+/* Les mêmes séries en deux morceaux, pour les colonnes d'un tableau */
+function morceauxSeries(l) {
+  const charges = [...new Set(l.map((x) => x.chargeKg))];
+  const [c] = charges;
+  return {
+    series: new Set(l.map((x) => x.reps)).size === 1 ? `${l.length} × ${l[0].reps}` : l.map((x) => x.reps).join(', '),
+    charge: charges.length > 1 ? `${l.map((x) => nombre(x.chargeKg || 0, 2)).join(' / ')} kg` : c === null ? 'à trouver' : c === 0 ? 'PDC' : `${nombre(c, 2)} kg`
+  };
+}
+const enDeux = (haut, bas) => creer('div', '', haut instanceof Node ? haut : creer('span', haut), ...(bas ? [creer('small', bas)] : []));
+function creerTableau(titres, lignes, classe = '') {
+  const t = creer('table', '', ...lignesTableau(titres, lignes));
+  t.className = `tableau plan ${classe}`.trim();
+  return t;
+}
+/* Tableau d'une séance pour une semaine : objectif à venir, ou prévu face au fait */
+function tableauSeance(s, semaines) {
+  if (semaines.every((w) => w.etat === 'manque')) return creer('p', 'Pas notée. Ses objectifs ont été reportés.');
+  const nom = (x) => {
+    const b = creer('button', x.nom);
+    b.type = 'button';
+    b.className = 'nom-exo';
+    b.addEventListener('click', () => ouvrirReglage(s, x));
+    return b;
+  };
+  const cellule = (l) => { const m = morceauxSeries(l); return enDeux(m.series, m.charge); };
+  if (!semaines.some((w) => w.etat === 'fait')) {
+    return creerTableau(['Exercice', 'Séries', 'Charge', 'Évolution'], semaines.map((w, i) => {
+      const m = morceauxSeries(w.objectif);
+      return [enDeux(nom(s.exercices[i]), w.pause && w.premiere ? 'Reprise après une pause' : ''), m.series, m.charge, texteEcart(w)];
+    }));
+  }
+  return creerTableau(['Exercice', 'Prévu', 'Fait'], semaines.flatMap((w, i) => [
+    [nom(s.exercices[i]), w.etat === 'fait' ? (w.avant ? cellule(w.avant) : '–') : w.objectif ? cellule(w.objectif) : '–', w.etat === 'fait' ? cellule(w.fait) : 'Pas noté'],
+    ...(w.etat === 'fait' ? [{ large: phraseVerdict(w, w.r) }] : [])
+  ]), 'fait');
 }
 /* Changement par rapport à la fois précédente */
 function texteEcart({ etat: situation, avant, objectif, allegee, premiere, refaire }) {
@@ -3499,24 +3631,27 @@ function afficherPlan() {
           : w.objectif ? { nom: texteCourse(w.objectif), droite: texteEcart(w), detail: w.premiere ? phraseLimite(w) : '' }
             : { nom: 'Distance à fixer', detail: 'Note une première sortie, ou écris « 8 km » après son nom dans le programme.' });
     }
-    for (const x of s.exercices) {
-      const w = semaineExercice(plan, s, x, planLundi);
-      if (w.etat === 'fait') { faite = true; lignes.push({ nom: x.nom, detail: `Fait : ${texteSeries(w.fait)}`, suite: phraseVerdict(w, w.r), regler: x }); }
-      else if (w.etat === 'manque') lignes.push({ nom: x.nom, detail: 'Pas noté, objectif reporté' });
-      else lignes.push({ nom: x.nom, droite: texteEcart(w), detail: `${texteSeries(w.objectif)}${w.pause && w.premiere ? '. Reprise après une pause' : ''}`, regler: x });
-    }
+    const semaines = s.exercices.map((x) => semaineExercice(plan, s, x, planLundi));
+    if (semaines.some((w) => w.etat === 'fait')) faite = true;
     if (s.type === 'muscu' && !s.exercices.length) lignes.push({ nom: 'Séance libre', detail: 'Ajoute ses exercices dans le programme.' });
     if (faite) faites++;
-    const liste = creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.droite || '', detail: l.detail || '', faire: l.regler ? () => ouvrirReglage(s, l.regler) : null })));
-    [...liste.children].forEach((li, i) => { if (!lignes[i].suite) return; const suite = creer('span', lignes[i].suite); suite.className = 'suite'; (li.querySelector('button, .ligne') || li).append(suite); });
+    const liste = semaines.length ? tableauSeance(s, semaines) : creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.droite || '', detail: l.detail || '', faire: null })));
+    if (!semaines.length) [...liste.children].forEach((li, i) => { if (!lignes[i].suite) return; const suite = creer('span', lignes[i].suite); suite.className = 'suite'; (li.querySelector('button, .ligne') || li).append(suite); });
     const bloc = creer('section', '', creer('h2', s.nom, creer('span', faite ? 'Fait' : majuscule(JOURS_SEMAINE[s.jour]))), ...(s.note ? [creer('p', majuscule(s.note))] : []), liste);
     if (s.note) bloc.children[1].className = 'discret';
+    if (planLundi === courante && !faite) {
+      const noter = creer('button', nomBouton(s, 'Noter '));
+      noter.type = 'button';
+      noter.className = `bouton large${ajouterJours(courante, s.jour) === aujourdhui ? '' : ' second'}`;
+      noter.addEventListener('click', () => { $('fen-plan').close(); ouvrirPrevue(s); });
+      bloc.append(noter);
+    }
     bloc.className = 'repas';
     return bloc;
   });
   ecrire('plan-aide', planLundi < courante ? `Semaine passée : ${compter(faites, 'séance notée', 'séances notées')}.`
     : allegee ? 'Semaine allégée : environ moitié des séries, en bas de la plage, et 60 % des distances. La progression reprend ensuite où elle en était.'
-      : planLundi === courante ? 'Semaine en cours. Touche un exercice pour régler ses séries, ses répétitions, sa charge ou sa marge.'
+      : planLundi === courante ? "Semaine en cours. « Noter » ouvre le tableau à remplir pendant la séance. Touche le nom d'un exercice pour changer ses réglages."
         : 'Prévision si chaque objectif est atteint. Elle se recalcule à chaque séance notée.');
   $('plan-seances').replaceChildren(...blocs);
   $('plan-cycle').value = plan.semaines;
@@ -3900,9 +4035,20 @@ function dessiner(id, { elements, resume, format, axe, inverse = false, referenc
     montrer(actif === null ? elements.length - 1 : Math.max(0, Math.min(elements.length - 1, actif + (evt.key === 'ArrowLeft' ? -1 : 1))));
   };
 }
+/* Une cellule est un texte ou un élément ; une ligne { large } occupe toute la largeur. */
+function lignesTableau(titres, lignes) {
+  const cellule = (balise, c) => (c instanceof Node ? creer('td', '', c) : creer(balise, c));
+  const rangee = (balise, l) => {
+    if (Array.isArray(l)) return creer('tr', '', ...l.map((c) => cellule(balise, c)));
+    const seule = cellule(balise, l.large), tr = creer('tr', '', seule);
+    seule.colSpan = titres.length;
+    tr.className = 'verdict';
+    return tr;
+  };
+  return [creer('thead', '', rangee('th', titres)), creer('tbody', '', ...lignes.map((l) => rangee('td', l)))];
+}
 function remplirTableau(id, titres, lignes) {
-  const rangee = (balise, cellules) => creer('tr', '', ...cellules.map((c) => (c instanceof Node ? creer('td', '', c) : creer(balise, c))));
-  $(id).replaceChildren(creer('thead', '', rangee('th', titres)), creer('tbody', '', ...lignes.map((l) => rangee('td', l))));
+  $(id).replaceChildren(...lignesTableau(titres, lignes));
 }
 /* ===== FIN MODULE : GRAPHIQUES ===== */
 

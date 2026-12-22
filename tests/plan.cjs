@@ -97,12 +97,12 @@ const [S1, S4, S5, S6, S7] = ['2026-11-30', '2026-12-21', '2026-12-28', '2027-01
   if (captures) await q.screenshot({ path: captures + '/50-plan.png' });
   await q.click('#fen-plan [data-fermer]');
   await q.click('#prevu-jour button');
-  verifier('Objectif rappelé dans la séance', 'Objectif : 3 × 8 à 85 kg (+1 rép.)', court(await q.textContent('#muscu-exercices .exo-prevu')));
+  verifier('Objectif rappelé dans la séance', '3 × 8 à 85 kg +1 rép.', court(await q.textContent('#muscu-exercices .exo-prevu')).replace('\n', ' '));
   if (captures) await q.screenshot({ path: captures + '/51-seance.png' });
   await q.fill('#muscu-duree', '60');
   await q.click('#form-muscu button[type=submit]');
-  verifier('Rien de saisi : refus', ['Note au moins une série : tape tes répétitions, ou touche « Objectif atteint ».', 8], [await texte(q, 'err-muscu'), (await etatDe(q)).seances.length]);
-  for (const b of await q.$$('[data-action=atteint]')) await b.click();
+  verifier('Rien de saisi : refus', ['Note au moins une série : tape tes répétitions, ou touche ✓.', 8], [await texte(q, 'err-muscu'), (await etatDe(q)).seances.length]);
+  for (const b of await q.$$('#muscu-exercices .cocher')) await b.click();
   await q.click('#form-muscu button[type=submit]');
   verifier('Message après la séance', true, (await texte(q, 'annonce')).includes('Prochaine fois : 1 charge en hausse, 1 exercice à +1 rép.'));
   verifier('Semaine 5 : squat 6 à 90, crunch 11 à 17', [[90, '6-6-6', '+5 kg'], [17, '11-11-11', '+1 rép.']], [await vise(q, 'Force A', 'Squat', S5), await vise(q, 'Force A', 'Crunch', S5)]);
@@ -111,7 +111,7 @@ const [S1, S4, S5, S6, S7] = ['2026-11-30', '2026-12-21', '2026-12-28', '2027-01
   await q.click('#form-muscu button[type=submit]');
   verifier('Séance corrigée à 8, 8, 5 : la semaine 5 garde 85 kg', [85, '8-8-6', 'à refaire'], await vise(q, 'Force A', 'Squat', S5));
   await q.click('#plan-ouvrir');
-  verifier('Le plan l\'explique', true, (await texte(q, 'plan-seances')).includes('Fait : 8, 8, 5 à 85 kgSous 6 répétitions. Ensuite : même charge.'));
+  verifier('Le plan l\'explique', true, (await texte(q, 'plan-seances')).includes('Squat3 × 885 kg8, 8, 585 kgSous 6 répétitions. Ensuite : même charge.'));
   await q.click('#plan-avant');
   verifier('Semaine 3 : quatre séances faites, dont une course sans mot-clé reconnue à sa distance', ['Semaine passée : 4 séances notées.', true], [await texte(q, 'plan-aide'), (await texte(q, 'plan-seances')).includes('Grand tourFait12,5 km, 250 m D+ en 1:15:00Distance tenue. Ensuite : 13 km, 260 m D+.')]);
   await q.click('#plan-apres');
@@ -165,11 +165,48 @@ const [S1, S4, S5, S6, S7] = ['2026-11-30', '2026-12-21', '2026-12-28', '2027-01
   const refus = (changements) => p.evaluate((x) => { try { verifierEtat(x); return 'accepté'; } catch (err) { return err.message; } }, etat([], { ...PLAN, ...changements }));
   verifier('Import : plan valide accepté, cycle de 7 semaines ou date fausse refusés', ['accepté', 'Les réglages du plan sont invalides.', 'Les réglages du plan sont invalides.'], [await refus({}), await refus({ semaines: 7 }), await refus({ bases: { x: 'hier' } })]);
 
-  /* ---------- 7. Affichage ---------- */
+  /* ---------- 7. Tableau rempli pendant la séance ---------- */
+  const t = await ouvrir(etat([], { ...PLAN, texte: 'Mardi : Force A\nSquat : 3 × 6-8 à 80 kg\nTirage : 4 × 10-12\nVendredi : Force B\nPresse : 60 kg' }));
+  const colonne = (n, rang) => `#muscu-exercices .exo:nth-child(${n}) .serie:nth-child(${rang})`;
+  const ligne = (n, classe) => t.$$eval(`#muscu-exercices .exo:nth-child(${n}) .${classe}`, (l) => l.map((x) => x.value).join('|'));
+  await t.click('#plan-ouvrir');
+  await t.click('#plan-seances button:has-text("Noter Force A")');
+  verifier('« Noter » ouvre le tableau de la séance', ['Force A', '0 série faite sur 7', false], [await texte(t, 'muscu-titre'), await texte(t, 'muscu-avance'), await t.isVisible('#fen-plan')]);
+  await t.click(colonne(1, 1) + ' .cocher');
+  verifier('✓ : la série est faite comme prévu', ['6||', '80|80|80', '1 série faite sur 7'], [await ligne(1, 'reps'), await ligne(1, 'charge'), await texte(t, 'muscu-avance')]);
+  await t.click(colonne(1, 1) + ' .cocher');
+  verifier('Second appui : la série redevient à faire', ['||', 'false'], [await ligne(1, 'reps'), await t.getAttribute(colonne(1, 1) + ' .cocher', 'aria-pressed')]);
+  await t.click(colonne(1, 1) + ' .cocher');
+  await t.fill(colonne(1, 2) + ' .charge', '77,5'); await t.fill(colonne(1, 2) + ' .reps', '7');
+  verifier('Charge changée en série 2 : la série 3 suit, la série 1 déjà faite ne bouge pas', ['80|77,5|77,5', '6|7|'], [await ligne(1, 'charge'), await ligne(1, 'reps')]);
+  await t.click('#muscu-exercices .exo:nth-child(1) .exo-titre'); await t.click('#muscu-exercices .exo:nth-child(1) [data-action=ajouter-serie]');
+  verifier('Série ajoutée : même charge, répétitions à faire', ['80|77,5|77,5|77,5', '6|7||', '6'], [await ligne(1, 'charge'), await ligne(1, 'reps'), await t.getAttribute(colonne(1, 4) + ' .reps', 'placeholder')]);
+  await t.click('#muscu-exercices .exo:nth-child(1) [data-action=retirer-serie]');
+  await t.reload(); await t.click('[data-partie=seances]');
+  verifier('Application fermée en pleine séance : bouton de reprise', 'Reprendre Force A', court(await t.textContent('#prevu-jour button')));
+  await t.click('#prevu-jour button');
+  verifier('... tout est encore là', ['80|77,5|77,5', '6|7|', '2 séries faites sur 7'], [await ligne(1, 'charge'), await ligne(1, 'reps'), await texte(t, 'muscu-avance')]);
+  await t.click(colonne(2, 1) + ' .cocher'); await t.fill('#muscu-duree', '60'); await t.click('#form-muscu button[type=submit]');
+  verifier('Charge inconnue laissée vide : demandée, jamais comptée comme poids du corps', ['Série 1 : Note la charge, ou 0 pour le poids du corps.', 0], [court(await t.textContent('#muscu-exercices .exo:nth-child(2) .erreur')), (await etatDe(t)).seances.length]);
+  await t.fill(colonne(2, 1) + ' .charge', '45'); await t.press(colonne(2, 1) + ' .charge', 'Tab');
+  verifier('Charge trouvée : reprise dans les séries suivantes', '45|45|45|45', await ligne(2, 'charge'));
+  await t.click('#fen-muscu [data-fermer]');
+  await t.click('#programme-liste button:has-text("Force B")');
+  verifier('Autre séance ouverte : la première n\'est pas perdue', ['Ta séance « Force A » n\'est pas encore enregistrée. La voici.', 'Effacer et commencer Force B'], [await texte(t, 'muscu-repris'), await texte(t, 'muscu-vider')]);
+  await t.click('#muscu-vider');
+  const apres = await texte(t, 'muscu-titre');
+  await t.click('#annonce button');
+  verifier('Effacement annulable', ['Force B', 'Force A', '6|7|'], [apres, await texte(t, 'muscu-titre'), await ligne(1, 'reps')]);
+  await t.click('#form-muscu button[type=submit]'); await t.click('#form-muscu button[type=submit]');
+  verifier('Séance enregistrée : ce qui a été fait, série par série', [[[6, 80], [7, 77.5]], [[10, 45]]], (await etatDe(t)).seances[0].exercices.map((x) => x.series.map((v) => [v.reps, v.chargeKg])));
+  await t.click('#plan-ouvrir');
+  verifier('Le plan met le prévu face au fait', true, (await texte(t, 'plan-seances')).includes('ExercicePrévuFaitSquat3 × 680 kg6, 780 / 77,5 kgSéries manquantes. Ensuite : même objectif.'));
+
+  /* ---------- 8. Affichage ---------- */
   const lourd = etat(TROIS_SEMAINES, { ...PLAN, texte: TEXTE.replace('Crunch : 15 kg', 'Crunch : 15 kg\nÉlévations latérales <b>penchées</b> aux haltères : 4 × 12-15 à 12,5 kg, +1,25 kg, superset avec le développé') });
   await Promise.all([[320, 'light'], [390, 'dark'], [720, 'light']].map(async ([largeur, theme]) => {
     const x = await ouvrir(lourd, { viewport: { width: largeur, height: 844 }, colorScheme: theme });
-    const deborde = () => x.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth) + [...document.querySelectorAll('dialog[open], dialog[open] :is(.bouton, button, h2, strong, small, .suite, select, input:not(.exo-nom), .objectif), #ecran-seances :is(.bouton, p)')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1).length);
+    const deborde = () => x.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth) + [...document.querySelectorAll('dialog[open], dialog[open] :is(.bouton, button, h2, strong, small, .suite, select, input:not(.exo-nom), .exo-titre, td), #ecran-seances :is(.bouton, p)')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 1).length);
     const releve = [await deborde()];
     await x.click('#plan-ouvrir'); releve.push(await deborde());
     if (captures) await x.screenshot({ path: `${captures}/52-plan-${largeur}-${theme}.png` });
@@ -178,6 +215,12 @@ const [S1, S4, S5, S6, S7] = ['2026-11-30', '2026-12-21', '2026-12-28', '2027-01
     await x.click('#plan-apres'); await x.click('#plan-seances button:has-text("Élévations")'); releve.push(await deborde());
     if (captures) await x.screenshot({ path: `${captures}/54-reglage-${largeur}-${theme}.png` });
     await x.click('#fen-exercice [data-fermer]'); await x.click('#fen-plan [data-fermer]'); await x.click('#prevu-jour button'); releve.push(await deborde());
+    const cotes = await x.evaluate(() => {
+      const b = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect());
+      const colonnes = [...document.querySelectorAll('#muscu-exercices .exo')].map((e) => Math.round(e.querySelector('.serie:nth-child(2)').getBoundingClientRect().left));
+      return [new Set(colonnes).size, b('.serie input').every((r) => r.width >= 44 && r.height >= 44), b('.cocher').every((r) => r.width >= 44 && r.height >= 40)];
+    });
+    verifier(`Largeur ${largeur} px : colonnes alignées d'un exercice à l'autre, cases assez grandes au doigt`, [1, true, true], cotes);
     verifier(`Largeur ${largeur} px : débordements (séances, plan, semaine passée, réglage, saisie)`, [0, 0, 0, 0, 0], releve);
   }));
   verifier('Erreurs JavaScript sur tous les parcours', [], pages.flatMap((x) => x.erreurs));
