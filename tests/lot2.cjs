@@ -96,8 +96,8 @@ const ETAT = {
   verifier('Rechargement : journal conservé', captures ? 1 : 2, (await etatDe(p)).journal.length);
   await p.click('#jour-apres');
   verifier('Demain : jour vide', ['Demain', '2 422'], [await texte(p, 'jour-nom'), await texte(p, 'reste-kcal')]);
-  verifier('... le repas de la veille peut être repris', 'Reprendre la veille (78 kcal)', court(await p.textContent('#repas section:nth-child(4) .bouton')));
-  await p.click('#repas section:nth-child(4) .bouton');
+  verifier('... le repas de la veille peut être repris', 'Comme la veille · 78 kcal', court(await p.textContent('#repas section:nth-child(4) .raccourcis .bouton:last-child')));
+  await p.click('#repas section:nth-child(4) .raccourcis .bouton:last-child');
   verifier('... repris', '2 344', await texte(p, 'reste-kcal'));
   verifier('État enregistré : passe le contrôle d\'import', 'ok', await f(() => { try { verifierEtat(JSON.parse(localStorage.getItem('suivi.etat'))); return 'ok'; } catch (e) { return e.message; } }));
 

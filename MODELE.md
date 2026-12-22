@@ -11,7 +11,7 @@
 
 | Liste | Champs | Lot |
 |---|---|---|
-| racine | `application`, `version` (schéma : 2), `reglages.dernierExport` | 1 |
+| racine | `application`, `version` (schéma : 2), `reglages.dernierExport`, `reglages.exclus` (facultatif dans une ancienne sauvegarde) | 1 |
 | `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien` ; affichés « Perte de graisse », « Prise de masse », « Prise de muscle et perte de graisse », « Maintien »), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
@@ -134,11 +134,22 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Données | Export et import JSON, import CSV des séances, méthode et sources | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
+| Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
 | Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
 | Plan (fenêtre de Séances) | Une semaine par page : objectif et variation par exercice, réalisé des semaines passées, prévision des suivantes ; réglages du cycle et de chaque exercice | Plan |
 | Bilan | Mangé, dépensé et reste du jour ; pesées et moyenne sur 7 jours ; recalage ; progression des charges, des allures et des totaux par semaine | 4 |
 
 Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
+
+## Idées de repas
+
+- **Part de chaque repas** : 25 % petit-déjeuner, 35 % déjeuner, 30 % dîner, 10 % collations. C'est un choix de l'application. Ce qui reste est partagé entre les repas à venir, dans ces proportions.
+- **Repas à venir** : pas encore passé (11 h pour le petit-déjeuner, 15 h pour le déjeuner) et moins d'un tiers de sa part noté. Une part sous 100 kcal revient aux autres repas. Tout est pris : le reste va aux collations.
+- **Plafonds** : 50 % de la cible pour un repas, 25 % pour une collation.
+- **Quantités** : toutes les combinaisons de portions sont essayées. Priorité aux calories (7 % près), puis aux protéines, puis aux lipides. Valeurs de la table Ciqual, par code.
+- **Ordre** : meilleures quantités d'abord, avec une variation par jour. Un aliment principal mangé la veille ou le jour même recule.
+- **Exclusions** : `reglages.exclus`, parmi viande, porc, poisson, oeuf, lait, gluten, coque, soja. Elles portent sur les ingrédients, pas sur les traces.
+- **Repas déjà notés** : au même moment de la journée, à 10 % près. Les exclusions n'y reconnaissent que les aliments des idées : un produit scanné ou saisi à la main passe toujours.
 
 ## Règles d'affichage
 

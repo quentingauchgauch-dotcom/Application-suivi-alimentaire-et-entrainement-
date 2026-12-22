@@ -287,6 +287,23 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .liste .leger, .tete-bloc > .leger { font-weight: 400; color: var(--encre-2); }
 .liste small { grid-column: 1 / -1; font-size: 14px; color: var(--encre-2); }
 .bouton.petit { min-height: 44px; padding: 8px 16px; font-size: 15px; }
+.raccourcis { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+.raccourcis .bouton { padding-inline: 10px; }
+@media (max-width: 379px) { .raccourcis .bouton { font-size: 14px; } }
+.viser { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px; text-align: center; }
+.viser strong { display: block; font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+.viser span { font-size: 15px; color: var(--encre-2); }
+.viser .rond:disabled { opacity: .35; cursor: default; }
+.idee { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--trait); }
+.idees { list-style: none; margin: 0; padding: 0; }
+.idee:last-child { border-bottom: 0; }
+.idee strong { font-size: 17px; line-height: 1.3; }
+.idee > span { justify-self: end; font-weight: 600; white-space: nowrap; }
+.idee p { grid-column: 1 / -1; line-height: 1.45; }
+.idee small { grid-column: 1; align-self: center; font-size: 14px; color: var(--encre-2); }
+.idee .bouton { align-self: center; }
+#fen-idees details .choix { margin-top: 10px; }
+#fen-idees .choix label { grid-template-columns: 22px minmax(0, 1fr); line-height: 1.25; }
 /* ===== FIN MODULE : STYLES - JOURNAL ===== */
 
 /* ===== DEBUT MODULE : STYLES - FENETRES ===== */
@@ -800,6 +817,7 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
         <dt>Recalage</dt><dd>Pesées comparées à la prévision sur 28 jours. Un jour compte si le journal atteint la moitié du métabolisme de base.</dd>
         <dt>Charge maximale</dt><dd>Formule d'Epley, peu fiable au-delà de 12 répétitions.</dd>
         <dt>Plan</dt><dd>Toutes les séries au maximum : charge en hausse. Semaine allégée : moitié des séries, 60&nbsp;% des distances. Course : au plus 10&nbsp;% au-delà de la plus longue des 30 derniers jours (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110" target="_blank" rel="noopener">Frandsen, 2025</a>).</dd>
+        <dt>Idées de repas</dt><dd>Ce qui reste est réparti entre les repas à venir : 25&nbsp;% au petit-déjeuner, 35&nbsp;% au déjeuner, 30&nbsp;% au dîner, 10&nbsp;% en collations. Les quantités sont calculées avec Ciqual, à 7&nbsp;% près.</dd>
         <dt>Aliments</dt><dd>Anses, table Ciqual 2025 (Licence Ouverte), pour 100 g comestibles. <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licence ODbL), base collaborative à comparer avec l'étiquette : le mot ou le code cherché est envoyé à leur site.</dd>
       </dl>
     </details>
@@ -825,6 +843,29 @@ details summary { min-height: 44px; padding: 10px 0; font-weight: 600; color: va
   </div>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE RECHERCHE D'ALIMENTS ===== -->
+
+<!-- ===== DEBUT MODULE : FENETRE IDEES ===== -->
+<dialog class="plein" id="fen-idees" aria-labelledby="idees-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="idees-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
+  <div class="corps pile">
+    <div class="viser">
+      <button type="button" class="rond" id="idees-moins" aria-label="50 kcal de moins">−</button>
+      <p role="status"><strong id="idees-kcal"></strong><span id="idees-prot"></span></p>
+      <button type="button" class="rond" id="idees-plus" aria-label="50 kcal de plus">+</button>
+    </div>
+    <div id="idees-ciqual"></div>
+    <div id="idees-passees"></div>
+    <details>
+      <summary id="idees-exclure"></summary>
+      <fieldset>
+        <legend class="lisible-seul-lecteur">Aliments à exclure</legend>
+        <div class="choix deux" id="idees-exclus"></div>
+      </fieldset>
+      <p class="aide">Allergie : vérifie aussi chaque étiquette.</p>
+    </details>
+  </div>
+</dialog>
+<!-- ===== FIN MODULE : FENETRE IDEES ===== -->
 
 <!-- ===== DEBUT MODULE : FENETRE QUANTITE ===== -->
 <dialog class="feuille" id="fen-quantite" aria-labelledby="quantite-nom">
@@ -1070,11 +1111,14 @@ const NIVEAUX_ACTIVITE = [
 /* Lot 2 : journal alimentaire */
 const NUTRIMENTS = ['kcal', 'protG', 'glucG', 'lipG'];
 const REPAS = {
-  'petit-dejeuner': { nom: 'Petit-déjeuner', au: 'au petit-déjeuner' },
-  dejeuner: { nom: 'Déjeuner', au: 'au déjeuner' },
-  diner: { nom: 'Dîner', au: 'au dîner' },
-  collation: { nom: 'Collations', au: 'aux collations' }
+  'petit-dejeuner': { nom: 'Petit-déjeuner', au: 'au petit-déjeuner', part: 0.25, plafond: 0.5, avantH: 11, idees: 'matin' },
+  dejeuner: { nom: 'Déjeuner', au: 'au déjeuner', part: 0.35, plafond: 0.5, avantH: 15, idees: 'repas' },
+  diner: { nom: 'Dîner', au: 'au dîner', part: 0.30, plafond: 0.5, avantH: 24, idees: 'repas' },
+  collation: { nom: 'Collations', au: 'aux collations', part: 0.10, plafond: 0.25, avantH: 24, idees: 'encas' }
 };
+/* part : portion habituelle de la cible. plafond : le plus que les idées proposent en une fois. avantH : heure à laquelle un repas non noté est considéré comme sauté. */
+const IDEE_MIN_KCAL = 100;
+const IDEES_PAR_PAGE = 3;
 const SOURCES = { ciqual: 'Ciqual 2025', off: 'Open Food Facts', saisie: 'Saisie personnelle' };
 const JOURS_A_VENIR = 7;
 const SANS_NOM = 'Produit sans nom';
@@ -1362,11 +1406,166 @@ function alimentCiqual([code, nom, ...valeurs]) {
   return { id: 'ciqual:' + code, nom, marque: '', unite: 'g', pour100, mentions, portion: null, code: null, source: { type: 'ciqual', ref: code } };
 }
 let indexCiqual = null;
-function chercherCiqual(texte) {
+function tableCiqual() {
   if (!indexCiqual) indexCiqual = JSON.parse($('table-ciqual').textContent).map((ligne) => ({ ligne, nom: ligne[1], mots: decouper(ligne[1]) }));
-  return chercherDans(indexCiqual, texte).map((x) => alimentCiqual(x.ligne));
+  return indexCiqual;
 }
+const chercherCiqual = (texte) => chercherDans(tableCiqual(), texte).map((x) => alimentCiqual(x.ligne));
 /* ===== FIN MODULE : TABLE CIQUAL ET RECHERCHE LOCALE ===== */
+
+/* ===== DEBUT MODULE : IDEES DE REPAS ===== */
+/* Les associations et les portions sont des choix de l'application. Toutes les valeurs nutritionnelles viennent de la table Ciqual, par code. */
+const EXCLUSIONS = {
+  viande: 'Viande', porc: 'Porc', poisson: 'Poisson, fruits de mer', oeuf: 'Œufs', lait: 'Lait', gluten: 'Gluten', coque: 'Arachide, fruits à coque', soja: 'Soja'
+};
+/* code Ciqual : [nom court, minimum g, maximum g, pas g, exclusions]. Les poids sont ceux de l'aliment cuit quand le nom le dit. */
+const ALIMENTS_IDEES = {
+  32140: ["flocons d'avoine", 30, 120, 10, 'gluten'], 32113: ['muesli', 30, 100, 10, 'gluten coque lait'],
+  7110: ['pain complet', 40, 160, 20, 'gluten'], 7001: ['baguette', 40, 160, 20, 'gluten'], 7352: ['galettes de riz soufflé', 20, 60, 10, ''],
+  9104: ['riz cuit', 80, 360, 20, ''], 9811: ['pâtes cuites', 80, 360, 20, 'gluten'], 9683: ['semoule cuite', 80, 360, 20, 'gluten'], 9341: ['quinoa cuit', 80, 320, 20, ''],
+  4003: ['pommes de terre cuites', 100, 500, 20, ''], 4102: ['patate douce cuite', 100, 500, 20, ''],
+  20360: ['lentilles cuites', 80, 300, 20, ''], 20532: ['pois chiches égouttés', 60, 240, 20, ''], 20524: ['haricots rouges égouttés', 60, 240, 20, ''],
+  36018: ['poulet cuit', 80, 240, 10, 'viande'], 36306: ['dinde cuite', 80, 240, 10, 'viande'], 6251: ['steak haché 5 % cuit', 80, 220, 10, 'viande'],
+  28900: ['jambon cuit', 40, 80, 20, 'viande porc'], 26229: ['saumon cuit', 80, 200, 10, 'poisson'], 26025: ['cabillaud cuit', 100, 260, 10, 'poisson'],
+  26039: ['thon au naturel égoutté', 60, 200, 10, 'poisson'], 26040: ["sardines à l'huile d'olive égouttées", 60, 160, 10, 'poisson'], 10007: ['crevettes cuites', 80, 220, 10, 'poisson'],
+  22010: ['œuf dur', 50, 150, 50, 'oeuf'], 22500: ['omelette', 100, 250, 50, 'oeuf lait'], 20904: ['tofu', 80, 260, 20, 'soja'],
+  19646: ['fromage blanc 3 %', 100, 300, 50, 'lait'], 19593: ['yaourt nature', 125, 250, 125, 'lait'], 19041: ['lait demi-écrémé', 200, 300, 50, 'lait'], 18901: ['boisson au soja', 200, 300, 50, 'soja'],
+  12115: ['emmental', 20, 60, 10, 'lait'], 12066: ['feta', 30, 80, 10, 'lait'], 19590: ['mozzarella', 30, 120, 30, 'lait'],
+  13005: ['banane', 100, 150, 50, ''], 13039: ['pomme', 150, 150, 50, ''], 13034: ['orange', 150, 150, 50, ''], 13021: ['kiwi', 80, 160, 80, ''], 13024: ['clémentines', 100, 200, 50, ''],
+  13011: ['dattes', 20, 60, 10, ''], 13187: ['purée de pommes sans sucres ajoutés', 100, 200, 100, ''], 13004: ['avocat', 50, 100, 50, ''],
+  17270: ["huile d'olive", 0, 15, 5, ''], 16400: ['beurre', 5, 20, 5, 'lait'], 15202: ['beurre de cacahuète', 10, 40, 10, 'coque'], 15000: ['amandes', 10, 50, 10, 'coque'], 15005: ['noix', 10, 50, 10, 'coque'],
+  31008: ['miel', 10, 20, 10, ''], 31074: ['chocolat noir 70 %', 10, 30, 10, 'lait soja coque'],
+  20351: ['brocoli cuit', 150, 150, 50, ''], 20030: ['haricots verts cuits', 150, 150, 50, ''], 20021: ['courgettes cuites', 150, 150, 50, ''], 20353: ['carottes cuites', 150, 150, 50, ''],
+  25018: ['ratatouille', 150, 150, 50, ''], 20027: ['épinards cuits', 150, 150, 50, ''], 20037: ['petits pois cuits', 100, 100, 50, ''], 20088: ['poivron cuit', 100, 100, 50, ''],
+  20385: ['tomate', 150, 150, 50, ''], 25604: ['salade verte', 50, 50, 50, '']
+};
+const OEUF_G = 50; /* un œuf moyen sans sa coquille */
+/* [nom, codes]. Un code négatif est facultatif : 0 g possible, et retiré seul s'il est exclu. Le premier code est l'aliment principal.
+   Le nom ne cite que des aliments toujours présents. Jambon plafonné à 80 g : Santé publique France conseille 150 g de charcuterie par semaine au plus. */
+const IDEES = {
+  matin: [
+    ["Flocons d'avoine, lait et banane", [32140, 19041, 13005, -15202]], ['Fromage blanc, muesli et kiwi', [19646, 32113, 13021, -15000]], ['Œufs, pain complet et orange', [22010, 7110, 13034, -16400]],
+    ['Pain complet, beurre de cacahuète, banane et lait', [7110, 15202, 13005, 19041]], ["Flocons d'avoine, boisson au soja et pomme", [32140, 18901, 13039, -15005]],
+    ['Pain complet, jambon, emmental et orange', [7110, 28900, 12115, 13034]], ['Baguette, beurre, miel et fromage blanc', [7001, 16400, 31008, 19646]], ["Fromage blanc, flocons d'avoine et banane", [19646, 32140, 13005, -31008]],
+    ['Galettes de riz, beurre de cacahuète et boisson au soja', [7352, 15202, 18901, -13005]], ['Pain complet, avocat et œufs', [7110, 13004, 22010]], ['Galettes de riz, jambon et banane', [7352, 28900, 13005]], ['Galettes de riz, œufs et kiwi', [7352, 22010, 13021]],
+    ['Fromage blanc, banane et amandes', [19646, 13005, 15000]], ['Œufs, pommes de terre et orange', [22010, 4003, 13034, 17270]], ['Galettes de riz, avocat et banane', [7352, 13004, 13005]]
+  ],
+  encas: [
+    ['Fromage blanc et banane', [19646, 13005]], ['Pomme et amandes', [13039, 15000]], ['Yaourt et noix', [19593, 15005, -31008]], ['Pain complet et emmental', [7110, 12115]], ['Galettes de riz et beurre de cacahuète', [7352, 15202]],
+    ['Œufs durs et clémentines', [22010, 13024]], ['Yaourt et purée de pommes', [19593, 13187]], ['Baguette et chocolat noir', [7001, 31074]], ["Lait et flocons d'avoine", [19041, 32140, -13005]], ['Boisson au soja et banane', [18901, 13005]],
+    ['Pain complet et jambon', [7110, 28900]], ['Banane et noix', [13005, 15005]], ["Fromage blanc et flocons d'avoine", [19646, 32140, -31008]], ['Dattes et amandes', [13011, 15000]], ['Galettes de riz et jambon', [7352, 28900]], ['Thon et pain complet', [26039, 7110]], ['Galettes de riz et banane', [7352, 13005]]
+  ],
+  repas: [
+    ['Poulet, riz et brocoli', [36018, 9104, 20351, 17270, -13039]], ['Steak haché, pâtes et haricots verts', [6251, 9811, 20030, 17270, -13034]], ['Saumon, pommes de terre et haricots verts', [26229, 4003, 20030, -13039]], ['Cabillaud, riz et ratatouille', [26025, 9104, 25018, 17270, -13021]],
+    ['Pâtes au thon et à la tomate', [26039, 9811, 20385, 17270, -13039]], ['Omelette, pommes de terre et salade', [22500, 4003, 25604, 17270, -19593]], ['Dinde, semoule, pois chiches et carottes', [36306, 9683, 20532, 20353, 17270]], ['Lentilles, riz et carottes', [20360, 9104, 20353, 17270, -19593]],
+    ['Tofu, riz et brocoli', [20904, 9104, 20351, 17270, -13024]], ['Steak haché, haricots rouges, riz et poivron', [6251, 20524, 9104, 20088, 17270]], ['Pois chiches, semoule, ratatouille et feta', [20532, 9683, 25018, 12066]], ['Pâtes, jambon, emmental et petits pois', [28900, 9811, 12115, 20037]],
+    ['Crevettes, riz et courgettes', [10007, 9104, 20021, 17270, -13034]], ['Quinoa, poulet, avocat et tomate', [36018, 9341, 13004, 20385]], ['Sandwich au thon, tomate et mozzarella', [26039, 7110, 20385, 19590]], ['Sardines, pommes de terre et tomate', [26040, 4003, 20385, -13039]],
+    ['Dinde, patate douce et épinards', [36306, 4102, 20027, 17270, -13034]], ['Quinoa, lentilles, feta et tomate', [20360, 9341, 12066, 20385, 17270]], ['Œufs, lentilles et épinards', [22010, 20360, 20027, 17270, -7110]], ['Steak haché, patate douce et brocoli', [6251, 4102, 20351, 17270, -13021]],
+    ['Tofu, quinoa et courgettes', [20904, 9341, 20021, 17270, -13039]], ['Poulet, pâtes et courgettes', [36018, 9811, 20021, 17270, -13024]], ['Saumon, riz et épinards', [26229, 9104, 20027, -13021]], ['Haricots rouges, riz, poivron et avocat', [20524, 9104, 20088, 13004]]
+  ]
+};
+
+/* Partage ce qui reste à manger entre les repas à venir, au prorata de leur part habituelle.
+   mange : kcal déjà notées par repas. Un repas est à venir tant qu'il n'est pas sauté et que moins d'un tiers de sa part est noté.
+   Tout est pris et il reste au moins 100 kcal : la suite va aux collations. Renvoie { repas: kcal }. */
+function repartirReste({ cibleKcal, mange, heure }) {
+  const cles = Object.keys(REPAS);
+  const reste = cibleKcal - cles.reduce((t, c) => t + (mange[c] || 0), 0);
+  let ouverts = cles.filter((c) => heure < REPAS[c].avantH && (mange[c] || 0) < REPAS[c].part * cibleKcal / 3);
+  if (!ouverts.length) ouverts = ['collation'];
+  while (ouverts.length) {
+    const parts = ouverts.reduce((t, c) => t + REPAS[c].part, 0);
+    const pot = reste + ouverts.reduce((t, c) => t + (mange[c] || 0), 0);
+    const kcal = Object.fromEntries(ouverts.map((c) => [c, pot * REPAS[c].part / parts - (mange[c] || 0)]));
+    const plusPetit = [...ouverts].sort((a, b) => kcal[a] - kcal[b])[0];
+    if (kcal[plusPetit] >= IDEE_MIN_KCAL) return Object.fromEntries(ouverts.map((c) => [c, Math.min(kcal[c], REPAS[c].plafond * cibleKcal)]));
+    ouverts = ouverts.filter((c) => c !== plusPetit); /* trop peu pour un repas : la part revient aux autres */
+  }
+  return {};
+}
+
+/* Meilleures quantités d'une idée pour « vise » = { kcal, protG, lipG }, toutes combinaisons essayées. null si elle ne tient pas à 7 % près.
+   composants : [{ pour100, niveaux: [g] }]. */
+function ajusterQuantites(composants, vise) {
+  const tolerance = Math.max(20, vise.kcal * 0.07);
+  let meilleur = null;
+  const quantites = [];
+  const essayer = (i, kcal, protG, lipG) => {
+    if (kcal > vise.kcal + tolerance) return;
+    if (i === composants.length) {
+      const ecart = Math.abs(kcal - vise.kcal);
+      if (ecart > tolerance) return;
+      const prot = vise.protG > 0 ? (protG - vise.protG) / Math.max(vise.protG, 10) : 0;
+      const lip = Math.abs(lipG - vise.lipG) / Math.max(vise.lipG, 10);
+      const note = 3 * ecart / vise.kcal + (prot < 0 ? -prot : 0.3 * prot) + 0.3 * Math.min(lip, 2);
+      if (!meilleur || note < meilleur.note - 1e-9) meilleur = { note, quantites: [...quantites] };
+      return;
+    }
+    const { pour100, niveaux } = composants[i];
+    for (const q of niveaux) {
+      quantites[i] = q;
+      essayer(i + 1, kcal + pour100.kcal * q / 100, protG + pour100.protG * q / 100, lipG + pour100.lipG * q / 100);
+    }
+  };
+  essayer(0, 0, 0, 0);
+  return meilleur;
+}
+
+/* Nombre stable entre 0 et 1 tiré d'un texte : fait varier l'ordre des idées d'un jour à l'autre. */
+function hasard(texte) {
+  let h = 2166136261;
+  for (const c of texte) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+
+const estExclu = (code, exclus) => Object.hasOwn(ALIMENTS_IDEES, code) && ALIMENTS_IDEES[code][4].split(' ').some((x) => exclus.includes(x));
+
+/* Idées classées pour un repas. recents : codes Ciqual mangés la veille ou le jour même, placés plus bas. */
+function trouverIdees({ repas, vise, exclus = [], recents = new Set(), graine = '' }) {
+  const parCode = new Map(tableCiqual().map((x) => [Number(x.ligne[0]), x.ligne]));
+  const interdit = (code) => estExclu(code, exclus);
+  const liste = IDEES[REPAS[repas].idees];
+  /* Sous 300 kcal, un vrai repas ne tient pas : les encas s'ajoutent. */
+  const candidates = (vise.kcal < 300 && liste !== IDEES.encas ? [...liste, ...IDEES.encas] : liste).map(([nom, codes]) => {
+    const gardes = codes.filter((c) => c > 0 || !interdit(-c));
+    if (gardes.some((c) => c > 0 && interdit(c))) return null;
+    const composants = gardes.map((c) => {
+      const [court, min, max, pas] = ALIMENTS_IDEES[Math.abs(c)];
+      const aliment = alimentCiqual(parCode.get(Math.abs(c)));
+      const niveaux = c < 0 && min > 0 ? [0] : [];
+      for (let q = min; q <= max; q += pas) niveaux.push(q);
+      return { court, aliment, pour100: aliment.pour100, niveaux };
+    });
+    const mieux = ajusterQuantites(composants, vise);
+    if (!mieux) return null;
+    const lignes = composants.map((c, i) => ({ court: c.court, aliment: c.aliment, quantite: mieux.quantites[i] })).filter((l) => l.quantite > 0);
+    return { nom, principal: codes[0], lignes, total: totaliser(lignes.map((l) => apportsPour(l.aliment.pour100, l.quantite))), rang: mieux.note + (recents.has(codes[0]) ? 0.3 : 0) + 0.2 * hasard(graine + nom) };
+  }).filter(Boolean);
+  /* Classement glouton : un aliment principal déjà proposé recule, pour varier. */
+  const classees = [], vus = new Map();
+  while (candidates.length) {
+    const rang = (i) => i.rang + 0.3 * (vus.get(i.principal) || 0);
+    const [suivante] = candidates.splice(candidates.reduce((m, x, k) => (rang(x) < rang(candidates[m]) ? k : m), 0), 1);
+    vus.set(suivante.principal, (vus.get(suivante.principal) || 0) + 1);
+    classees.push(suivante);
+  }
+  return classees;
+}
+
+/* Repas déjà notés au même moment de la journée, à 10 % près de la part visée. Deux au plus, sans doublon.
+   Les exclusions ne reconnaissent que les aliments des idées : un produit scanné ou saisi passe toujours. */
+function repasProches({ journal, repas, kcal, date, exclus = [] }) {
+  const groupes = new Map();
+  for (const l of journal) if (l.repas === repas && l.date < date) groupes.set(l.date, [...(groupes.get(l.date) || []), l]);
+  const vus = new Set();
+  return [...groupes].sort((a, b) => b[0].localeCompare(a[0])).map(([jour, lignes]) => ({ jour, lignes, total: totaliser(lignes) })).filter((g) => {
+    const cle = g.lignes.map((l) => l.alimentId).sort().join('|');
+    if (vus.has(cle) || g.lignes.some((l) => estExclu(l.alimentId.replace('ciqual:', ''), exclus)) || g.total.inconnus.kcal || Math.abs(g.total.kcal - kcal) > kcal * 0.1) return false;
+    return vus.add(cle);
+  }).slice(0, 2);
+}
+/* ===== FIN MODULE : IDEES DE REPAS ===== */
 
 /* ===== DEBUT MODULE : OPEN FOOD FACTS ===== */
 /* Limites annoncées par Open Food Facts : 15 lectures et 10 recherches par minute. La recherche part donc sur demande, jamais à chaque frappe. */
@@ -1803,7 +2002,7 @@ function etatVide() {
   return {
     application: 'suivi', version: VERSION_SCHEMA,
     profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [], programme: null,
-    reglages: { dernierExport: null }
+    reglages: { dernierExport: null, exclus: [] }
   };
 }
 let etat = etatVide();
@@ -1814,6 +2013,7 @@ function normaliser(e) {
   propre.pesees = [...e.pesees].sort((a, b) => a.date.localeCompare(b.date));
   propre.calibrages = [...e.calibrages].sort((a, b) => a.date.localeCompare(b.date));
   if (!dateValide(propre.reglages.dernierExport)) propre.reglages.dernierExport = null;
+  propre.reglages.exclus = Array.isArray(propre.reglages.exclus) ? Object.keys(EXCLUSIONS).filter((x) => propre.reglages.exclus.includes(x)) : [];
   delete propre.exporteLe;
   return propre;
 }
@@ -2578,6 +2778,7 @@ function afficherJournal() {
   $('avis-manquants').hidden = !manquants.length;
   if (manquants.length) ecrire('avis-manquants', `Totaux incomplets : ${manquants.join(', ')}.`);
 
+  const vises = objectifsRepas(jourAffiche);
   $('repas').replaceChildren(...Object.entries(REPAS).map(([cle, r]) => {
     const lignes = lignesDu(jourAffiche, cle);
     const ajouter = creer('button', '+');
@@ -2590,18 +2791,29 @@ function afficherJournal() {
     if (lignes.length) {
       bloc.append(creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.kcal === null ? 'kcal ?' : nombre(l.kcal) + ' kcal', detail: `${nombre(l.quantite, 1)} ${l.unite}`, faire: () => ouvrirQuantite({ ligne: l }) }))));
     }
+    const raccourcis = creer('div');
+    raccourcis.className = 'raccourcis';
+    if (vises[cle]) {
+      const idees = creer('button', `Idées ≈ ${nombre(vises[cle].kcal)} kcal`);
+      idees.type = 'button';
+      idees.className = 'bouton second petit';
+      idees.setAttribute('aria-label', `Idées pour ${nombre(vises[cle].kcal)} kcal ${r.au}`);
+      idees.addEventListener('click', () => ouvrirIdees(cle, vises[cle]));
+      raccourcis.append(idees);
+    }
     const veille = ajouterJours(jourAffiche, -1);
     const lignesVeille = lignesDu(veille, cle);
     if (!lignes.length && lignesVeille.length) {
-      const reprendre = creer('button', `Reprendre ${jourAffiche === dateLocale() ? 'hier' : 'la veille'} (${nombre(totaliser(lignesVeille).kcal)} kcal)`);
+      const reprendre = creer('button', `Comme ${jourAffiche === dateLocale() ? 'hier' : 'la veille'} · ${nombre(totaliser(lignesVeille).kcal)} kcal`);
       reprendre.type = 'button';
       reprendre.className = 'bouton second petit';
       reprendre.addEventListener('click', () => {
         const copies = lignesVeille.map((l) => ({ ...l, id: nouvelId(), date: jourAffiche }));
         changerJournal([...etat.journal, ...copies], `Repas repris : ${compter(copies.length, 'aliment', 'aliments')}`);
       });
-      bloc.append(reprendre);
+      raccourcis.append(reprendre);
     }
+    if (raccourcis.firstChild) bloc.append(raccourcis);
     return bloc;
   }));
 
@@ -2751,6 +2963,114 @@ $('recherche').addEventListener('input', afficherRecherche);
 $('form-recherche').addEventListener('submit', (evt) => { evt.preventDefault(); $('recherche').blur(); });
 $('ouvrir-perso').addEventListener('click', () => ouvrirPerso({ nom: $('recherche').value.trim() }));
 /* ===== FIN MODULE : VUE RECHERCHE ===== */
+
+/* ===== DEBUT MODULE : VUE IDEES ===== */
+let ideesEnCours = null; /* { repas, vise, visibles } */
+
+/* Ce qu'il reste à viser à chaque repas à venir : { repas: { kcal, protG, glucG, lipG } }. Vide pour un jour passé. */
+function objectifsRepas(date) {
+  const ecart = joursEntre(dateLocale(), date);
+  if (ecart < 0) return {};
+  const { cible, macros } = bilanCible(date);
+  const total = totaliser(lignesDu(date));
+  const mange = Object.fromEntries(Object.keys(REPAS).map((c) => [c, totaliser(lignesDu(date, c)).kcal]));
+  const kcal = repartirReste({ cibleKcal: cible.kcal, mange, heure: ecart ? 0 : new Date().getHours() });
+  return Object.fromEntries(Object.entries(kcal).map(([c, k]) => {
+    const part = k / (cible.kcal - total.kcal);
+    return [c, { kcal: Math.round(k / 10) * 10, ...Object.fromEntries(['protG', 'glucG', 'lipG'].map((n) => [n, Math.max(0, macros[n] - total[n]) * part])) }];
+  }));
+}
+
+function ouvrirIdees(repas, vise) {
+  ideesEnCours = { repas, vise, visibles: IDEES_PAR_PAGE };
+  ecrire('idees-titre', `Idées · ${REPAS[repas].nom}`);
+  $('fen-idees').querySelector('details').open = false;
+  afficherIdees();
+  ouvrirFenetre('fen-idees');
+}
+
+/* lignes : [{ court, quantite, unite }] */
+const texteLignes = (lignes) => lignes.map(({ court, quantite, unite = 'g' }) => {
+  const oeufs = quantite / OEUF_G;
+  return court === 'œuf dur' ? `${oeufs} ${oeufs > 1 ? 'œufs durs' : 'œuf dur'} (${quantite} g)` : `${nombre(quantite, 1)} ${unite} ${court}`;
+}).join(' · ');
+
+function creerIdee({ nom, lignes, total, ajouter }) {
+  const bouton = creer('button', 'Ajouter');
+  bouton.type = 'button';
+  bouton.className = 'bouton second petit';
+  bouton.setAttribute('aria-label', `Ajouter ${nom}`);
+  bouton.addEventListener('click', ajouter);
+  const macro = (lettre, n) => `${lettre} ${total.inconnus[n] ? '?' : nombre(total[n])}`;
+  const carte = creer('li', '', creer('strong', nom), creer('span', nombre(total.kcal) + ' kcal'), creer('p', texteLignes(lignes)), creer('small', `${macro('P', 'protG')} · ${macro('G', 'glucG')} · ${macro('L', 'lipG')} g`), bouton);
+  carte.className = 'idee';
+  return carte;
+}
+function listerIdees(cartes) {
+  const liste = creer('ul', '', ...cartes);
+  liste.className = 'idees';
+  return liste;
+}
+
+function afficherIdees() {
+  const { repas, vise, visibles } = ideesEnCours;
+  const { exclus } = etat.reglages;
+  const ajouterLignes = (lignes, aliments) => {
+    $('fen-idees').close();
+    aliments.forEach(memoriserAliment);
+    changerJournal([...etat.journal, ...lignes], `${nombre(totaliser(lignes).kcal)} kcal ajoutées ${REPAS[repas].au}`);
+  };
+  ecrire('idees-kcal', `≈ ${nombre(vise.kcal)} kcal`);
+  ecrire('idees-prot', vise.protG >= 1 ? `${nombre(vise.protG)} g de protéines` : '');
+  $('idees-moins').disabled = vise.kcal <= IDEE_MIN_KCAL;
+
+  const veille = ajouterJours(jourAffiche, -1);
+  const recents = new Set(etat.journal.filter((l) => l.date === jourAffiche || l.date === veille).map((l) => Number(l.alimentId.replace('ciqual:', ''))));
+  const idees = trouverIdees({ repas, vise, exclus, recents, graine: jourAffiche + repas });
+  const cartes = idees.slice(0, visibles).map((i) => creerIdee({ ...i, ajouter: () => ajouterLignes(i.lignes.map((l) => creerLigne({ ...l, repas, date: jourAffiche })), i.lignes.map((l) => l.aliment)) }));
+  const suite = [];
+  if (idees.length > visibles) {
+    const plus = creer('button', 'Voir plus');
+    plus.type = 'button';
+    plus.className = 'bouton second large';
+    plus.addEventListener('click', () => { ideesEnCours.visibles += IDEES_PAR_PAGE; afficherIdees(); });
+    suite.push(plus);
+  }
+  remplirBloc('idees-ciqual', 'Ciqual 2025', cartes.length ? [listerIdees(cartes), ...suite] : [creer('p', `Aucune idée pour ${nombre(vise.kcal)} kcal. Change le total${exclus.length ? ' ou retire une exclusion' : ''}.`)]);
+
+  const passes = repasProches({ journal: etat.journal, repas, kcal: vise.kcal, date: veille, exclus }); /* la veille a déjà son bouton dans le journal */
+  remplirBloc('idees-passees', 'Tes repas', passes.length ? [listerIdees(passes.map(({ jour, lignes, total }) => creerIdee({
+    nom: dateCourte(jour), total, lignes: lignes.map((l) => { const n = l.nom.split(',')[0]; return { court: l.alimentId.startsWith('ciqual:') ? n.charAt(0).toLowerCase() + n.slice(1) : n, quantite: l.quantite, unite: l.unite }; }),
+    ajouter: () => ajouterLignes(lignes.map((l) => ({ ...l, id: nouvelId(), date: jourAffiche })), [])
+  })))] : []);
+
+  ecrire('idees-exclure', exclus.length ? `Exclu : ${exclus.map((x) => EXCLUSIONS[x].toLowerCase()).join(' · ')}` : 'Exclure des aliments');
+  for (const c of $('idees-exclus').querySelectorAll('input')) c.checked = exclus.includes(c.value);
+}
+
+/* Paliers de 50 kcal. Les macros visées suivent dans la même proportion. */
+function viserIdees(sens) {
+  const { vise } = ideesEnCours;
+  const kcal = Math.max(IDEE_MIN_KCAL, sens > 0 ? Math.floor(vise.kcal / 50) * 50 + 50 : Math.ceil(vise.kcal / 50) * 50 - 50);
+  const f = kcal / vise.kcal;
+  ideesEnCours.vise = { kcal, protG: vise.protG * f, glucG: vise.glucG * f, lipG: vise.lipG * f };
+  afficherIdees();
+}
+$('idees-moins').addEventListener('click', () => viserIdees(-1));
+$('idees-plus').addEventListener('click', () => viserIdees(1));
+$('idees-exclus').append(...Object.entries(EXCLUSIONS).map(([cle, nom]) => {
+  const case_ = creer('input');
+  case_.type = 'checkbox';
+  case_.value = cle;
+  case_.addEventListener('change', () => {
+    const avant = etat.reglages.exclus;
+    etat.reglages.exclus = Object.keys(EXCLUSIONS).filter((x) => (x === cle ? case_.checked : avant.includes(x)));
+    if (!enregistrerEtat()) { etat.reglages.exclus = avant; annoncer('Non enregistré : le stockage est plein ou bloqué'); }
+    afficherIdees();
+  });
+  return creer('label', '', case_, creer('span', nom));
+}));
+/* ===== FIN MODULE : VUE IDEES ===== */
 
 /* ===== DEBUT MODULE : VUE QUANTITE ===== */
 $('quantite-repas').append(...Object.entries(REPAS).map(([cle, r]) => { const o = creer('option', r.nom); o.value = cle; return o; }));
