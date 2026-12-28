@@ -62,6 +62,26 @@ Dimanche : Sortie longue 12 km, 300 m D+
 - Une séance sans exercice est une course si elle porte une distance, ou si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
 - Une séance prévue est faite quand une séance du même nom est notée dans la semaine.
 
+## Calendrier et page d'exercice
+
+Écran Séances : une semaine à la fois, sept jours en haut, vue « Jour » ou « Semaine ». Rien n'est enregistré en plus : tout se déduit du programme, des séances notées et de la saisie en cours.
+
+| Séance prévue | Affichage |
+|---|---|
+| Une séance du même nom est notée ce jour-là | Faite |
+| ... notée un autre jour de la semaine | « Faite mardi… », avec un renvoi vers ce jour |
+| Saisie en cours | Séries faites sur séries prévues, « Reprendre » |
+| Semaine en cours | « Commencer » ; un jour à venir, « Faire aujourd'hui », notée à la date du jour |
+| Semaine passée, rien de noté | « Non faite », « Noter après coup » à cette date, avec l'objectif de cette semaine-là |
+| Semaine suivante | Prévision, en lecture seule |
+
+- Le calendrier remonte au plus ancien entre la première séance notée et le début du plan. Il avance de 10 semaines.
+- Les séances non faites suivent le programme actuel : ses anciennes versions ne sont pas gardées.
+- **Page d'exercice** : charge à mettre et répétitions en grand, une pastille par série, « Valider la série », puis image, consigne, objectif et dernière performance.
+- Elle lit et écrit les cases du tableau ci-dessous : une seule saisie, un seul brouillon. La charge changée se reporte sur les séries suivantes pas encore faites. Les répétitions ne comptent qu'une fois validées.
+- Boutons − et + : 1 répétition ou 5 secondes ; 1 kg sous 40 kg, puis 2,5 kg. Toute valeur peut être tapée.
+- Une seule séance en cours à la fois : les exercices des autres restent consultables, sans saisie.
+
 ## Tableau de la séance
 
 Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il se remplit pendant la séance.
@@ -69,7 +89,7 @@ Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il 
 - La charge de l'objectif est préremplie. Les répétitions visées sont en gris et ne comptent pas tant qu'elles ne sont pas saisies.
 - ✓ note la série comme prévu, un second appui l'efface. Changer une charge la reporte sur les séries suivantes pas encore faites.
 - Une charge inconnue (« ? ») est demandée à l'enregistrement. « PDC » : case vide, poids du corps.
-- Sous le nom : le changement par rapport à la fois précédente et ta note. Toucher le nom ouvre le détail : objectif, dernière performance, renommer, ajouter ou retirer une série.
+- Sous le nom : le changement par rapport à la fois précédente et ta note. Toucher le nom ouvre la page de l'exercice ; « Renommer ou retirer » revient au tableau avec ses réglages : nom, ajouter ou retirer une série, retirer l'exercice.
 - Chaque chiffre est gardé tout de suite dans `suivi.brouillon`. Une séance fermée avant la fin se reprend depuis l'écran Séances.
 
 ## Plan sur 10 semaines
@@ -162,7 +182,8 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
 | Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
-| Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
+| Séances | Calendrier par jour et par semaine, programme, historique, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
+| Exercice en cours (fenêtre de Séances) | Charge et répétitions en grand, validation série par série, exécution | Calendrier |
 | Plan (fenêtre de Séances) | Une semaine par page, ou les 10 semaines d'un cycle côte à côte : objectifs, réalisé, prévision ; réglages du cycle et de chaque exercice | Plan |
 | Programme (fenêtre de Séances) | Une carte par séance : jour, exercices illustrés, ordre, ajout depuis la bibliothèque, texte brut | 3, bibliothèque |
 | Exercices (fenêtre) | Recherche par nom, muscle ou matériel, choix multiple, fiche avec départ et arrivée | Bibliothèque |

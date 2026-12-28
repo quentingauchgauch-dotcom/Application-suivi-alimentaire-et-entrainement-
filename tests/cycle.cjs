@@ -82,7 +82,7 @@ const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).ma
     etat(ancien, cycleFait(DEBUT, 10, { 10: [95, 3, 2, 1, 1] })),
     etat(ancien, cycleFait(DEBUT, 4))
   ].map((e) => ouvrir(e)));
-  verifier('Cycle réussi : semaine 1 du cycle 2 à 80 kg au lieu de 77,5', ['Semaine 1/10', '4 × 8 à 80 kg'], [await texte(fini, 'plan-resume'), court(await semaine(fini, 11))]);
+  verifier('Cycle réussi : semaine 1 du cycle 2 à 80 kg au lieu de 77,5', ['Semaine 1/10', '4 × 8 à 80 kg'], [await texte(fini, 'seances-semaine'), court(await semaine(fini, 11))]);
   verifier('Semaine 10 du cycle 2 : 113 ÷ 1,133 = 100 kg', '3, 3, 3, 3+ à 100 kg', court(await semaine(fini, 20)));
   verifier('Record en semaine 10 (6 répétitions à 95 kg) : maximum 114, puis 119 ÷ 1,4 = 85 kg', [114, '4 × 8 à 85 kg'], [Number((await maximum(reussi)).toFixed(1)), court(await semaine(reussi, 11))]);
   verifier('Semaine 10 ratée : pas de hausse. La série de 3 à 95 kg vaut 104,5 ÷ 1,4 = 75 kg', '4 × 8 à 75 kg', court(await semaine(manque, 11)));
@@ -101,13 +101,13 @@ const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).ma
   verifier('Avant le premier cycle : rien', true, await fini.isDisabled('#plan-avant'));
   await fini.click('#fen-plan [data-fermer]');
 
-  await p.click('#prevu-jour button');
+  await p.click('#seances-contenu [data-ouvre=tableau]');
   verifier('Séance du jour : charges et répétitions exactes de la semaine 1', ['77,5', '8', true], [await p.inputValue('#muscu-exercices .serie:nth-child(4) .charge'), await p.getAttribute('#muscu-exercices .serie:nth-child(4) .reps', 'placeholder'), (await p.textContent('#muscu-exercices .exo-avant')).includes('Garde 4 rép. en réserve')]);
   for (const b of await p.$$('#muscu-exercices .cocher')) await b.click();
   await p.fill('#muscu-duree', '60'); await p.click('#form-muscu button[type=submit]');
   verifier('Après la séance : poids et répétitions de la semaine suivante', true, (await texte(p, 'annonce')).includes('Prochaine fois : Squat 4 × 8 à 80 kg'));
   const x10 = await ouvrir(etat({ ...PLAN, modifieLe: '2026-10-19', debut: '2026-10-19' }, cycleFait('2026-10-19', 9)));
-  await x10.click('#prevu-jour button'); await x10.click('#muscu-exercices .serie:nth-child(4) .cocher');
+  await x10.click('#seances-contenu [data-ouvre=tableau]'); await x10.click('#muscu-exercices .serie:nth-child(4) .cocher');
   verifier('Semaine 10, dernière série « 3+ » : ✓ met 3 et laisse corriger', ['3+', '3', 'reps'], [await x10.getAttribute('#muscu-exercices .serie:nth-child(4) .reps', 'placeholder'), await x10.inputValue('#muscu-exercices .serie:nth-child(4) .reps'), await x10.evaluate(() => document.activeElement.className)]);
   await x10.click('#fen-muscu [data-fermer]');
 
@@ -128,7 +128,7 @@ const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).ma
   verifier('Repartir de la semaine 1 : le maximum de 114 kg est gardé, 114 ÷ 1,4 = 82,5 kg', ['Semaine 1/10', 114, '4 × 8 à 82,5 kg'], [await texte(record, 'plan-semaine'), Number((await maximum(record)).toFixed(1)), court(await semaine(record, 1))]);
   verifier('... et la sauvegarde reste valide', 'ok', await record.evaluate(() => { try { verifierEtat(JSON.parse(localStorage.getItem('suivi.etat'))); return 'ok'; } catch (x) { return x.message; } }));
   const vieux = await ouvrir(etat({ ...PLAN, texte: 'Mardi : Force\nSquat : 90 kg', semaines: 6, modifieLe: '2026-11-09', debut: '2026-11-09' }, [seance('2026-12-08', 'Force', [['Squat', 90, 4, 4, 4]]), seance('2026-12-15', 'Force', [['Squat', 90, 5, 5, 5]])]));
-  verifier('Ancien plan de 6 semaines : passe à 10, semaine 1 cette semaine, enregistré une fois pour toutes', ['Semaine 1/10', 10, LUNDI], [await texte(vieux, 'plan-resume'), (await etatDe(vieux)).programme.semaines, (await etatDe(vieux)).programme.debut]);
+  verifier('Ancien plan de 6 semaines : passe à 10, semaine 1 cette semaine, enregistré une fois pour toutes', ['Semaine 1/10', 10, LUNDI], [await texte(vieux, 'seances-semaine'), (await etatDe(vieux)).programme.semaines, (await etatDe(vieux)).programme.debut]);
   verifier('... les performances d\'avant fixent le départ : 90 kg × 5, maximum 105', [105, '4 × 8 à 75 kg'], [await maximum(vieux), court(await semaine(vieux, 1))]);
 
   /* ---------- 6. Bibliothèque ---------- */
@@ -179,7 +179,7 @@ const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).ma
   verifier('Fermeture sans enregistrer : signalée', ['Programme non enregistréEnregistrer', null], [await texte(b, 'annonce'), (await etatDe(b)).programme]);
   await b.click('#annonce button');
   verifier('... et rattrapable', 'Développé couché : 4 × 6 à 70 kg, +2,5 kg', (await etatDe(b)).programme.texte.split('\n')[1]);
-  await b.click('#prevu-jour button');
+  await b.click('#seances-contenu [data-ouvre=tableau]');
   verifier('Séance du jour : une image par exercice', [3, '60'], [await b.locator('#muscu-exercices .exo-image svg').count(), await b.inputValue('#muscu-exercices .serie:nth-child(1) .charge')]);
   await b.click('#muscu-ajouter'); await b.fill('#bibliotheque-mot', 'planche'); await b.click('#bibliotheque-liste label:has(strong:text-is("Planche"))'); await b.click('#bibliotheque-valider');
   verifier('Exercice ajouté pendant la séance : 3 séries, en secondes', [4, 3, 's'], [await b.locator('#muscu-exercices .exo').count(), await b.locator('#muscu-exercices .exo:nth-child(4) .serie').count(), await b.textContent('#muscu-exercices .exo:nth-child(4) .exo-unites span:last-child')]);
@@ -201,11 +201,11 @@ const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).ma
     return vus;
   });
   const releve = {};
-  releve.seances = await minuscules();
+  releve.seances = await minuscules(); await m.click('#seances-vue label:nth-child(2)'); releve.semaine = await minuscules(); await m.click('#seances-vue label:nth-child(1)');
   await m.click('#programme-ouvrir'); releve.programme = await minuscules(); await m.click('#programme-apercu .vignette'); releve.fiche = await minuscules(); await m.click('#fen-fiche [data-fermer]'); await m.click('#programme-apercu .bouton'); releve.bibliotheque = await minuscules(); await m.click('#fen-bibliotheque [data-fermer]'); await m.click('#fen-programme [data-fermer]');
   await m.click('#plan-ouvrir'); releve.plan = await minuscules(); await m.click('#plan-vue label:nth-child(2)'); releve.cycle = await minuscules(); await m.click('#fen-plan [data-fermer]');
-  await m.click('#prevu-jour button'); await m.click('#muscu-exercices .exo-titre'); releve.muscu = await minuscules(); await m.click('#fen-muscu [data-fermer]');
-  verifier('Aucun texte des séances ne commence par une minuscule', { seances: [], programme: [], fiche: [], bibliotheque: [], plan: [], cycle: [], muscu: [] }, releve);
+  await m.click('#seances-contenu [data-ouvre=tableau]'); releve.muscu = await minuscules(); await m.click('#muscu-exercices .exo-titre'); releve.exo = await minuscules(); await m.click('#fen-exo [data-fermer]'); await m.click('#fen-muscu [data-fermer]');
+  verifier('Aucun texte des séances ne commence par une minuscule', { seances: [], semaine: [], programme: [], fiche: [], bibliotheque: [], plan: [], cycle: [], muscu: [], exo: [] }, releve);
 
   /* ---------- 8. Repas et prénom ---------- */
   const j = await ouvrir(etat(null, [], { journal: [{ id: 'l1', date: LUNDI, repas: 'collation', alimentId: 'ciqual:1', nom: 'Banane', unite: 'g', quantite: 100, kcal: 90, protG: 1, glucG: 20, lipG: 0 }] }));
@@ -247,7 +247,7 @@ const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).ma
     await x.click('#bibliotheque-liste li:nth-child(2) .vignette'); await vue('fiche');
     await x.click('#fen-fiche [data-fermer]'); await x.click('#fen-bibliotheque [data-fermer]'); await x.click('#programme-apercu .nom-exo'); await vue('reglage');
     await x.click('#fen-exercice [data-fermer]'); await x.click('#fen-programme [data-fermer]'); await x.click('#plan-ouvrir'); await x.click('#plan-vue label:nth-child(2)'); await x.click('#plan-seances summary'); await vue('cycle');
-    await x.click('#fen-plan [data-fermer]'); await x.click('#prevu-jour button'); await x.click('#muscu-exercices .exo-titre'); await vue('seance');
+    await x.click('#fen-plan [data-fermer]'); await x.click('#seances-contenu [data-ouvre=tableau]'); await vue('seance');
     await x.click('#fen-muscu [data-fermer]'); await x.click('[data-partie=journal]'); await x.click('#repas-choisir'); await vue('repas');
     await x.click('#fen-repas [data-fermer]'); await x.click('[data-partie=reglages]'); await vue('reglages');
     verifier(`Largeur ${largeur} px : débordements (programme, bibliothèque, fiche, réglage, cycle, séance, repas, réglages)`, [0, 0, 0, 0, 0, 0, 0, 0], r);
