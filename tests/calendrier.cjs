@@ -50,7 +50,7 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   await jour(p, 7); verifier('Dimanche : repos', ['Repos'], await cartes(p));
   verifier('Jour à venir : aucune séance libre à ajouter', false, await p.isVisible('#seances-ajout'));
   await jour(p, 6);
-  verifier('Samedi : distance en grand', ['Sortie longue14km · 300 m D+Faire aujourd\'hui'], await cartes(p));
+  verifier('Samedi : distance en grand', ['Sortie longueRien de noté la semaine dernière : même objectif.14km · 300 m D+Faire aujourd\'hui'], await cartes(p));
   await p.click('#seances-tete button');
   verifier('Bouton « Aujourd\'hui » : retour', 'Aujourd\'hui', await texte(p, 'seances-tete'));
   await vue(p, 2);
@@ -143,7 +143,7 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   await bouton(a, 'Voir');
   verifier('« Voir » : retour au jour de la séance', ['Aujourd\'hui', ['Force A', 'Force B']], [await texte(a, 'seances-tete'), await a.locator('#seances-contenu h2').allTextContents()]);
   await a.click('#seances-avant'); await jour(a, 2);
-  verifier('Semaine 1 oubliée', ['Force ANon faiteAvec un amiObjectifs reportés.Noter après coup'], await cartes(a));
+  verifier('Semaine 1 oubliée', ['Force ANon faiteAvec un amiComptée comme non faite : mêmes objectifs la fois suivante.Faite comme prévuNoter après coup'], await cartes(a));
   await bouton(a, 'Noter après coup');
   verifier('Notée après coup : date et objectif de cette semaine-là (108 ÷ 1,4 = 77,5 kg)', ['2026-12-22', '77,5', '8'], [await a.inputValue('#muscu-date'), await a.inputValue('#muscu-exercices .charge'), await a.getAttribute('#muscu-exercices .reps', 'placeholder')]);
   await a.click('#fen-muscu [data-fermer]'); await jour(a, 1); await bouton(a, 'Noter après coup');
@@ -165,7 +165,8 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   await l.waitForSelector('#seances-contenu .repas'); /* l'écran se redessine juste après la fermeture */
   verifier('Séance libre en cours : proposée aujourd\'hui', ['Musculation1/3 sériesPompes1/3 sériesPDCReprendreTableau'], await cartes(l));
 
-  const m = await ouvrir(etat([], { ...PLAN, debut: '2026-10-26', modifieLe: '2026-10-26' })); /* 29 décembre : semaine 10 */
+  const neuf = [[8, 77.5], [8, 80], [9, 80], [6, 82.5], [6, 85], [5, 65], [5, 87.5], [4, 90], [3, 92.5]].map(([r, c], i) => muscu('n' + i, new Date(Date.UTC(2026, 9, 27 + 7 * i)).toISOString().slice(0, 10), 'Force A', [['Squat', c, r, r, r, r]]));
+  const m = await ouvrir(etat(neuf, { ...PLAN, debut: '2026-10-26', modifieLe: '2026-10-26' })); /* 29 décembre : semaine 10 */
   await exercice(m, 1); await m.click('#exo-series button:nth-child(4)');
   verifier('Semaine 10, dernière série au maximum', [['95 kg', '3 répétitions ou plus'], '3', true], [await grand(m), await m.inputValue('#exo-reps'), (await texte(m, 'exo-conseil')).startsWith('Dernière série')]);
   await plus(m, 'reps'); await plus(m, 'reps'); await valider(m);

@@ -72,7 +72,7 @@ Dimanche : Sortie longue 12 km, 300 m D+
 | ... notée un autre jour de la semaine | « Faite mardi… », avec un renvoi vers ce jour |
 | Saisie en cours | Séries faites sur séries prévues, « Reprendre » |
 | Semaine en cours | « Commencer » ; un jour à venir, « Faire aujourd'hui », notée à la date du jour |
-| Semaine passée, rien de noté | « Non faite », « Noter après coup » à cette date, avec l'objectif de cette semaine-là |
+| Semaine passée, rien de noté | « Non faite ». « Faite comme prévu » remplit les séries prévues et la dernière durée ; « Noter après coup » laisse tout à saisir. Date et objectif de cette semaine-là, sans les séances venues après |
 | Semaine suivante | Prévision, en lecture seule |
 
 - Le calendrier remonte au plus ancien entre la première séance notée et le début du plan. Il avance de 10 semaines.
@@ -95,6 +95,20 @@ Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il 
 ## Plan sur 10 semaines
 
 Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et des séances notées : corriger une séance passée change la suite. Chaque exercice est suivi par nom de séance, donc le même exercice peut progresser différemment dans deux séances.
+
+**Quand rien n'est enregistré**
+
+| Situation | Effet sur les prévisions |
+|---|---|
+| Séance manquée, les autres faites | Ses exercices refont la même étape la semaine suivante. Les autres avancent |
+| Semaine sans aucune séance notée | Le plan se décale d'une semaine : elle se rejoue, décharge et dernière semaine comprises |
+| Semaine de décharge vide | Elle compte : c'était du repos |
+| 4 semaines vides de suite | Nouveau cycle, semaine 1 |
+| Séance commencée, pas enregistrée | Ses séries notées comptent pour les semaines suivantes. Le jour même : seulement les exercices terminés |
+| Course sans distance ni sortie de ce nom | Distance proposée : la plus longue des 30 derniers jours pour une sortie longue, celle du milieu pour les autres. Sans aucune course : 8 km et 5 km, des choix prudents. Signalée, jamais enregistrée d'office, remplacée par la première sortie |
+| Charge inconnue | Répétitions prévues, charge « ? ». Aucune charge proposée : elle dépend trop de la machine |
+
+La charge ne baisse pas avant 28 jours sans l'exercice : la force se maintient environ 3 semaines sans entraînement, puis baisse plus vite ([McMaster et coll., 2013](https://doi.org/10.1007/s40279-013-0031-3) ; joueurs de rugby et de football américain, étude lue en résumé seulement). Le décalage du plan est un choix de l'application : aucune étude trouvée ne compare les façons de reprendre après une semaine manquée.
 
 **Cycle de force : développé couché, squat, soulevé de terre (et tout exercice choisi)**
 
