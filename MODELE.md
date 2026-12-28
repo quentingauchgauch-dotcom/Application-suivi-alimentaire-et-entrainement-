@@ -11,13 +11,13 @@
 
 | Liste | Champs | Lot |
 |---|---|---|
-| racine | `application`, `version` (schéma : 2), `reglages.dernierExport`, `reglages.exclus` (facultatif dans une ancienne sauvegarde) | 1 |
+| racine | `application`, `version` (schéma : 2), `reglages` { `dernierExport`, `exclus`, `repas` (clés des repas affichés), `prenom`, `nom` } (facultatifs dans une ancienne sauvegarde) | 1 |
 | `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien` ; affichés « Perte de graisse », « Prise de masse », « Prise de muscle et perte de graisse », « Maintien »), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
-| `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `dejeuner`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
+| `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
-| `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (4, 5, 6 ou 8), `allegee`, `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte) | 3, plan |
+| `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -49,12 +49,16 @@ Mardi : Haut du corps
 Développé couché : 3 × 10 à 60 kg
 Tractions : 4 × 6 PDC
 Jeudi : Force
-Squat : 3 × 6-8 à 80 kg, +5 kg
+Squat : 4 × 6 à 80 kg, +5 kg
+Planche : 3 × 30-60 PDC
 Dimanche : Sortie longue 12 km, 300 m D+
 ```
 
 - `2 × 20 kg` se lit comme deux disques, soit 40 kg. `3 × 10 × 60 kg` se lit comme 3 séries de 10 à 60 kg.
-- `6-8` est la plage de répétitions, `+5 kg` la marge de progression, `12 km` la distance de départ.
+- `30-60` est la plage de répétitions, ou de secondes pour un exercice tenu. `+5 kg` est la hausse, `12 km` la distance de départ.
+- `cycle de force` ou `double progression` sur la ligne choisit la méthode. Sans rien, les grands exercices suivent le cycle.
+- L'éditeur visuel (jour, ordre, ajout depuis la bibliothèque, réglage) réécrit ces mêmes lignes.
+- La première lettre de chaque nom et de chaque note passe en majuscule à la lecture. La progression ignore la casse.
 - Une séance sans exercice est une course si elle porte une distance, ou si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
 - Une séance prévue est faite quand une séance du même nom est notée dans la semaine.
 
@@ -68,11 +72,27 @@ Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il 
 - Sous le nom : le changement par rapport à la fois précédente et ta note. Toucher le nom ouvre le détail : objectif, dernière performance, renommer, ajouter ou retirer une série.
 - Chaque chiffre est gardé tout de suite dans `suivi.brouillon`. Une séance fermée avant la fin se reprend depuis l'écran Séances.
 
-## Plan sur plusieurs semaines
+## Plan sur 10 semaines
 
 Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et des séances notées : corriger une séance passée change la suite. Chaque exercice est suivi par nom de séance, donc le même exercice peut progresser différemment dans deux séances.
 
-**Musculation (double progression)**
+**Cycle de force : développé couché, squat, soulevé de terre (et tout exercice choisi)**
+
+Charge = maximum estimé ÷ (1 + (répétitions + réserve) ÷ 30), arrondie à 2,5 kg (1 kg si le maximum est sous 40 kg).
+
+| Semaine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Répétitions | 8 | 8 | 8 | 6 | 6 | 5 | 5 | 4 | 3 | 3, dernière série au maximum |
+| En réserve | 4 | 3 | 2 | 3 | 2 | décharge : 60 % du maximum, moitié des séries | 2 | 2 | 2 | 1 |
+
+- Si l'arrondi redonne la charge de la semaine d'avant, une répétition s'ajoute.
+- **Maximum de départ** : charge et répétitions du programme (6 supposées si elles manquent), par la formule d'Epley. Une meilleure performance d'avant le cycle le relève ; elle le remplace si les répétitions manquaient. Sans charge : la première séance le fixe, avec la réserve demandée.
+- **Après chaque séance** : une série meilleure que le maximum le relève ; une série sous l'objectif le baisse de 5 %, sans passer sous ce qui vient d'être soulevé ; sinon il ne bouge pas. La décharge n'est pas jugée. Plus de 28 jours sans l'exercice : charges à −10 %.
+- **Fin de la semaine 10** : retour en semaine 1. Si au moins 5 séances sont notées et la dernière réussie, le maximum monte de 2,5 kg (développé couché) ou 5 kg (squat, soulevé de terre), réglable. Sinon, il est gardé tel quel.
+- Les semaines à venir supposent les objectifs tenus.
+- La périodisation donne de meilleurs gains de force à volume égal ([Moesgaard et coll., 2022](https://pubmed.ncbi.nlm.nih.gov/35044672/)). Les pratiquants interrogés placent une décharge toutes les 5,6 semaines en moyenne ([Rogerson et coll., 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10948666)). Le découpage exact ci-dessus est un choix de l'application.
+
+**Autres exercices (double progression)**
 
 | Séance faite | Objectif suivant |
 |---|---|
@@ -84,6 +104,7 @@ Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et
 | Plus de 28 jours sans l'exercice | Charge − 10 % |
 
 - La charge réellement soulevée sert de base, même si elle diffère de l'objectif. S'il y a plus de séries que prévu, les plus lourdes comptent. En dégressif, seule la première série décide.
+- Exercice tenu : +5 secondes au lieu d'une répétition.
 - Sans précision dans le programme : 3 séries ; 6 à 10 répétitions pour les gros mouvements à la barre et les tractions, 8 à 12 pour les machines et haltères, 10 à 15 pour l'isolation. Marge : 1 kg sous 10 kg, 2 kg sous 40 kg, puis 2,5 kg, et 5 kg dès 80 kg pour le bas du corps. Ces valeurs sont des choix de départ, modifiables par exercice.
 
 **Course**
@@ -92,7 +113,13 @@ Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et
 - Fractionné, VMA, seuil, tempo : distance gardée.
 - Plafond : 10 % de plus que la plus longue course des 30 derniers jours, d'après [Frandsen et coll., 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110). Aucune course depuis 30 jours : 70 % de la distance.
 
-**Cycle** : 6 semaines par défaut, puis un nouveau cycle démarre avec les objectifs atteints. Dernière semaine allégée, facultative : environ moitié des séries en bas de la plage, 60 % des distances, sans effet sur la progression.
+**Décharge** : semaine 6, facultative. Moitié des séries en bas de la plage, 60 % des distances, sans effet sur la progression. D'un cycle à l'autre, la double progression et les distances continuent là où elles en étaient.
+
+## Bibliothèque d'exercices
+
+- 222 exercices : nom, autres noms, muscles visés et aidants, matériel, consigne en une phrase. Établie à partir de listes publiques (Espace Musculation, MagicFit, Musculaction, Decathlon, MuscleWiki), textes et consignes écrits pour l'application.
+- Images : silhouettes dessinées par le code (départ et arrivée, muscles visés en rouge). 174 positions, certaines variantes de prise partagent la même. Aucune image extérieure.
+- Un nom écrit librement retrouve son image par ses autres noms, puis par les mots en commun. Un exercice absent s'ajoute par son nom, sans image.
 
 ## Dépense des séances
 
@@ -129,23 +156,25 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 
 | Écran | Contenu | Lot |
 |---|---|---|
-| Profil | Formulaire : sexe, âge, taille, poids, masse grasse, activité | 1 |
+| Profil | Formulaire : prénom et nom (facultatifs), sexe, âge, taille, poids, masse grasse, activité | 1 |
 | Estimation | Cible, écart, objectif, poids visé et date d'arrivée, macros, détail du calcul, marge d'erreur | 1 |
 | Données | Export et import JSON, import CSV des séances, méthode et sources | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
 | Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
 | Séances | Semaine en cours, liste, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
-| Plan (fenêtre de Séances) | Une semaine par page : objectif et variation par exercice, réalisé des semaines passées, prévision des suivantes ; réglages du cycle et de chaque exercice | Plan |
+| Plan (fenêtre de Séances) | Une semaine par page, ou les 10 semaines d'un cycle côte à côte : objectifs, réalisé, prévision ; réglages du cycle et de chaque exercice | Plan |
+| Programme (fenêtre de Séances) | Une carte par séance : jour, exercices illustrés, ordre, ajout depuis la bibliothèque, texte brut | 3, bibliothèque |
+| Exercices (fenêtre) | Recherche par nom, muscle ou matériel, choix multiple, fiche avec départ et arrivée | Bibliothèque |
 | Bilan | Mangé, dépensé et reste du jour ; pesées et moyenne sur 7 jours ; recalage ; progression des charges, des allures et des totaux par semaine | 4 |
 
 Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
 
 ## Idées de repas
 
-- **Part de chaque repas** : 25 % petit-déjeuner, 35 % déjeuner, 30 % dîner, 10 % collations. C'est un choix de l'application. Ce qui reste est partagé entre les repas à venir, dans ces proportions.
-- **Repas à venir** : pas encore passé (11 h pour le petit-déjeuner, 15 h pour le déjeuner) et moins d'un tiers de sa part noté. Une part sous 100 kcal revient aux autres repas. Tout est pris : le reste va aux collations.
-- **Plafonds** : 50 % de la cible pour un repas, 25 % pour une collation.
+- **Part de chaque repas** : 25 % petit-déjeuner, 35 % déjeuner, 30 % dîner, 10 % par collation, ramenées à 100 % selon les repas affichés (1 à 6, au choix dans le Journal). C'est un choix de l'application. Ce qui reste est partagé entre les repas à venir, dans ces proportions.
+- **Repas à venir** : pas encore passé (11 h pour le petit-déjeuner, 15 h pour le déjeuner) et moins d'un tiers de sa part noté. Une part sous 100 kcal revient aux autres repas. Tout est pris : le reste va au dernier repas de la liste, en général les collations.
+- **Plafonds** : 50 % de la cible pour un repas, 25 % pour une collation, davantage s'il y a peu de repas.
 - **Quantités** : toutes les combinaisons de portions sont essayées. Priorité aux calories (7 % près), puis aux protéines, puis aux lipides. Valeurs de la table Ciqual, par code.
 - **Ordre** : meilleures quantités d'abord, avec une variation par jour. Un aliment principal mangé la veille ou le jour même recule.
 - **Exclusions** : `reglages.exclus`, parmi viande, porc, poisson, oeuf, lait, gluten, coque, soja. Elles portent sur les ingrédients, pas sur les traces.
