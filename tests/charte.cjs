@@ -80,6 +80,7 @@ const relever = ([charte, tailles]) => {
     ['Journal', (p) => p.click('[data-partie=journal]')],
     ['Recherche', async (p) => { await p.click('#repas .rond'); await p.fill('#recherche', 'riz blanc'); await p.waitForSelector('#resultats-ciqual button'); }],
     ['Quantité', async (p) => { await p.click('#resultats-ciqual button'); }],
+    ['Quantité en cuillères, refusée', async (p) => { await p.selectOption('#unite', 'soupe'); await p.fill('#quantite', '9000'); await p.click('#quantite-valider'); }],
     ['Nouvel aliment', async (p) => { await fermer(p); await p.click('#ouvrir-perso'); await p.click('#form-perso .bouton'); }],
     ['Idées', async (p) => { await fermer(p); await fermer(p); await p.click('#repas .raccourcis .bouton'); await p.click('#fen-idees summary'); }],
     ['Repas par jour', async (p) => { await fermer(p); await p.click('#repas-choisir'); }],
@@ -111,7 +112,7 @@ const relever = ([charte, tailles]) => {
   const tous = (cle) => [...new Set(LARGEURS.flatMap((l) => Object.entries(releves[l]).flatMap(([vue, r]) => r[cle].map((x) => `${vue} : ${x}`))))];
 
   /* ---------- 1. Couleurs ---------- */
-  verifier('19 écrans et fenêtres, 4 largeurs : aucune couleur hors charte', [], tous('horsCharte'));
+  verifier('20 écrans et fenêtres, 4 largeurs : aucune couleur hors charte', [], tous('horsCharte'));
   verifier('Textes : contraste d\'au moins 4,5 (3 pour les grands)', [], tous('contrastes'));
   verifier('Textes mesurés à 390 px : plus de 500', true, Object.values(releves[390]).reduce((t, r) => t + r.textes, 0) > 500);
   verifier('Jaune : jamais en texte sur fond clair, toujours avec du bleu', [], tous('jaune'));

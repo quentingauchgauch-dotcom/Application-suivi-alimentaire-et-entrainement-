@@ -14,8 +14,8 @@
 | racine | `application`, `version` (schéma : 2), `reglages` { `dernierExport`, `exclus`, `repas` (clés des repas affichés), `prenom`, `nom` } (facultatifs dans une ancienne sauvegarde) | 1 |
 | `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien` ; affichés « Perte de graisse », « Prise de masse », « Prise de muscle et perte de graisse », « Maintien »), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
-| `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` } | 2 |
-| `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite`, copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
+| `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` }, `mesures` (facultatif : poids d'une unité corrigés ou pesés par toi, par exemple { `soupe`: 12 }) | 2 |
+| `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite` (toujours en g ou en ml), `saisie` (facultatif : { `nombre`, `unite` } quand la quantité n'est pas saisie en g ou en ml), copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
 | `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
@@ -33,12 +33,29 @@ Le journal copie les valeurs au moment de la saisie : corriger un aliment ne ré
 | Anses, table Ciqual 2025, 3 484 aliments, [doi:10.57745/RDMHWY](https://doi.org/10.57745/RDMHWY), Licence Ouverte | Aliments bruts et courants, pour 100 g de partie comestible. Énergie selon le règlement UE 1169/2011, protéines N × 6,25 : la règle des étiquettes | Intégrée à la page, hors ligne |
 | [Open Food Facts](https://fr.openfoodfacts.org), base collaborative, licence ODbL | Produits emballés, par nom ou code-barres. Le mot ou le code est envoyé à leur site | En ligne, sur demande |
 | Saisie personnelle | Étiquette recopiée à la main | Hors ligne |
+| [USDA, FoodData Central, SR Legacy](https://fdc.nal.usda.gov/download-datasets), avril 2018 (domaine public) | Poids d'une cuillère, d'un cl ou d'une pièce, jamais les calories | Intégrée à la page par `outils/mesures.py` |
 
 - Une valeur absente reste inconnue : elle est affichée « ? » et le total du jour est signalé incomplet.
 - « traces » et « < 0,5 » sont affichés tels quels et comptés 0 dans les totaux.
 - Un aliment sans énergie connue ne peut pas entrer au journal sans saisie de l'étiquette.
 
 La saisie de musculation en cours est gardée à part (clé `suivi.brouillon`), hors sauvegarde, puis effacée à l'enregistrement.
+
+## Unités du journal
+
+| Unité | Valeur |
+|---|---|
+| g, ml | Unité de l'étiquette ou de Ciqual |
+| cl, c. à café, c. à soupe | 10, 5 et 15 ml, cuillères rases |
+| verre, bol | 20 et 30 cl, choix de l'application, modifiables |
+| pièce, tranche, portion | Poids par aliment. Pièce : taille moyenne, partie comestible seule (ni noyau, ni coquille, ni peau d'agrume ou de banane). Portion : celle d'Open Food Facts si elle existe |
+
+- **Volume vers poids** : g par ml de l'USDA. Une règle relie le début du nom de l'aliment à un aliment de l'USDA ; la première qui convient s'applique. Environ un quart des aliments Ciqual sont reliés. Des aliments voisins partagent parfois la même densité (yaourts et fromage blanc, sauces diverses).
+- **Poids inconnu** : l'unité est rangée sous « À peser une fois » et le poids est demandé. Il est gardé dans `mesures`. Aucun poids n'est inventé.
+- **Poids modifiable** : ta valeur remplace celle de l'USDA pour cet aliment. Une cuillère corrigée vaut pour l'autre cuillère ; un cl corrigé vaut pour tous les volumes.
+- **Lignes déjà notées** : elles gardent le poids du jour de la saisie.
+- **Refusé** : poids vide ou négatif, plus de 4 g par ml de contenance, total hors de 0,1 à 5 000 g.
+- **Produit en ml** : les grammes n'y sont pas proposés, car sa densité est inconnue.
 
 ## Programme de la semaine
 
@@ -194,7 +211,7 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Estimation | Cible, écart, objectif, poids visé et date d'arrivée, macros, détail du calcul, marge d'erreur | 1 |
 | Données | Export et import JSON, import CSV des séances, méthode et sources | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
-| Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité, saisie d'une étiquette | 2 |
+| Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité et unité, saisie d'une étiquette | 2 |
 | Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
 | Séances | Calendrier par jour et par semaine, programme, historique, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
 | Exercice en cours (fenêtre de Séances) | Charge et répétitions en grand, validation série par série, exécution | Calendrier |

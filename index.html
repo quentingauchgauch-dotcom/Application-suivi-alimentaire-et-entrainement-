@@ -336,7 +336,11 @@ dialog::backdrop { background: rgba(22, 53, 97, .6); }
 .valeurs.quatre dd { font-size: 16px; white-space: nowrap; }
 @media (max-width: 359px) { .valeurs.trois dd:not(dd + dd) { font-size: 16px; } .valeurs.quatre { grid-template-columns: 5fr 4fr 4fr 4fr; gap: 4px; } .valeurs.quatre dt { font-size: 12px; } .valeurs.quatre dd { font-size: 14px; } }
 #form-quantite .grille-2 { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+#form-quantite .grille-2 .erreur { grid-column: 1 / -1; margin-top: -12px; }
 #form-quantite select { padding-inline: 8px 4px; }
+.egalite { display: flex; align-items: center; gap: 8px; }
+.egalite label { margin: 0; }
+.egalite input { width: 96px; }
 .corps > div:empty { display: none; }
 .corps > :is([hidden], :empty):first-child + *, .corps > :empty:first-child + :empty + *, .corps > [hidden]:first-child + [hidden] + * { margin-top: 0; }
 .viseur { position: relative; background: var(--nuit); aspect-ratio: 4 / 3; overflow: hidden; }
@@ -955,6 +959,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
         <dt>Courses</dt><dd>Au plus 10&nbsp;% au-delà de la plus longue des 30 derniers jours (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110" target="_blank" rel="noopener">Frandsen, 2025</a>).</dd>
         <dt>Idées de repas</dt><dd>Ce qui reste est réparti entre les repas à venir : 25&nbsp;% au petit-déjeuner, 35&nbsp;% au déjeuner, 30&nbsp;% au dîner, 10&nbsp;% par collation, ramenés à 100&nbsp;% selon tes repas. Les quantités sont calculées avec Ciqual, à 7&nbsp;% près.</dd>
         <dt>Aliments</dt><dd>Anses, table Ciqual 2025 (Licence Ouverte), pour 100 g comestibles. <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licence ODbL), base collaborative à comparer avec l'étiquette : le mot ou le code cherché est envoyé à leur site.</dd>
+        <dt>Cuillères, verres, pièces</dt><dd>Poids moyens de l'<a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA</a>, rattachés au nom de l'aliment. Cuillère rase : 5 ou 15 ml. Verre de 20 cl et bol de 30 cl : choix de l'application. Un poids que tu corriges est retenu pour cet aliment.</dd>
       </dl>
     </details>
     </div>
@@ -1010,14 +1015,23 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
   <form class="corps pile" id="form-quantite" novalidate>
     <div class="grille-2">
       <div class="champ">
-        <label for="quantite" id="quantite-label"></label>
+        <label for="quantite">Quantité</label>
         <input id="quantite" inputmode="decimal" autocomplete="off" aria-describedby="err-quantite">
-        <p class="erreur" id="err-quantite"></p>
       </div>
       <div class="champ">
-        <label for="quantite-repas">Repas</label>
-        <select id="quantite-repas"></select>
+        <label for="unite">Unité</label>
+        <select id="unite"></select>
       </div>
+      <p class="erreur" id="err-quantite"></p>
+    </div>
+    <div class="champ equivalence" id="equivalence" hidden>
+      <div class="egalite"><label for="poids-unite" id="poids-unite-nom"></label><input id="poids-unite" inputmode="decimal" autocomplete="off" aria-describedby="err-poids-unite poids-unite-note"><span id="poids-unite-base"></span></div>
+      <p class="erreur" id="err-poids-unite"></p>
+      <p class="aide" id="poids-unite-note"></p>
+    </div>
+    <div class="champ">
+      <label for="quantite-repas">Repas</label>
+      <select id="quantite-repas"></select>
     </div>
     <dl class="valeurs quatre" id="quantite-valeurs"></dl>
     <p class="message" id="quantite-avis" hidden></p>
@@ -1300,6 +1314,7 @@ const BORNES = {
   protGKg: { min: 1.6, max: 2.2 },
   lipGKg: { min: 0.8, max: 1.5 },
   quantite: { min: 0.1, max: 5000 },
+  poidsUnite: { min: 0.1, max: 5000 },
   kcal: { min: 0, max: 900 },   /* pour 100 g : 900 = lipides purs */
   protG: { min: 0, max: 100 },
   glucG: { min: 0, max: 150 },  /* un sirop dépasse 100 g pour 100 ml */
@@ -1659,6 +1674,222 @@ function tableCiqual() {
 }
 const chercherCiqual = (texte) => chercherDans(tableCiqual(), texte).map((x) => alimentCiqual(x.ligne));
 /* ===== FIN MODULE : TABLE CIQUAL ET RECHERCHE LOCALE ===== */
+
+/* ===== DEBUT MODULE : MESURES MENAGERES ===== */
+/* ml : contenance. depart : quantité proposée en choisissant l'unité. Le journal garde toujours le poids (ou le volume) en plus de la mesure saisie. */
+const UNITES = {
+  g: { nom: 'g', depart: 100 },
+  ml: { nom: 'ml', depart: 100, ml: 1 },
+  cl: { nom: 'cl', depart: 10, ml: 10 },
+  cafe: { nom: 'c. à café', depart: 1, ml: 5, precis: 'c. à café rase' },
+  soupe: { nom: 'c. à soupe', depart: 1, ml: 15, precis: 'c. à soupe rase' },
+  verre: { nom: 'verre', pluriel: 'verres', depart: 1, ml: 200, precis: 'verre de 20 cl', reglable: true },
+  bol: { nom: 'bol', pluriel: 'bols', depart: 1, ml: 300, precis: 'bol de 30 cl', reglable: true },
+  piece: { nom: 'pièce', pluriel: 'pièces', depart: 1 },
+  tranche: { nom: 'tranche', pluriel: 'tranches', depart: 1 },
+  portion: { nom: 'portion', pluriel: 'portions', depart: 1 }
+};
+const REMPLISSAGE_MAX = 4; /* au-delà de 4 g par ml, le poids d'une cuillère ou d'un verre est une faute de frappe */
+const ORIGINES = { usda: 'Moyenne USDA', mesure: 'Ton poids', etiquette: 'Open Food Facts' };
+
+/* [début du nom, sauf, g par ml, g par pièce]. La première règle qui convient s'applique. Poids recopiés de l'USDA par outils/mesures.py : ne rien saisir ici. */
+const MESURES_USDA = [
+  [/\bwhey\b|^proteines? .*poudre|^poudre .*proteine|^isolat/, /\bbar|cookie|boisson|gourde/, 0.41, null], /* 14066 : 0.33 cup = 32 g */
+  [/^eau de vie|^(rhum|whisky|whiskey|vodka|gin|cognac|armagnac|calvados|tequila)\b|^pastis$/, null, 0.94, null], /* 14550 : 1 fl oz = 27.8 g */
+  [/^(soda|cola|coca|pepsi|orangina|limonade|the glace|ice ?tea)\b|^boisson (gazeuse|plate|au the|a l.eau|rafraichissante|energisante|preparee|energetique)/, /poudre|bonbon/, 1.04, null], /* 14148 : 1 fl oz = 30.7 g */
+  [/^(eau|tisane|infusion|the|cafe)\b/, /poudre|moulu|feuille|soluble|grain|dosette|capsule|sachet|glace/, 1, null], /* 14411 : 1 fl oz = 29.6 g */
+  [/^(lait|creme) de coco/, null, 0.955, null], /* 12118 : 1 cup = 226 g */
+  [/^(boisson|lait|jus) .*(soja|amande|avoine|\briz\b|coco|noisette|chanvre|epeautre)/, /poudre|chocolat au/, 1.03, null], /* 16120 : 1 cup = 243 g */
+  [/^(jus|nectar|smoothie)\b/, /viande|poudre|concentre/, 1.05, null], /* 09016 : 1 cup = 248 g */
+  [/^(biere|panache|cidre)\b/, null, 1, null], /* 14003 : 1 fl oz = 29.7 g */
+  [/^(vin|champagne|sangria|cremant|prosecco)\b/, null, 0.994, null], /* 14096 : 1 fl oz = 29.4 g */
+  [/^lait .*poudre.*ecreme|^lait ecreme.*poudre/, /demi/, 0.507, null], /* 01091 : 1 cup = 120 g */
+  [/^lait .*poudre/, null, 0.541, null], /* 01090 : 1 cup = 128 g */
+  [/^lait concentre sucre/, null, 1.29, null], /* 01095 : 1 cup = 306 g */
+  [/^lait concentre/, null, 1.07, null], /* 01096 : 1 cup = 252 g */
+  [/^(lait fermente|yaourt|yogourt|skyr|kefir|fromage blanc|petits?.suisses?|faisselle)\b/, /glace|fouettee|poudre/, 1.04, null], /* 01116 : 1 cup (8 fl oz) = 245 g */
+  [/^lait\b/, /mais|bain|corps/, 1.03, null], /* 01077 : 1 cup = 244 g */
+  [/^(soupe|veloute|bouillon|potage|gaspacho)\b/, /deshydrate(?!.*reconstitu)|cube|poudre|lyophilise/, 1.02, null], /* 06480 : 1 cup 8 fl oz = 241 g */
+  [/^creme (chantilly|fouettee)|^chantilly/, null, 0.254, null], /* 01054 : 1 cup = 60 g */
+  [/^creme dessert/, /poudre/, 1.2, null], /* 19203 : 0.5 cup = 142 g */
+  [/^creme( \d|, | d.isigny| fraiche| liquide| entiere| epaisse| semi.epaisse| legere| fluide| ou specialite| uht|$)/, /glace|marron/, 1.01, null], /* 01053 : 1 cup, fluid (yields 2 cups whipped) = 238 g */
+  [/^(puree|beurre) d.amandes?/, null, 1.06, null], /* 12195 : 1 cup = 250 g */
+  [/^tahin|^(puree|creme) de sesame/, null, 1.01, null], /* 12166 : 1 tbsp = 15 g */
+  [/^(beurre|puree) de (cacahuete|noisette|noix de cajou|cajou|pistache)|^(pate|puree) d.arachide|^peanut butter/, null, 1.09, null], /* 16098 : 1 cup = 258 g */
+  [/^beurre\b/, /noisette|cacao|karite|biscuit|cookie/, 0.96, null], /* 01001 : 1 tbsp = 14.2 g */
+  [/^(margarine|matiere grasse)\b/, null, 0.96, null], /* 04611 : 1 tbsp = 14.2 g */
+  [/^huile\b/, /capsule|spray/, 0.913, null], /* 04053 : 1 cup = 216 g */
+  [/^(saindoux|graisse)\b/, null, 0.866, null], /* 04002 : 1 cup = 205 g */
+  [/^miel\b/, /pops|cereale|bonbon/, 1.43, null], /* 19296 : 1 cup = 339 g */
+  [/^sirop d.erable/, null, 1.35, null], /* 19353 : 1 tbsp = 20 g */
+  [/^sirop d.agave/, null, 1.4, null], /* 19912 : 1 tsp = 6.9 g */
+  [/^sirop\b/, /toux/, 1.35, null], /* 42040 : 1 tbsp = 20 g */
+  [/^(sucre (roux|de canne|complet)|cassonade|vergeoise)\b/, /morceau/, 0.854, null], /* 19908 : 1 cup = 202 g */
+  [/^sucre glace/, null, 0.507, null], /* 19336 : 1 cup unsifted = 120 g */
+  [/^sucre\b/, /morceau|d.orge|petillant/, 0.852, null], /* 19335 : 1 tsp = 4.2 g */
+  [/^(confiture|marmelade)\b|^gelee(, | de (?!viande|volaille|poisson))/, /de lait|royale/, 1.35, null], /* 19297 : 1 tbsp = 20 g */
+  [/^(pate a tartiner|nutella|nocciolata)\b/, null, 1.25, null], /* 19125 : 1 serving 2 tbsp = 37 g */
+  [/^farine de soja/, null, 0.355, null], /* 16115 : 1 cup, stirred = 84 g */
+  [/^farine de seigle/, null, 0.431, null], /* 20064 : 1 cup = 102 g */
+  [/^farine de sarrasin/, null, 0.507, null], /* 20011 : 1 cup = 120 g */
+  [/^farine de mais/, null, 0.495, null], /* 20016 : 1 cup = 117 g */
+  [/^farine de pois chiche/, null, 0.389, null], /* 16157 : 1 cup = 92 g */
+  [/^farine d.orge/, null, 0.626, null], /* 20130 : 1 cup = 148 g */
+  [/^farine de millet/, null, 0.503, null], /* 20647 : 1 cup = 119 g */
+  [/^farine d.avoine/, null, 0.44, null], /* 20132 : 1 cup = 104 g */
+  [/^farine de riz/, null, 0.668, null], /* 20061 : 1 cup = 158 g */
+  [/^farine.*(complete|integrale|t ?1[15]0)/, null, 0.507, null], /* 20080 : 1 cup = 120 g */
+  [/^farine( de (ble|froment)| d.epeautre| blanche| fluide| t ?\d|$)/, null, 0.528, null], /* 20081 : 1 cup = 125 g */
+  [/^(amidon|fecule|maizena)\b/, null, 0.541, null], /* 20027 : 1 cup = 128 g */
+  [/^cacao\b/, /feve|boisson/, 0.364, null], /* 19165 : 1 cup = 86 g */
+  [/^poudre (cacaotee|maltee)|^chocolat en poudre|^(nesquik|ovomaltine|banania|benco)\b/, /cereale/, 0.33, null], /* 14315 : 1 cup = 78 g */
+  [/^flocons? d.avoine.*cuit|^porridge/, null, 0.989, null], /* 08121 : 1 cup = 234 g */
+  [/^(flocons? d.avoine|avoine)\b/, null, 0.342, null], /* 08120 : 1 cup = 81 g */
+  [/^son d.avoine/, null, 0.397, null], /* 20033 : 1 cup = 94 g */
+  [/^son de ble/, null, 0.245, null], /* 20077 : 1 cup = 58 g */
+  [/^muesli floconneux/, null, 0.516, null], /* 43241 : 1 cup = 122 g */
+  [/^(muesli|granola|cruesli)\b/, /barre/, 0.516, null], /* 08037 : 1 cup = 122 g */
+  [/^riz (complet|semi.complet|rouge)\b.*\bcuit/, null, 0.854, null], /* 20037 : 1 cup = 202 g */
+  [/^riz sauvage\b.*\bcuit/, null, 0.693, null], /* 20089 : 1 cup = 164 g */
+  [/^riz\b.*\bcuit/, /lait|cantonais/, 0.668, null], /* 20045 : 1 cup = 158 g */
+  [/^riz\b/, /lait|cantonais|souffle|galette|sauce|poulet|legume/, 0.782, null], /* 20044 : 1 cup = 185 g */
+  [/^quinoa\b.*\bcuit/, null, 0.782, null], /* 20137 : 1 cup = 185 g */
+  [/^quinoa\b/, /legume|poulet/, 0.719, null], /* 20035 : 1 cup = 170 g */
+  [/^semoule.*\bcuite/, null, 0.664, null], /* 20029 : 1 cup, cooked = 157 g */
+  [/^graine de couscous/, null, 0.731, null], /* 20028 : 1 cup = 173 g */
+  [/^semoule\b/, /lait|dessert/, 0.706, null], /* 20466 : 1 cup = 167 g */
+  [/^boulgour.*\bcuit/, null, 0.769, null], /* 20013 : 1 cup = 182 g */
+  [/^boulgour\b/, null, 0.592, null], /* 20012 : 1 cup = 140 g */
+  [/^lentilles?\b.*(\bcuit|bouilli|appertise)/, /saucisse|porc/, 0.837, null], /* 16070 : 1 cup = 198 g */
+  [/^lentilles?\b/, /saucisse|porc|salade/, 0.812, null], /* 16069 : 1 cup = 192 g */
+  [/^pois chiches?\b.*(\bcuit|bouilli|appertise)/, null, 0.693, null], /* 16057 : 1 cup = 164 g */
+  [/^pois chiches?\b/, null, 0.845, null], /* 16056 : 1 cup = 200 g */
+  [/^haricots? blancs?\b.*(\bcuit|bouilli|appertise)/, null, 0.757, null], /* 16050 : 1 cup = 179 g */
+  [/^haricots? blancs?\b/, null, 0.854, null], /* 16049 : 1 cup = 202 g */
+  [/^haricots? rouges?\b.*(\bcuit|bouilli|appertise)/, null, 0.748, null], /* 16033 : 1 cup = 177 g */
+  [/^haricots? rouges?\b/, null, 0.778, null], /* 16032 : 1 cup = 184 g */
+  [/^petits? pois\b/, /carotte|puree/, 0.676, null], /* 11305 : 1 cup = 160 g */
+  [/^mais\b/, /\bepi|souffle|puree/, 0.693, null], /* 11172 : 1 cup = 164 g */
+  [/^compote\b|^puree de (fruits|pommes?\b(?! de terre))/, null, 1.03, null], /* 09019 : 1 cup = 244 g */
+  [/^puree de pommes? de terre/, /flocons(?!.*reconstitu)|poudre/, 0.888, null], /* 11371 : 1 cup = 210 g */
+  [/^(tomate, )?(double |triple )?concentre( de tomate|, appertise)|^tomate, (double |triple )?concentre/, null, 1.11, null], /* 11546 : 1 cup = 262 g */
+  [/^sauce tomate|^tomate, (coulis|puree)|^(coulis|puree) de tomate|^passata/, null, 1.06, null], /* 11547 : 1 cup = 250 g */
+  [/^ketchup/, null, 1.15, null], /* 11935 : 1 tbsp = 17 g */
+  [/^moutarde/, null, 1.05, null], /* 02046 : 1 cup = 249 g */
+  [/^mayonnaise/, null, 0.93, null], /* 04025 : 1 cup = 220 g */
+  [/^(sauce )?vinaigrette/, null, 0.93, null], /* 04133 : 1 cup = 220 g */
+  [/^sauce soja/, null, 1.08, null], /* 16123 : 1 tbsp = 16 g */
+  [/^sauce barbecue/, null, 1.15, null], /* 06150 : 1 tbsp = 17 g */
+  [/^(sauce )?pesto/, null, 1.07, null], /* 06626 : 0.25 cup = 63 g */
+  [/^vinaigre balsamique/, null, 1.08, null], /* 02069 : 1 cup = 255 g */
+  [/^vinaigre\b/, null, 1.01, null], /* 02048 : 1 cup = 239 g */
+  [/^sauce\b/, /poudre|deshydrate/, 0.993, null], /* 04114 : 1 cup = 235 g */
+  [/^parmesan/, null, 0.423, null], /* 01032 : 1 cup = 100 g */
+  [/^(emmental|gruyere|mozzarella|comte|fromage)\b.*\brape/, null, 0.473, null], /* 01026 : 1 cup, shredded = 112 g */
+  [/^fromage (frais )?a tartiner|^(philadelphia|saint.moret|st.moret)\b/, null, 0.981, null], /* 01017 : 1 tbsp = 14.5 g */
+  [/^sel\b/, null, 1.22, null], /* 02047 : 1 tsp = 6 g */
+  [/^poivre\b/, null, 0.467, null], /* 02030 : 1 tsp, ground = 2.3 g */
+  [/^cannelle/, /biscuit/, 0.527, null], /* 02010 : 1 tsp = 2.6 g */
+  [/^curry\b/, null, 0.406, null], /* 02015 : 1 tsp = 2 g */
+  [/^paprika/, null, 0.467, null], /* 02028 : 1 tsp = 2.3 g */
+  [/^levure chimique/, null, 0.933, null], /* 18369 : 1 tsp = 4.6 g */
+  [/^levure.*(deshydratee|seche)/, null, 0.812, null], /* 18375 : 1 tsp = 4 g */
+  [/^(graines? de )?sesame/, null, 0.609, null], /* 12023 : 1 cup = 144 g */
+  [/^(graines? de )?lin\b/, null, 0.71, null], /* 12220 : 1 cup, whole = 168 g */
+  [/^(graines? de )?tournesol/, null, 0.194, null], /* 12036 : 1 cup, with hulls, edible yield = 46 g */
+  [/^graines? de courge/, null, 0.545, null], /* 12014 : 1 cup = 129 g */
+  [/^graines? de chanvre/, null, 0.676, null], /* 12012 : 3 tbsp = 30 g */
+  [/^poudre d.amandes?|^amandes?\b.*(poudre|moulue)/, null, 0.402, null], /* 12061 : 1 cup, ground = 95 g */
+  [/^amandes?\b/, /puree|chocolat|pate|effile/, 0.604, 1.2], /* 12061 : 1 cup, whole = 143 g ; 12061 : 1 almond = 1.2 g */
+  [/^noix de cajou/, /puree/, 0.579, null], /* 12085 : 1 cup, halves and whole = 137 g */
+  [/^noix de pecan/, null, 0.418, null], /* 12142 : 1 cup, halves = 99 g */
+  [/^noix de macadamia/, null, 0.566, null], /* 12131 : 1 cup, whole or halves = 134 g */
+  [/^noix du bresil/, null, 0.562, 5], /* 12078 : 1 cup, whole = 133 g ; 12078 : 1 kernel = 5 g */
+  [/^noix(, | de grenoble|$)/, null, 0.423, 4], /* 12155 : 1 cup shelled (50 halves) = 100 g ; 12155 : 1 cup, in shell, edible yield (7 nuts) = 28 g */
+  [/^noisettes?\b/, /chocolat|puree|pate|poudre/, 0.571, 1.4], /* 12120 : 1 cup, whole = 135 g ; 12120 : 10 nuts = 14 g */
+  [/^cacahuetes?\b/, /enrobe|puree|chocolat|caramel/, 0.617, 1], /* 16087 : 1 cup = 146 g ; 16090 : 1 peanut = 1 g */
+  [/^pistaches?\b/, /puree|chocolat|creme|pate|glace/, 0.52, 0.7], /* 12151 : 1 cup = 123 g ; 12151 : 1 kernel = 0.7 g */
+  [/^pignons?\b/, null, 0.571, null], /* 12147 : 1 cup = 135 g */
+  [/^raisins? secs?\b/, null, 0.613, null], /* 09298 : 1 cup (not packed) = 145 g */
+  [/^oeuf, blanc|^blancs? d.oeuf/, /poudre/, 1.03, 33], /* 01124 : 1 cup = 243 g ; 01124 : 1 large = 33 g */
+  [/^oeuf, jaune|^jaunes? d.oeuf/, /poudre/, 1.03, 17], /* 01125 : 1 cup = 243 g ; 01125 : 1 large = 17 g */
+  [/^oeuf au plat/, null, null, 46], /* 01128 : 1 large = 46 g */
+  [/^oeufs? de caille/, null, null, 9], /* 01140 : 1 egg = 9 g */
+  [/^oeufs? de cane/, null, null, 70], /* 01138 : 1 egg = 70 g */
+  [/^oeufs? de dinde/, null, null, 79], /* 01141 : 1 egg = 79 g */
+  [/^oeufs? d.oie/, null, null, 144], /* 01139 : 1 egg = 144 g */
+  [/^oeufs?\b/, /lompe|lump|cabillaud|truite|saumon|poudre|gelee|lait|mimosa|mayonnaise|neige|chocolat|brouille|omelette/, null, 50], /* 01123 : 1 large = 50 g */
+  [/^kiwis?\b/, null, null, 69], /* 09148 : 1 fruit (2" dia) = 69 g */
+  [/^avocats?\b/, null, null, 136], /* 09038 : 1 fruit, without skin and seed = 136 g */
+  [/^dattes? medjool/, null, null, 24], /* 09421 : 1 date, pitted = 24 g */
+  [/^dattes?\b/, /desert|sirop/, null, 7.1], /* 09087 : 1 date, pitted = 7.1 g */
+  [/^prunes?\b/, /mirabelle|reine|quetsche|cythere|sirop|jus|creme/, null, 66], /* 09279 : 1 fruit (2-1/8" dia) = 66 g */
+  [/^pruneaux?\b/, /cuit|sirop|creme|jus|lard/, null, 9.5], /* 09291 : 1 prune, pitted = 9.5 g */
+  [/^abricots?\b.*\b(sec|moelleux)/, null, null, 7], /* 09032 : 1 half = 3.5 g */
+  [/^abricots?\b/, /sirop|jus|martinique/, null, 35], /* 09021 : 1 apricot = 35 g */
+  [/^bananes?\b/, /plantain|seche|chips|puree|cuite|jus|flambee|split/, null, 118], /* 09040 : 1 medium (7" to 7-7/8" long) = 118 g */
+  [/^pommes?\b(?! (de terre|dauphine|duchesse|noisette|frite|rissole|saute|cajou|liane|cannelle|d.eau))(?=.*sans peau)/, /sirop|cuite|seche|jus|appertise/, null, 161], /* 09004 : 1 medium (3" dia) = 161 g */
+  [/^pommes?\b(?! (de terre|dauphine|duchesse|noisette|frite|rissole|saute|cajou|liane|cannelle|d.eau))/, /sirop|cuite|seche|jus|appertise|puree|compote|four|chips/, null, 182], /* 09003 : 1 medium (3" dia) = 182 g */
+  [/^poires?\b/, /sirop|helene|seche|jus|cuite/, null, 178], /* 09252 : 1 medium = 178 g */
+  [/^oranges?\b/, /amere|sirop|jus|pressee|confite|sanguine|martinique/, null, 131], /* 09200 : 1 fruit (2-5/8" dia) = 131 g */
+  [/^clementines?\b/, /sirop|jus|confite/, null, 74], /* 09433 : 1 fruit = 74 g */
+  [/^mandarines?\b/, /sirop|jus/, null, 88], /* 09218 : 1 medium (2-1/2" dia) = 88 g */
+  [/^peches?\b/, /sirop|seche|melba|jus|abricot/, null, 150], /* 09236 : 1 medium (2-2/3" dia) = 150 g */
+  [/^(nectarines?|brugnons?)\b/, /sirop|jus/, null, 142], /* 09191 : 1 medium (2-1/2" dia) = 142 g */
+  [/^fraises?\b/, /sirop|bonbon|tagada|jus|chantilly|martinique/, null, 12], /* 09316 : 1 medium (1-1/4" dia) = 12 g */
+  [/^ceriser?s?\b/, /acerola|sirop|confite|alcool|kirsch|tomate|jus/, null, 8.2], /* 09070 : 1 cherry = 8.2 g */
+  [/^figues?\b/, /barbarie|seche|confite/, null, 50], /* 09089 : 1 medium (2-1/4" dia) = 50 g */
+  [/^mangues?\b/, /sirop|jus|seche|verte|martinique|surgele/, null, 336], /* 09176 : 1 fruit without refuse = 336 g */
+  [/^pamplemousses?\b/, /chinois|sirop|jus|martinique/, null, 246], /* 09112 : 0.5 fruit (3-3/4" dia) = 123 g */
+  [/^(citrons? verts?|limes?)\b/, /jus|zeste|sirop|martinique/, null, 67], /* 09159 : 1 fruit (2" dia) = 67 g */
+  [/^citrons?\b/, /jus|zeste|sirop|confit|vert|givre|martinique/, null, 58], /* 09150 : 1 fruit (2-1/8" dia) = 58 g */
+  [/^(fruits? de la passion|maracudjas?)\b/, /jus|martinique/, null, 18], /* 09231 : 1 fruit without refuse = 18 g */
+  [/^litchis?\b/, /sirop|jus|martinique/, null, 9.6], /* 09164 : 1 fruit without refuse = 9.6 g */
+  [/^tomates? cerises?/, /sechee/, null, 17], /* 11529 : 1 cherry = 17 g */
+  [/^tomates?\b/, /sechee|concentre|coulis|puree|pelee|farcie|provencale|appertise|confite|sauce|jus|cuite|bouilli|chair,|coeur de boeuf|mozza/, null, 123], /* 11529 : 1 medium whole (2-3/5" dia) = 123 g */
+  [/^carottes?\b/, /cuite|puree|appertise|surgele|rapee|deshydrate|jus|bouilli|petits pois/, null, 61], /* 11124 : 1 medium = 61 g */
+  [/^oignons?\b/, /cuit|frit|surgele|confit|vinaigre|botte|nouveau|grelot|poudre|bouilli|deshydrate|beignet|saute|poele|seche/, null, 110], /* 11282 : 1 medium (2-1/2" dia) = 110 g */
+  [/^ail\b/, /poudre|puree|surgele|cuit|des ours|noir|grille|poele/, null, 3], /* 11215 : 1 clove = 3 g */
+  [/^concombre\b/, /creme|salade|tzatziki/, null, 301], /* 11205 : 1 cucumber (8-1/4") = 301 g */
+  [/^courgettes?\b/, /cuite|puree|surgele|farcie|bouilli|gratin|poelee/, null, 196], /* 11477 : 1 medium = 196 g */
+  [/^poivrons?\b/, /cuit|surgele|farci|appertise|marine|puree|huile|grille|bouilli|saute|poele/, null, 119], /* 11821 : 1 medium (approx 2-3/4" long, 2-1/2 dia.) = 119 g */
+  [/^champignons? de paris/, /cuit|surgele|appertise|puree|grecque|creme|bouilli|saute|poele/, null, 18], /* 11260 : 1 medium = 18 g */
+  [/^radis\b/, /noir|cuit|feuille/, null, 4.5], /* 11429 : 1 medium (3/4" to 1" dia) = 4.5 g */
+  [/^croissants?\b/, /jambon|amande|fromage|chocolat|surimi|cru|appetitif|aperitif/, null, 57], /* 18239 : 1 croissant, medium = 57 g */
+  [/^olives? vertes?\b/, null, null, 2.7], /* 09195 : 1 olive = 2.7 g */
+  [/^olives? noires?\b/, null, null, 4.4], /* 09193 : 1 large = 4.4 g */
+];
+
+function mesuresUsda(nom) {
+  const simple = nom.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const [, , gParMl, piece] = MESURES_USDA.find(([noms, sauf]) => noms.test(simple) && !(sauf && sauf.test(simple))) || [];
+  return { gParMl: gParMl || null, piece: piece || null };
+}
+const troisChiffres = (v) => Number(v.toPrecision(3));
+
+/* Poids d'une unité, en g ou en ml selon l'aliment. null : inconnu, à saisir une fois. */
+function poidsUnite(aliment, unite) {
+  if (unite === aliment.unite) return { poids: 1, origine: 'base' };
+  const { ml } = UNITES[unite], retenus = aliment.mesures || {};
+  if (retenus[unite]) return { poids: retenus[unite], origine: 'mesure' };
+  if (unite === 'portion') return aliment.portion ? { poids: aliment.portion, origine: 'etiquette' } : null;
+  if (aliment.unite === 'ml') return ml ? { poids: ml, origine: 'volume' } : null;
+  const { gParMl, piece } = mesuresUsda(aliment.nom);
+  if (!ml) return unite === 'piece' && piece ? { poids: piece, origine: 'usda' } : null;
+  /* Une cuillère corrigée vaut pour l'autre cuillère, un centilitre corrigé vaut pour tous les volumes. */
+  const voisine = [...(unite === 'cafe' ? ['soupe'] : unite === 'soupe' ? ['cafe'] : []), 'cl', 'ml'].find((u) => retenus[u]);
+  if (voisine) return { poids: troisChiffres(retenus[voisine] * ml / UNITES[voisine].ml), origine: 'mesure' };
+  return gParMl ? { poids: troisChiffres(gParMl * ml), origine: 'usda' } : null;
+}
+/* Un aliment en ml n'a pas de poids connu : les grammes n'y sont pas proposés. */
+const unitesPour = (aliment) => Object.keys(UNITES).filter((u) => (u === 'g' ? aliment.unite === 'g' : u !== 'ml' || Boolean(poidsUnite(aliment, u))));
+const nommerUnite = (unite, n) => (n >= 2 && UNITES[unite].pluriel) || UNITES[unite].nom;
+/* « 2 c. à soupe · 27,4 g », ou « 150 g » */
+function texteQuantite({ quantite, unite, saisie }) {
+  const poids = `${nombre(quantite, 1)} ${unite}`;
+  return saisie ? `${nombre(saisie.nombre, 2)} ${nommerUnite(saisie.unite, saisie.nombre)} · ${poids}` : poids;
+}
+/* ===== FIN MODULE : MESURES MENAGERES ===== */
 
 /* ===== DEBUT MODULE : IDEES DE REPAS ===== */
 /* Les associations et les portions sont des choix de l'application. Toutes les valeurs nutritionnelles viennent de la table Ciqual, par code. */
@@ -2619,6 +2850,7 @@ const LIBELLES = {
   lipGKg: { le: "L'apport en lipides", unite: 'g/kg', exemple: '1' },
   poidsCibleKg: { le: 'Le poids visé', unite: 'kg', exemple: '70' },
   quantite: { le: 'La quantité', unite: '', exemple: '150' },
+  poidsUnite: { le: 'Le poids', unite: '', exemple: '15', masculin: true },
   kcal: { le: "L'énergie", unite: 'kcal', exemple: '120' },
   protG: { le: 'La teneur en protéines', unite: 'g', exemple: '9,5' },
   glucG: { le: 'La teneur en glucides', unite: 'g', exemple: '12' },
@@ -2724,12 +2956,14 @@ function verifierJournal(e, refuser) {
   const teneur = (v, max) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max);
   e.aliments.forEach((a, i) => {
     const ok = a && texte(a.id, 80) && a.id && texte(a.nom, 250) && a.nom && texte(a.marque, 80) && (a.unite === 'g' || a.unite === 'ml')
-      && a.pour100 && NUTRIMENTS.every((n) => teneur(a.pour100[n], BORNES[n].max)) && a.source && Object.hasOwn(SOURCES, a.source.type);
+      && a.pour100 && NUTRIMENTS.every((n) => teneur(a.pour100[n], BORNES[n].max)) && a.source && Object.hasOwn(SOURCES, a.source.type)
+      && (a.mesures === undefined || (a.mesures && typeof a.mesures === 'object' && Object.entries(a.mesures).every(([u, v]) => Object.hasOwn(UNITES, u) && !erreurNombre('poidsUnite', v))));
     if (!ok) refuser(`Aliment n° ${i + 1} : valeurs invalides.`);
   });
   e.journal.forEach((l, i) => {
     const ok = l && texte(l.id, 80) && l.id && dateValide(l.date) && Object.hasOwn(REPAS, l.repas) && texte(l.nom, 250) && l.nom && texte(l.alimentId, 80)
-      && (l.unite === 'g' || l.unite === 'ml') && !erreurNombre('quantite', l.quantite) && NUTRIMENTS.every((n) => teneur(l[n], 50000));
+      && (l.unite === 'g' || l.unite === 'ml') && !erreurNombre('quantite', l.quantite) && NUTRIMENTS.every((n) => teneur(l[n], 50000))
+      && (l.saisie === undefined || (l.saisie && Object.hasOwn(UNITES, l.saisie.unite) && typeof l.saisie.nombre === 'number' && l.saisie.nombre > 0 && l.saisie.nombre <= 50000));
     if (!ok) refuser(`Ligne n° ${i + 1} du journal : valeurs invalides.`);
   });
   for (const liste of ['aliments', 'journal']) {
@@ -2943,11 +3177,14 @@ function enregistrerFormulaire(v, date = dateLocale()) {
 function nouvelId() {
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
+/* Les poids corrigés par la personne survivent à une nouvelle copie de l'aliment (idée de repas, nouveau scan). */
 function memoriserAliment(aliment) {
-  etat.aliments = [...etat.aliments.filter((a) => a.id !== aliment.id), aliment];
+  const ancien = etat.aliments.find((a) => a.id === aliment.id);
+  const mesures = aliment.mesures || (ancien && ancien.unite === aliment.unite && ancien.mesures);
+  etat.aliments = [...etat.aliments.filter((a) => a.id !== aliment.id), { ...aliment, ...(mesures ? { mesures } : {}) }];
 }
-function creerLigne({ aliment, quantite, repas, date }) {
-  return { id: nouvelId(), date, repas, alimentId: aliment.id, nom: aliment.nom, unite: aliment.unite, quantite, ...apportsPour(aliment.pour100, quantite) };
+function creerLigne({ aliment, quantite, saisie = null, repas, date }) {
+  return { id: nouvelId(), date, repas, alimentId: aliment.id, nom: aliment.nom, unite: aliment.unite, quantite, ...(saisie ? { saisie } : {}), ...apportsPour(aliment.pour100, quantite) };
 }
 const lignesDu = (date, repas = null) => etat.journal.filter((l) => l.date === date && (repas === null || l.repas === repas));
 
@@ -3017,12 +3254,12 @@ const volumeSeance = (s) => volumeKg((s.exercices || []).filter((x) => !enSecond
 function alimentsConnus() {
   const usages = new Map();
   for (const l of etat.journal) {
-    const u = usages.get(l.alimentId) || { fois: 0, date: '', quantite: null };
+    const u = usages.get(l.alimentId) || { fois: 0, date: '', saisie: null };
     u.fois++;
-    if (l.date >= u.date) { u.date = l.date; u.quantite = l.quantite; }
+    if (l.date >= u.date) { u.date = l.date; u.saisie = l.saisie || { nombre: l.quantite, unite: l.unite }; }
     usages.set(l.alimentId, u);
   }
-  const vide = { fois: 0, date: '', quantite: null };
+  const vide = { fois: 0, date: '', saisie: null };
   return etat.aliments.map((aliment) => ({ aliment, nom: aliment.nom, mots: decouper(aliment.nom + ' ' + aliment.marque), ...(usages.get(aliment.id) || vide) }))
     .sort((a, b) => b.fois - a.fois || b.date.localeCompare(a.date));
 }
@@ -3841,7 +4078,7 @@ function afficherJournal() {
     const bloc = creer('section', '', creerTete(nomRepas(cle), lignes.length ? nombre(totaliser(lignes).kcal) + ' kcal' : '', ajouter));
     bloc.className = 'repas';
     if (lignes.length) {
-      bloc.append(creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.kcal === null ? 'kcal ?' : nombre(l.kcal) + ' kcal', detail: `${nombre(l.quantite, 1)} ${l.unite}`, faire: () => ouvrirQuantite({ ligne: l }) }))));
+      bloc.append(creerListe(lignes.map((l) => ({ nom: l.nom, droite: l.kcal === null ? 'kcal ?' : nombre(l.kcal) + ' kcal', detail: texteQuantite(l), faire: () => ouvrirQuantite({ ligne: l }) }))));
     }
     const raccourcis = creer('div');
     raccourcis.className = 'raccourcis';
@@ -3974,11 +4211,11 @@ function detailAliment(a) {
   const v = (n, nom) => `${nom} ${a.mentions && a.mentions[n] ? a.mentions[n] : a.pour100[n] === null ? '?' : nombre(a.pour100[n], 1)}`;
   return `${a.marque ? a.marque + ' · ' : ''}${v('protG', 'P')} · ${v('glucG', 'G')} · ${v('lipG', 'L')} pour 100 ${a.unite}`;
 }
-const ligneAliment = (a, quantite = null) => ({
+const ligneAliment = (a, saisie = null) => ({
   nom: a.nom,
   droite: a.pour100.kcal === null ? 'kcal ?' : `${nombre(a.pour100.kcal)} kcal`,
   detail: detailAliment(a),
-  faire: () => choisirAliment(a, quantite)
+  faire: () => choisirAliment(a, saisie)
 });
 function remplirBloc(id, titre, contenu) {
   $(id).replaceChildren(...(contenu.length ? [creer('p', titre), ...contenu] : []));
@@ -3989,7 +4226,7 @@ function afficherRecherche() {
   const texte = $('recherche').value.trim();
   demandeOFF++;
   const connus = texte ? chercherDans(alimentsConnus(), texte) : alimentsConnus();
-  remplirBloc('resultats-connus', 'Récents', connus.length ? [creerListe(connus.slice(0, texte ? 8 : 20).map((c) => ligneAliment(c.aliment, c.quantite)))] : []);
+  remplirBloc('resultats-connus', 'Récents', connus.length ? [creerListe(connus.slice(0, texte ? 8 : 20).map((c) => ligneAliment(c.aliment, c.saisie)))] : []);
   if (!decouper(texte).length) { remplirBloc('resultats-ciqual', '', []); remplirBloc('resultats-off', '', []); return; }
 
   const dejaVus = new Set(connus.map((c) => c.aliment.id));
@@ -4027,11 +4264,11 @@ async function lancerRechercheOFF() {
 }
 
 /* Sans énergie connue, un aliment fausserait le bilan : on demande l'étiquette. */
-function choisirAliment(aliment, quantite = null) {
+function choisirAliment(aliment, saisie = null) {
   if (aliment.pour100.kcal === null) {
     ouvrirPerso({ ...aliment, id: null, nom: aliment.nom === SANS_NOM ? '' : aliment.nom }, "Énergie inconnue : complète avec l'étiquette.");
   } else {
-    ouvrirQuantite({ aliment, quantite });
+    ouvrirQuantite({ aliment, saisie });
   }
 }
 
@@ -4065,8 +4302,9 @@ function ouvrirIdees(repas, vise) {
   ouvrirFenetre('fen-idees');
 }
 
-/* lignes : [{ court, quantite, unite }] */
-const texteLignes = (lignes) => lignes.map(({ court, quantite, unite = 'g' }) => {
+/* lignes : [{ court, quantite, unite, saisie }] */
+const texteLignes = (lignes) => lignes.map(({ court, quantite, unite = 'g', saisie = null }) => {
+  if (saisie) return `${court} (${nombre(saisie.nombre, 2)} ${nommerUnite(saisie.unite, saisie.nombre)})`;
   const oeufs = quantite / OEUF_G;
   return court === 'œuf dur' ? `${oeufs} ${oeufs > 1 ? 'œufs durs' : 'œuf dur'} (${quantite} g)` : `${nombre(quantite, 1)} ${unite} ${court}`;
 }).join(' · ');
@@ -4116,7 +4354,7 @@ function afficherIdees() {
 
   const passes = repasProches({ journal: etat.journal, repas, kcal: vise.kcal, date: veille, exclus }); /* la veille a déjà son bouton dans le journal */
   remplirBloc('idees-passees', 'Tes repas', passes.length ? [listerIdees(passes.map(({ jour, lignes, total }) => creerIdee({
-    nom: dateCourte(jour), total, lignes: lignes.map((l) => { const n = l.nom.split(',')[0]; return { court: l.alimentId.startsWith('ciqual:') ? n.charAt(0).toLowerCase() + n.slice(1) : n, quantite: l.quantite, unite: l.unite }; }),
+    nom: dateCourte(jour), total, lignes: lignes.map((l) => { const n = l.nom.split(',')[0]; return { court: l.alimentId.startsWith('ciqual:') ? n.charAt(0).toLowerCase() + n.slice(1) : n, quantite: l.quantite, unite: l.unite, saisie: l.saisie }; }),
     ajouter: () => ajouterLignes(lignes.map((l) => ({ ...l, id: nouvelId(), date: jourAffiche })), [])
   })))] : []);
 
@@ -4153,18 +4391,28 @@ function remplirChoixRepas(choisi) {
   $('quantite-repas').replaceChildren(...Object.keys(REPAS).filter((c) => c === choisi || etat.reglages.repas.includes(c)).map((c) => { const o = creer('option', nomRepas(c)); o.value = c; return o; }));
   $('quantite-repas').value = choisi;
 }
-let choix = null; /* { aliment, ligne } : ligne est null pour un ajout */
+/* { aliment, ligne, unite, touche } : ligne est null pour un ajout, touche dit si la quantité affichée vient de la personne. */
+let choix = null;
+const ecrireNombre = (id, v) => { $(id).value = v === null ? '' : String(v).replace('.', ','); };
 
-function ouvrirQuantite({ aliment = null, ligne = null, quantite = null }) {
+function ouvrirQuantite({ aliment = null, ligne = null, saisie = null }) {
   const memorise = ligne && etat.aliments.find((a) => a.id === ligne.alimentId);
   /* Modification : les valeurs figées de la ligne font foi, pas l'aliment actuel. */
   const pour100 = ligne && Object.fromEntries(NUTRIMENTS.map((n) => [n, ligne[n] === null ? null : ligne[n] * 100 / ligne.quantite]));
-  choix = { ligne, aliment: ligne ? { ...(memorise || { marque: '', source: null }), id: ligne.alimentId, nom: ligne.nom, unite: ligne.unite, pour100, mentions: {} } : aliment };
-  const a = choix.aliment;
+  const a = ligne ? { ...(memorise || { marque: '', source: null, portion: null }), id: ligne.alimentId, nom: ligne.nom, unite: ligne.unite, pour100, mentions: {} } : aliment;
+  let depart = ligne ? ligne.saisie || { nombre: ligne.quantite, unite: ligne.unite } : saisie || { nombre: a.portion || 100, unite: a.unite };
+  if (ligne && ligne.saisie) {
+    const fige = arrondir(ligne.quantite / ligne.saisie.nombre), habituel = poidsUnite(a, depart.unite);
+    if (!habituel || habituel.poids !== fige) a.mesures = { ...a.mesures, [depart.unite]: fige };
+  }
+  if (!unitesPour(a).includes(depart.unite)) depart = { nombre: a.portion || 100, unite: a.unite };
+  choix = { ligne, aliment: a, unite: depart.unite, touche: false };
   ecrire('quantite-nom', a.nom);
   ecrire('quantite-source', [a.marque, a.source ? SOURCES[a.source.type] : 'Source inconnue', a.pour100.kcal === null ? '' : `${nombre(a.pour100.kcal)} kcal pour 100 ${a.unite}`].filter(Boolean).join(' · '));
-  ecrire('quantite-label', `Quantité (${a.unite})`);
-  $('quantite').value = String(ligne ? ligne.quantite : quantite || a.portion || 100).replace('.', ',');
+  remplirUnites(a, depart.unite);
+  ecrireNombre('quantite', depart.nombre);
+  signalerErreur('quantite', '');
+  afficherUnite();
   remplirChoixRepas(ligne ? ligne.repas : repasEnCours);
   ecrire('quantite-valider', ligne ? 'Enregistrer' : 'Ajouter');
   $('quantite-supprimer').hidden = !ligne;
@@ -4176,36 +4424,90 @@ function ouvrirQuantite({ aliment = null, ligne = null, quantite = null }) {
   ouvrirFenetre('fen-quantite');
 }
 
+function remplirUnites(aliment, choisie) {
+  const option = (u) => { const o = creer('option', UNITES[u].nom); o.value = u; return o; };
+  const unites = unitesPour(aliment), inconnues = unites.filter((u) => !poidsUnite(aliment, u)).sort((x, y) => Boolean(UNITES[x].ml) - Boolean(UNITES[y].ml));
+  const groupe = creer('optgroup', '', ...inconnues.map(option));
+  groupe.label = 'À peser une fois';
+  $('unite').replaceChildren(...unites.filter((u) => !inconnues.includes(u)).map(option), ...(inconnues.length ? [groupe] : []));
+  $('unite').value = choisie;
+}
+/* Ligne « 1 c. à soupe rase = 13,7 g », modifiable. Inutile en g, en ml, et pour un volume exact d'un aliment en ml. */
+function afficherUnite() {
+  const { aliment, unite } = choix, connu = poidsUnite(aliment, unite), u = UNITES[unite];
+  $('equivalence').hidden = Boolean(connu) && (connu.origine === 'base' || (connu.origine === 'volume' && !u.reglable));
+  ecrire('poids-unite-nom', `1 ${(!connu || connu.origine !== 'mesure') && u.precis ? u.precis : u.nom} =`);
+  ecrire('poids-unite-base', aliment.unite);
+  ecrireNombre('poids-unite', connu ? connu.poids : null);
+  signalerErreur('poids-unite', '');
+}
+
+/* Lit le formulaire. quantite : en g ou en ml, null si une saisie est refusée. */
+function lireQuantite() {
+  const { aliment, unite } = choix, u = UNITES[unite], connu = poidsUnite(aliment, unite);
+  const n = lireNombre($('quantite').value), poids = $('equivalence').hidden ? connu.poids : lireNombre($('poids-unite').value);
+  const erreurs = { quantite: n > 0 && Number.isFinite(n) ? '' : erreurNombre('quantite', n), poids: unite === aliment.unite ? '' : erreurNombre('poidsUnite', poids) };
+  if (!erreurs.poids && u.ml && unite !== aliment.unite && poids > REMPLISSAGE_MAX * u.ml) erreurs.poids = `Vérifie : 1 ${u.nom} contient ${nombre(u.ml)} ml.`;
+  let quantite = null;
+  if (!erreurs.quantite && !erreurs.poids) {
+    quantite = arrondir(n * poids);
+    const message = erreurNombre('quantite', quantite);
+    if (message) {
+      erreurs.quantite = unite === aliment.unite ? message : `Cela ferait ${nombre(quantite, 2)} ${aliment.unite}. ${message}`;
+      quantite = null;
+    }
+  }
+  return { n, unite, poids, quantite, erreurs, corrige: !$('equivalence').hidden && !erreurs.poids && (!connu || connu.poids !== poids), origine: connu ? connu.origine : null };
+}
+
 function afficherApports() {
-  const q = lireNombre($('quantite').value);
-  const valide = !erreurNombre('quantite', q);
-  if (valide) signalerErreur('quantite', '');
+  const { quantite, unite, erreurs, corrige, origine, poids } = lireQuantite();
+  if (!erreurs.quantite) signalerErreur('quantite', '');
+  if (!erreurs.poids) signalerErreur('poids-unite', '');
   const a = choix.aliment;
-  const apports = valide ? apportsPour(a.pour100, q) : null;
+  const note = corrige ? 'Ton poids' : ORIGINES[origine] || (poids === null ? "À peser une fois, ou à lire sur l'étiquette" : '');
+  ecrire('poids-unite-note', [note, quantite === null ? '' : `total ${nombre(quantite, 1)} ${a.unite}`].filter(Boolean).join(' · '));
+  const apports = quantite === null ? null : apportsPour(a.pour100, quantite);
   const noms = { kcal: 'Énergie', protG: 'Protéines', glucG: 'Glucides', lipG: 'Lipides' };
   $('quantite-valeurs').replaceChildren(...NUTRIMENTS.map((n) => {
-    const unite = n === 'kcal' ? 'kcal' : 'g';
-    return creer('div', '', creer('dt', noms[n]), creer('dd', !apports ? '–' : apports[n] === null ? '?' : `${nombre(apports[n], n === 'kcal' ? 0 : 1)} ${unite}`));
+    const uniteN = n === 'kcal' ? 'kcal' : 'g';
+    return creer('div', '', creer('dt', noms[n]), creer('dd', !apports ? '–' : apports[n] === null ? '?' : `${nombre(apports[n], n === 'kcal' ? 0 : 1)} ${uniteN}`));
   }));
 }
-$('quantite').addEventListener('input', afficherApports);
+$('quantite').addEventListener('input', () => { choix.touche = true; afficherApports(); });
+$('poids-unite').addEventListener('input', afficherApports);
+
+/* Un nombre déjà tapé reste. Sinon, retour en g ou en ml : même quantité ; autre unité : sa quantité de départ. */
+$('unite').addEventListener('change', () => {
+  const { quantite } = lireQuantite(), { aliment } = choix;
+  choix.unite = $('unite').value;
+  if (!choix.touche) ecrireNombre('quantite', choix.unite === aliment.unite && quantite !== null ? Number(quantite.toFixed(1)) : UNITES[choix.unite].depart);
+  signalerErreur('quantite', '');
+  afficherUnite();
+  afficherApports();
+  if (!poidsUnite(aliment, choix.unite)) $('poids-unite').focus();
+});
 
 $('form-quantite').addEventListener('submit', (evt) => {
   evt.preventDefault();
-  const quantite = lireNombre($('quantite').value);
-  const message = erreurNombre('quantite', quantite);
-  signalerErreur('quantite', message);
-  if (message) { $('quantite').focus(); return; }
+  const { n, unite, poids, quantite, erreurs, corrige } = lireQuantite();
+  signalerErreur('quantite', erreurs.quantite);
+  signalerErreur('poids-unite', erreurs.poids);
+  if (quantite === null) { $(erreurs.quantite ? 'quantite' : 'poids-unite').focus(); return; }
   const { aliment, ligne } = choix;
   const repas = $('quantite-repas').value;
+  const saisie = unite === aliment.unite ? null : { nombre: n, unite };
   $('fen-quantite').close();
   if (ligne) {
-    const nouvelle = { ...ligne, repas, quantite, ...apportsPour(aliment.pour100, quantite) };
+    const memorise = corrige && etat.aliments.find((a) => a.id === ligne.alimentId && a.unite === ligne.unite);
+    if (memorise) memoriserAliment({ ...memorise, mesures: { ...memorise.mesures, [unite]: poids } });
+    const { saisie: ancienne, ...reste } = ligne;
+    const nouvelle = { ...reste, repas, quantite, ...(saisie ? { saisie } : {}), ...apportsPour(aliment.pour100, quantite) };
     changerJournal(etat.journal.map((l) => (l.id === ligne.id ? nouvelle : l)), 'Ligne modifiée');
     return;
   }
-  memoriserAliment(aliment);
-  const nouvelle = creerLigne({ aliment, quantite, repas, date: jourAffiche });
+  memoriserAliment(corrige ? { ...aliment, mesures: { ...aliment.mesures, [unite]: poids } } : aliment);
+  const nouvelle = creerLigne({ aliment, quantite, saisie, repas, date: jourAffiche });
   const ajoute = changerJournal([...etat.journal, nouvelle], `${nombre(nouvelle.kcal)} kcal ajoutées ${REPAS[repas].au}`);
   if (ajoute && $('fen-recherche').open) { $('recherche').value = ''; afficherRecherche(); $('fen-recherche').scrollTop = 0; }
 });
@@ -4258,7 +4560,8 @@ $('form-perso').addEventListener('submit', (evt) => {
   if (premiere) { $('perso-' + premiere).focus(); return; }
   const aliment = {
     id: modele.id || 'saisie:' + nouvelId(), nom, marque: $('perso-marque').value.trim(), unite: brut.unite, pour100, mentions: {},
-    portion: modele.portion || null, code: modele.code || null, source: { type: 'saisie', ref: null }
+    portion: modele.portion || null, code: modele.code || null, source: { type: 'saisie', ref: null },
+    ...(modele.mesures ? { mesures: brut.unite === modele.unite ? modele.mesures : {} } : {})
   };
   memoriserAliment(aliment);
   enregistrerEtat();
@@ -4375,7 +4678,7 @@ async function traiterCode(code) {
   $('code').value = ean;
   if (navigator.vibrate) navigator.vibrate(60);
   const connu = alimentsConnus().find((c) => c.aliment.code === ean);
-  if (connu) { $('fen-scan').close(); choisirAliment(connu.aliment, connu.quantite); return; }
+  if (connu) { $('fen-scan').close(); choisirAliment(connu.aliment, connu.saisie); return; }
   ecrire('scan-etat', `Recherche de ${ean}…`);
   try {
     const aliment = await produitParCode(ean);
