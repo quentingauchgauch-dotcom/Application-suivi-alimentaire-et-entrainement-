@@ -223,6 +223,27 @@ Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimatio
 - Bloc de repas ou de séance : nom à gauche, valeur au milieu, action à droite.
 - Choix courts (sexe, intensité, période) : barre à segments. Choix longs (objectif, activité) : cases.
 
+## Charte graphique (Charte Cobalt)
+
+Tous les jetons sont dans le module « STYLES - COULEURS » d'`index.html`. `tests/charte.cjs` contrôle les règles ci-dessous.
+
+| Rôle | Couleur |
+|---|---|
+| Fond de page, cartes | albâtre `#F8F7F4`, blanc `#FFFFFF` avec un filet `#D9D5CC` |
+| Textes, bloc de tête, série ou séance faite, courbes | cobalt `#2B6CB0`, secondaire `#4B6991` |
+| Bouton principal, onglet ou choix actif | vermillon `#C83E2F` |
+| Repères : aujourd'hui, cible, muscle visé, étape finale | ocre `#F2B705`, toujours sur ou contre du bleu |
+| Erreur, avis | brique `#8F271C` sur `#FBE6E3`, bleu nuit `#163561` sur `#FEF5D4` |
+| Protéines, glucides, lipides | cobalt, ocre, bleu nuit |
+| Repos, activité, séances | bleu nuit, cobalt, ocre |
+
+- **Un seul bloc cobalt par écran**, avec la réponse principale. Le reste est en cartes blanches.
+- **Texte sur ocre** : bleu nuit (jeton `on-accent`). Le cobalt n'y atteint que 2,98 de contraste.
+- **Écarts assumés** : la charge à soulever dépasse la plus grande taille de la charte (56 px), car elle se lit à distance. Les dessins d'exercices ont trois bleus-gris de plus pour les bancs et les machines.
+- **Thème clair seulement** : la charte n'en définit pas d'autre. Il s'affiche aussi quand le téléphone est en mode sombre.
+- **Composants** : `components/*.html`, cités par la charte, n'ont pas été fournis. Boutons, badges et cartes sont déduits des jetons.
+- **Polices** : Bricolage Grotesque et Inter, intégrées à la page par `outils/polices.py`, licence SIL Open Font 1.1 (`licences/`).
+
 ## Décisions prises
 
 - Pas d'import CSV pour les aliments.

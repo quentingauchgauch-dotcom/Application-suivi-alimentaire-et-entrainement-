@@ -24,7 +24,7 @@ function terminer() {
 }
 /* Page de téléphone, sans réseau sauf « routes » : { motif: réponse }. Les erreurs JavaScript sont relevées dans p.erreurs. */
 async function ouvrirPage(navigateur, { contexte = {}, avant, captures } = {}) {
-  const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', acceptDownloads: true, ...contexte });
+  const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', acceptDownloads: true, ...(captures ? { reducedMotion: 'reduce' } : {}), ...contexte });
   const p = await ctx.newPage();
   p.setDefaultTimeout(8000);
   p.erreurs = [];
