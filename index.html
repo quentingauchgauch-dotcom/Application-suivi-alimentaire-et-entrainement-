@@ -240,7 +240,7 @@ main > section:not([hidden]), dialog[open] { animation: arrivee 250ms cubic-bezi
 /* ===== DEBUT MODULE : STYLES - BARRE DU BAS ===== */
 body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 .barre-bas {
-  position: fixed; inset: auto 0 0 0; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: fixed; inset: auto 0 0 0; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--carte); border-top: 1px solid var(--filet);
 }
 .barre-bas button {
@@ -497,6 +497,41 @@ dialog::backdrop { background: rgba(22, 53, 97, .6); }
 .tableau.cycle .fait { color: var(--encre-2); }
 /* ===== FIN MODULE : STYLES - SEANCES ===== */
 
+/* ===== DEBUT MODULE : STYLES - ACCUEIL, MOIS ET OBJECTIFS ===== */
+/* Mois : une case par jour. Point creux : prévue. Point plein ou ✓ : faite. Drapeau : jour d'un objectif. */
+.mois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 0; padding: 8px; border: 1px solid var(--filet); border-radius: 16px; background: var(--carte); }
+.mois > span { padding: 8px 0 4px; text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--encre-2); }
+.mois button { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 52px; padding: 4px 0; border: 2px solid transparent; border-radius: 12px; background: none; color: var(--encre); cursor: pointer; }
+.mois strong { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 600 16px/24px var(--titres); }
+.mois .jour-meme strong { background: var(--ocre); color: var(--nuit); }
+.mois .passe:not(.jour-meme) strong { color: var(--encre-2); }
+.mois i { display: flex; justify-content: center; align-items: center; gap: 2px; height: 12px; font: 600 12px/12px var(--texte); }
+.mois i b { width: 7px; height: 7px; border: 1.5px solid currentColor; border-radius: 50%; }
+.mois i .plein-point { background: currentColor; }
+.mois i .drapeau { width: 11px; height: 12px; border: 0; border-radius: 0; background: var(--nuit); clip-path: polygon(0 0, 100% 28%, 20% 56%, 20% 100%, 0 100%); }
+.mois [aria-pressed="true"] { border-color: var(--vermillon); }
+.pile > .mois + * { margin-top: 24px; }
+#ecran-accueil .pile > .repas > .bouton { margin-top: 16px; }
+#ecran-accueil .repas > .discret { margin-top: 8px; }
+#ecran-accueil .repas > details:last-child { margin-bottom: -12px; }
+.avis { display: grid; gap: 8px; }
+.avis strong { font: 600 18px/24px var(--titres); }
+.avis .bouton { justify-self: start; }
+.avancement { height: 8px; border-radius: 4px; background: var(--perle); }
+.avancement i { display: block; height: 100%; border-radius: 4px; background: var(--cobalt); }
+.tableau.semaines { table-layout: fixed; }
+.tableau.plan.semaines :is(th, td) { overflow-wrap: break-word; white-space: normal; }
+.tableau.semaines :is(th, td):first-child { width: 25%; }
+.tableau.semaines :is(th, td):last-child { width: 27%; text-align: right; }
+.tableau.predictions small { white-space: nowrap; }
+#objectif-sante { margin-top: 24px; }
+#ecran-seances .jour:has(+ [hidden]) { margin-bottom: -8px; }
+.tableau.plan.semaines tr.actuelle td { background: var(--cobalt-doux); color: var(--nuit); }
+.tableau.plan.semaines tr.actuelle .nom-exo { color: var(--nuit); }
+.tableau.plan.semaines tr.actuelle td:first-child { padding-left: 8px; border-radius: 8px 0 0 8px; }
+.tableau.plan.semaines tr.actuelle td:last-child { padding-right: 8px; border-radius: 0 8px 8px 0; }
+/* ===== FIN MODULE : STYLES - ACCUEIL, MOIS ET OBJECTIFS ===== */
+
 /* ===== DEBUT MODULE : STYLES - EXERCICES ===== */
 /* Dessins : corps en bleu, muscle visé en ocre posé sur ce bleu, charge en cobalt, sur gris perle. */
 :root { --corps: #4B6991; --corps-bord: #163561; --muscle: #F2B705; --coussin: #A9B9CF; --cadre: #C3CFDF; --caisse: #D3DCE8; --fonte: #2B6CB0; }
@@ -613,6 +648,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
   </div>
 </div>
 <nav class="barre-bas" aria-label="Écrans">
+  <button type="button" data-partie="accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 10v9.5h11V10"/></svg>Accueil</button>
   <button type="button" data-partie="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Journal</button>
   <button type="button" data-partie="seances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10M7 6.5v11M17 6.5v11M3.5 9.5v5M20.5 9.5v5"/></svg>Séances</button>
   <button type="button" data-partie="bilan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M4.5 15l4.5-5 4 3 6.5-7.5"/></svg>Bilan</button>
@@ -621,6 +657,30 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
 <!-- ===== FIN MODULE : NAVIGATION ===== -->
 
 <main>
+<!-- ===== DEBUT MODULE : ECRAN ACCUEIL ===== -->
+<section id="ecran-accueil" hidden>
+  <div class="sur-champ bande">
+    <div class="colonne">
+      <h1 id="accueil-titre"></h1>
+      <p class="cible"><span id="accueil-kcal"></span><small>kcal</small></p>
+      <p class="sous-cible" id="accueil-detail"></p>
+    </div>
+  </div>
+  <div class="bande">
+    <div class="colonne pile">
+      <section class="repas" id="accueil-jour"></section>
+      <section class="repas" id="accueil-objectifs"></section>
+      <section class="repas" id="accueil-force"></section>
+      <section class="repas" id="accueil-courses"></section>
+      <section class="repas">
+        <h2 class="sous-titre">Cette semaine</h2>
+        <dl class="valeurs trois" id="accueil-semaine"></dl>
+      </section>
+    </div>
+  </div>
+</section>
+<!-- ===== FIN MODULE : ECRAN ACCUEIL ===== -->
+
 <!-- ===== DEBUT MODULE : ECRAN BILAN ===== -->
 <section id="ecran-bilan" hidden>
   <div class="sur-champ bande">
@@ -724,9 +784,9 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
     <div class="colonne">
       <h1 class="lisible-seul-lecteur">Séances</h1>
       <div class="jour">
-        <button type="button" id="seances-avant" aria-label="Semaine précédente">‹</button>
+        <button type="button" id="seances-avant">‹</button>
         <div aria-live="polite"><strong id="seances-semaine"></strong><span id="seances-dates"></span></div>
-        <button type="button" id="seances-apres" aria-label="Semaine suivante">›</button>
+        <button type="button" id="seances-apres">›</button>
       </div>
       <div class="calendrier" id="seances-jours" role="group" aria-label="Jours de la semaine"></div>
     </div>
@@ -736,7 +796,9 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <div class="choix barre" id="seances-vue" role="group" aria-label="Affichage du calendrier">
         <label><input type="radio" name="seances-vue" value="jour" checked><span>Jour</span></label>
         <label><input type="radio" name="seances-vue" value="semaine"><span>Semaine</span></label>
+        <label><input type="radio" name="seances-vue" value="mois"><span>Mois</span></label>
       </div>
+      <div class="mois" id="seances-mois" role="group" aria-label="Jours du mois"></div>
       <div id="seances-tete"></div>
       <div id="seances-contenu"></div>
       <div id="seances-ajout">
@@ -746,6 +808,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
           <div class="actions">
             <button type="button" class="bouton second" id="nouvelle-muscu">Musculation</button>
             <button type="button" class="bouton second" id="nouvelle-course">Course</button>
+            <button type="button" class="bouton second" id="nouvelle-rando">Randonnée</button>
           </div>
         </div>
         <button type="button" class="lien" id="jour-retablir">Rétablir le programme de ce jour</button>
@@ -980,6 +1043,11 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
         <dt>Double progression</dt><dd>Autres exercices. Toutes les séries en haut de la plage : charge en hausse.</dd>
         <dt>Décharge</dt><dd>Semaine 6 : moitié des séries, 60&nbsp;% des distances.</dd>
         <dt>Courses</dt><dd>Au plus 10&nbsp;% au-delà de la plus longue des 30 derniers jours (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110" target="_blank" rel="noopener">Frandsen, 2025</a>).</dd>
+        <dt>Temps de course</dt><dd>Meilleure course des 12 dernières semaines, ramenée à chaque distance (Riegel, exposant 1,07). Marathon : kilomètres par semaine compris (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/" target="_blank" rel="noopener">Vickers, 2016</a>). 100&nbsp;m de montée comptent comme 1&nbsp;km.</dd>
+        <dt>Plan de course</dt><dd>Une seule séance intense par semaine, le reste facile (<a href="https://pubmed.ncbi.nlm.nih.gov/23752040/" target="_blank" rel="noopener">Muñoz, 2014</a>). Une semaine légère sur 4. Sorties longues d'après <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/" target="_blank" rel="noopener">Fokkema, 2020</a> et <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/" target="_blank" rel="noopener">Knopp, 2024</a> pour le semi et le marathon, choix de l'application pour les autres distances. Volume réduit de 41 à 60&nbsp;% avant le jour J (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/" target="_blank" rel="noopener">Wang, 2023</a>).</dd>
+        <dt>Plan de force</dt><dd>Maximum relevé de 10&nbsp;% au plus en 10 semaines, puis moitié des séries les 2 dernières semaines, charges tenues (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/" target="_blank" rel="noopener">Travis, 2020</a>).</dd>
+        <dt>Plan de randonnée</dt><dd>Durée : 4&nbsp;km, 300&nbsp;m de montée ou 500&nbsp;m de descente par heure (norme DIN 33466). Sortie la plus longue : 75&nbsp;% de l'objectif, choix de l'application, faute de plan validé par une étude.</dd>
+        <dt>Avis médical</dt><dd>Ces plans s'appuient sur des études publiées. Aucun médecin ne les a relus pour toi.</dd>
         <dt>Idées de repas</dt><dd>Ce qui reste est réparti entre les repas à venir : 25&nbsp;% au petit-déjeuner, 35&nbsp;% au déjeuner, 30&nbsp;% au dîner, 10&nbsp;% par collation, ramenés à 100&nbsp;% selon tes repas. Les quantités sont calculées avec Ciqual, à 7&nbsp;% près.</dd>
         <dt>Aliments</dt><dd>Anses, table Ciqual 2025 (Licence Ouverte), pour 100 g comestibles. <a href="https://fr.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licence ODbL), base collaborative à comparer avec l'étiquette : le mot ou le code cherché est envoyé à leur site.</dd>
         <dt>Cuillères, verres, pièces</dt><dd>Poids moyens de l'<a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA</a>, rattachés au nom de l'aliment. Cuillère rase : 5 ou 15 ml. Verre de 20 cl et bol de 30 cl : choix de l'application. Un poids que tu corriges est retenu pour cet aliment.</dd>
@@ -1323,6 +1391,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
     <div class="choix barre" id="seance-type" role="group" aria-label="Type de séance">
       <label><input type="radio" name="seance-type" value="muscu"><span>Musculation</span></label>
       <label><input type="radio" name="seance-type" value="course"><span>Course</span></label>
+      <label><input type="radio" name="seance-type" value="rando"><span>Randonnée</span></label>
     </div>
     <div class="champ" id="bloc-seance-modele">
       <label for="seance-modele">Partir d'une séance</label>
@@ -1358,6 +1427,83 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
 </dialog>
 <datalist id="noms-seances"></datalist>
 <!-- ===== FIN MODULE : FENETRE SEANCE DU JOUR ===== -->
+
+<!-- ===== DEBUT MODULE : FENETRES OBJECTIF ===== -->
+<dialog class="plein" id="fen-objectif" aria-labelledby="objectif-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="objectif-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
+  <form class="corps pile" id="form-plan-objectif" novalidate>
+    <div class="choix barre" id="objectif-type" role="group" aria-label="Type d'objectif">
+      <label><input type="radio" name="objectif-type" value="course"><span>Course</span></label>
+      <label><input type="radio" name="objectif-type" value="muscu"><span>Musculation</span></label>
+      <label><input type="radio" name="objectif-type" value="rando"><span>Randonnée</span></label>
+    </div>
+    <div class="grille-2" data-objectif="muscu">
+      <div class="champ" style="grid-column: 1 / -1"><label for="objectif-exercice">Exercice</label><select id="objectif-exercice"></select></div>
+      <div class="champ"><label for="objectif-charge">Charge visée (kg)</label><input id="objectif-charge" inputmode="decimal" autocomplete="off" aria-describedby="err-objectif-charge"><p class="erreur" id="err-objectif-charge"></p></div>
+      <div class="champ"><label for="objectif-reps">Répétitions</label><input id="objectif-reps" inputmode="numeric" autocomplete="off" aria-describedby="err-objectif-reps"><p class="erreur" id="err-objectif-reps"></p></div>
+    </div>
+    <fieldset class="champ" id="bloc-objectif-serie">
+      <legend class="legende">Ta meilleure série récente</legend>
+      <div class="grille-2">
+        <div class="champ"><label for="objectif-serie-charge">Charge (kg)</label><input id="objectif-serie-charge" inputmode="decimal" autocomplete="off" aria-describedby="err-objectif-serie"></div>
+        <div class="champ"><label for="objectif-serie-reps">Répétitions</label><input id="objectif-serie-reps" inputmode="numeric" autocomplete="off" aria-describedby="err-objectif-serie"></div>
+      </div>
+      <p class="erreur" id="err-objectif-serie"></p>
+    </fieldset>
+    <div class="champ" id="bloc-objectif-place"><label for="objectif-place">Séance</label><select id="objectif-place"></select></div>
+    <div class="grille-2" data-objectif="course rando">
+      <div class="champ" id="bloc-objectif-distance"><label for="objectif-distance">Distance</label><select id="objectif-distance"></select></div>
+      <div class="champ" id="bloc-objectif-km"><label for="objectif-km">Distance (km)</label><input id="objectif-km" inputmode="decimal" autocomplete="off" aria-describedby="err-objectif-km"><p class="erreur" id="err-objectif-km"></p></div>
+      <div class="champ"><label for="objectif-denivele">Dénivelé + (m)</label><input id="objectif-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-objectif-denivele"><p class="erreur" id="err-objectif-denivele"></p></div>
+    </div>
+    <fieldset class="champ" data-objectif="course">
+      <legend class="legende">Temps visé, facultatif</legend>
+      <div class="duree">
+        <div><input id="objectif-h" inputmode="numeric" autocomplete="off" aria-label="Heures" aria-describedby="err-objectif-temps"><small aria-hidden="true">h</small></div>
+        <div><input id="objectif-m" inputmode="numeric" autocomplete="off" aria-label="Minutes" aria-describedby="err-objectif-temps"><small aria-hidden="true">min</small></div>
+        <div><input id="objectif-s" inputmode="numeric" autocomplete="off" aria-label="Secondes" aria-describedby="err-objectif-temps"><small aria-hidden="true">s</small></div>
+      </div>
+      <p class="erreur" id="err-objectif-temps"></p>
+    </fieldset>
+    <div class="grille-2">
+      <div class="champ"><label for="objectif-date">Date</label><input type="date" id="objectif-date" aria-describedby="err-objectif-date"><p class="erreur" id="err-objectif-date"></p></div>
+      <div class="champ"><label for="objectif-nom">Nom</label><input id="objectif-nom" autocapitalize="sentences" autocomplete="off" maxlength="60"></div>
+    </div>
+    <fieldset class="champ" data-objectif="course rando">
+      <legend class="legende">Jours d'entraînement</legend>
+      <div class="choix barre" id="objectif-jours"></div>
+      <p class="erreur" id="err-objectif-jours"></p>
+    </fieldset>
+    <div class="grille-2" data-objectif="course rando">
+      <div class="champ"><label for="objectif-semaine">Km par semaine, en ce moment</label><input id="objectif-semaine" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="err-objectif-semaine"><p class="erreur" id="err-objectif-semaine"></p></div>
+      <div class="champ"><label for="objectif-longue">Plus longue sortie du mois (km)</label><input id="objectif-longue" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="err-objectif-longue"><p class="erreur" id="err-objectif-longue"></p></div>
+    </div>
+    <div class="message avis" id="objectif-avis" role="status"></div>
+    <details id="objectif-apercu"><summary></summary><div></div></details>
+    <p class="aide" id="objectif-sante"></p>
+    <div class="barre-fixe">
+      <p class="erreur" id="err-objectif" role="alert"></p>
+      <button type="submit" class="bouton large" id="objectif-valider"></button>
+    </div>
+  </form>
+</dialog>
+<dialog class="plein" id="fen-suivi" aria-labelledby="suivi-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="suivi-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div><p class="sous-tete" id="suivi-date"></p></div>
+  <div class="corps pile">
+    <div class="carte pile">
+      <dl class="valeurs trois" id="suivi-valeurs"></dl>
+      <div class="avancement" id="suivi-avancement" aria-hidden="true"><i></i></div>
+      <p class="discret" id="suivi-semaine"></p>
+    </div>
+    <div class="message avis" id="suivi-avis"></div>
+    <section class="repas"><h2 class="sous-titre">Plan</h2><div id="suivi-plan"></div></section>
+    <div class="actions">
+      <button type="button" class="bouton second" id="suivi-modifier">Modifier</button>
+      <button type="button" class="bouton second" id="suivi-supprimer">Supprimer</button>
+    </div>
+  </div>
+</dialog>
+<!-- ===== FIN MODULE : FENETRES OBJECTIF ===== -->
 <div id="annonce" role="status"></div>
 
 <script>
@@ -1387,6 +1533,10 @@ const BORNES = {
   lipG: { min: 0, max: 100 },
   dureeMin: { min: 1, max: 2880 },
   distanceKm: { min: 0.1, max: 300 },
+  objectifKm: { min: 1, max: 100 },
+  kmSemaine: { min: 0, max: 300 },
+  kmLongue: { min: 0, max: 200 },
+  chargeVisee: { min: 1, max: 1000 },
   deniveleM: { min: 0, max: 20000 },
   reps: { min: 1, max: 500 },
   chargeKg: { min: 0, max: 1000 },
@@ -1453,7 +1603,6 @@ const MET_COURSE = [
 ];
 const ML_PAR_METRE_MONTE = 0.9; /* équation de course de l'ACSM : 0,9 ml d'oxygène par kg et par mètre monté */
 const ML_PAR_MET = 3.5;
-const VITESSE_MAX_KMH = 25;
 const PENTE_MAX_M_PAR_KM = 600;
 /* Lot 4 : tendance et recalage */
 const FENETRE_MOYENNE = 7;
@@ -1507,7 +1656,7 @@ const PART_COURSE_ALLEGEE = 0.6;
 const PART_COURSE_REPRISE = 0.7;
 const MOTS_VITESSE = /fraction|vma|seuil|tempo/i;
 /* Course sans distance ni sortie notée : départ proposé, en km, remplacé par la première sortie */
-const DISTANCES_PROPOSEES = [[/longue|long run/i, 8], [/./, 5]];
+const DISTANCES_PROPOSEES = [[/longue|long run|rando|trek/i, 8], [/./, 5]];
 /* Plages de répétitions proposées quand le programme n'en donne pas. Premier motif reconnu, sur le nom sans accents. */
 const PLAGES = [
   [/halter|guide|machine|hack|presse|\bpress\b|tirage|fente/, 8, 12],
@@ -1518,6 +1667,44 @@ const PLAGES = [
 ];
 const BAS_DU_CORPS = /squat|souleve|presse|mollet|hip thrust|\bleg\b|fente/;
 const PAS_SECONDES = 5;
+/* Sorties : course et randonnée partagent la saisie (distance, dénivelé, durée). */
+const SORTIES = {
+  course: { nom: 'Course', titre: 'la course', vitesseMaxKmh: 25 },
+  rando: { nom: 'Randonnée', titre: 'la randonnée', vitesseMaxKmh: 10 }
+};
+const MOTS_RANDO = /\b(rando\p{L}*|marche|trek\p{L}*)(?![\p{L}\d])/iu;
+const ML_PAR_METRE_MARCHE = 0.1;       /* équation de marche de l'ACSM : par mètre parcouru, puis par mètre monté */
+const ML_PAR_METRE_MONTE_MARCHE = 1.8;
+/* Prédictions */
+const RIEGEL = 1.07;                   /* exposant retenu pour des coureurs de loisir (Vickers et Vertosick, 2016) */
+const M_PAR_KM_EFFORT = 100;           /* 100 m de montée comptés comme 1 km : km-effort de l'ITRA */
+const FENETRE_BASE = 84;               /* une course sert de base pendant 12 semaines */
+const KM_BASE_MIN = 3;
+const RAPPORT_MAX = 4.5;               /* pas de prédiction au-delà de 4,5 fois la distance courue */
+const DISTANCES_PREDITES = [[5, '5 km'], [10, '10 km'], [21.0975, 'Semi'], [42.195, 'Marathon']];
+const GAIN_COURSE = [[10, 0.0043], [30, 0.002]]; /* part de temps gagnée par semaine, jusqu'à la semaine 10 puis 30. 3,6 à 5 % en 10 semaines (Muñoz et coll., 2014) */
+const RANDO = { kmh: 4, monteeMh: 300, descenteMh: 500 }; /* norme DIN 33466 */
+/* Objectifs datés et plans */
+const TYPES_OBJECTIF = { course: 'Course', muscu: 'Musculation', rando: 'Randonnée' };
+const SEMAINES_OBJECTIF_MAX = 104;
+/* Distance visée, sortie la plus longue et volume par semaine conseillés au plus fort du plan, en km.
+   Semi et marathon : Fokkema 2020, Knopp 2024. Les autres lignes : usage des entraîneurs. */
+const PICS_COURSE = [[1, 3, 8], [5, 8, 20], [10, 14, 28], [21.1, 19, 34], [42.2, 30, 50], [100, 45, 70]];
+const PART_RANDO = 0.75;               /* plus longue randonnée de préparation, en part de l'objectif */
+const HAUSSE_MAX_VOLUME = 0.1;
+const CYCLE_CHARGE = 4;                /* une semaine légère sur 4 */
+const PART_LEGERE = { longue: 0.7, volume: 0.75 };
+/* Affûtage : part du volume, de la semaine du jour J à la première semaine réduite. Total de -41 à -60 % (Bosquet 2007, Wang 2023). */
+const AFFUTAGE = { long: [0.35, 0.55, 0.75], court: [0.45, 0.7], rando: [0.5] };
+const KM_AFFUTAGE_LONG = 30;
+const KM_MIN = { course: 3, rando: 5 };
+const KM_FACILE = 5;                    /* une sortie facile, dès 20 km par semaine */
+const POUR_FINIR = { longue: 0.85, volume: 0.8 };
+const SORTIES_DEBUT = 3;
+const HAUSSE_DPLUS = { part: 1.2, metres: 100 };
+const VOLUME_MIN_QUALITE = 12;
+const SEUILS_FORCE = { realiste: 0.05, plafond: 0.1 }; /* gain du maximum en 10 semaines : études de +2 à +11 % */
+const AFFUTAGE_FORCE = 2;              /* semaines à la moitié des séries avant le test (Travis et coll., 2020) */
 const SEANCES_RECENTES = 5;
 const SEANCES_PAR_PAGE = 20;
 /* ===== FIN MODULE : CONFIGURATION ===== */
@@ -1625,10 +1812,15 @@ function metCourseAPlat(kmh) {
 function metCourse({ distanceKm, deniveleM, dureeMin }) {
   return metCourseAPlat(distanceKm / (dureeMin / 60)) + ML_PAR_METRE_MONTE * (deniveleM || 0) / dureeMin / ML_PAR_MET;
 }
+/* Marche : équation de l'ACSM. Le sac et la descente ne sont pas comptés. */
+function metMarche({ distanceKm, deniveleM, dureeMin }) {
+  return 1 + (ML_PAR_METRE_MARCHE * distanceKm * 1000 + ML_PAR_METRE_MONTE_MARCHE * (deniveleM || 0)) / dureeMin / ML_PAR_MET;
+}
+const estSortie = (s) => s.type === 'course' || s.type === 'rando';
 /* « met » n'est renseigné que s'il vient d'un fichier : il l'emporte alors sur la table. */
 function metSeance(s) {
   if (s.met !== null) return s.met;
-  return s.type === 'muscu' ? INTENSITES[s.intensite].met : metCourse({ ...s.course, dureeMin: s.dureeMin });
+  return s.type === 'muscu' ? INTENSITES[s.intensite].met : (s.type === 'rando' ? metMarche : metCourse)({ ...s.course, dureeMin: s.dureeMin });
 }
 const seriesDe = (s) => (s.exercices || []).flatMap((x) => x.series);
 const volumeKg = (series) => series.reduce((t, x) => t + x.reps * x.chargeKg, 0);
@@ -1663,6 +1855,36 @@ function calculerRecalage({ mangeKcal, depenseKcal, points }) {
 /* 1RM estimé, formule d'Epley : charge × (1 + répétitions ÷ 30) */
 const unRM = (chargeKg, reps) => (reps === 1 ? chargeKg : chargeKg * (1 + reps / 30));
 /* ===== FIN MODULE : CALCUL DES TENDANCES ===== */
+
+/* ===== DEBUT MODULE : CALCUL DES PREDICTIONS ===== */
+const kmEffort = (km, dplus) => km + (dplus || 0) / M_PAR_KM_EFFORT;
+const riegel = (tempsMin, kmConnu, kmVise) => tempsMin * (kmVise / kmConnu) ** RIEGEL;
+/* Marathon : modèle 1 de Vickers et Vertosick (2016), avec le volume par semaine. Riegel seul est trop rapide d'au moins 10 min pour un coureur sur deux. */
+function predireMarathon(tempsMin, kmConnu, kmSemaine) {
+  const ms = 42195 / (riegel(tempsMin, kmConnu, 42.195) * 60);
+  return 42195 / 60 / (0.16018617 + 0.83076202 * ms + 0.06423826 * (kmSemaine / 1.609344) / 10);
+}
+/* Entre le semi et le marathon, la correction du modèle s'applique peu à peu. Au-delà, elle est entière. */
+function predireTemps({ dureeMin, km }, kmVise, kmSemaine) {
+  const simple = riegel(dureeMin, km, kmVise), part = Math.min(1, Math.max(0, Math.log2(kmVise / 21.0975)));
+  if (!part || km >= KM_AFFUTAGE_LONG) return simple;
+  return simple * Math.max(1, predireMarathon(dureeMin, km, kmSemaine) / riegel(dureeMin, km, 42.195)) ** part;
+}
+/* Distance parcourue en 60 min à fond : elle donne l'allure au seuil. */
+const kmEnUneHeure = ({ dureeMin, km }) => km * (60 / dureeMin) ** (1 / RIEGEL);
+/* Part de temps qu'un entraînement suivi peut faire gagner en « semaines » */
+const gainCourse = (semaines) => GAIN_COURSE.reduce(({ total, avant }, [fin, parSemaine]) => ({ total: total + parSemaine * Math.max(0, Math.min(semaines, fin) - avant), avant: fin }), { total: 0, avant: 0 }).total;
+/* Durée de marche, pauses non comprises : la plus longue des deux durées, plus la moitié de l'autre. Descente égale à la montée. */
+function dureeRando(km, dplus) {
+  const plat = km / RANDO.kmh, pente = (dplus || 0) / RANDO.monteeMh + (dplus || 0) / RANDO.descenteMh;
+  return 60 * (Math.max(plat, pente) + Math.min(plat, pente) / 2);
+}
+/* Sortie la plus longue et volume conseillés, entre deux lignes de la table */
+function picCourse(km) {
+  const i = Math.max(1, PICS_COURSE.findIndex((l) => l[0] >= km)), [a, b] = [PICS_COURSE[i - 1], PICS_COURSE[i]], part = Math.min(1, Math.max(0, (km - a[0]) / (b[0] - a[0])));
+  return { longue: a[1] + (b[1] - a[1]) * part, volume: a[2] + (b[2] - a[2]) * part };
+}
+/* ===== FIN MODULE : CALCUL DES PREDICTIONS ===== */
 
 /* ===== DEBUT MODULE : CALCUL DES APPORTS ===== */
 /* Une valeur inconnue vaut null : elle n'est jamais comptée comme un zéro sans le signaler. */
@@ -2898,7 +3120,7 @@ function lireProgramme(texte) {
     if (m) erreurs.push(`Ligne ${i + 1} : ${m}`);
     seances.at(-1).exercices.push({ ...x, ligne: i });
   });
-  for (const s of seances) s.type = s.exercices.length ? 'muscu' : /^repos/i.test(s.nom) ? 'repos' : s.distanceKm !== null || s.deniveleM !== null || MOTS_COURSE.test(s.nom) ? 'course' : 'muscu';
+  for (const s of seances) s.type = s.exercices.length ? 'muscu' : /^repos/i.test(s.nom) ? 'repos' : MOTS_RANDO.test(s.nom) ? 'rando' : s.distanceKm !== null || s.deniveleM !== null || MOTS_COURSE.test(s.nom) ? 'course' : 'muscu';
   if (!seances.length && !erreurs.length) erreurs.push('Aucun jour trouvé. Commence par exemple par « Mardi : Haut du corps ».');
   return { seances: seances.map((s, rang) => ({ ...s, rang })).sort((a, b) => a.jour - b.jour || a.rang - b.rang), erreurs };
 }
@@ -2923,6 +3145,10 @@ const LIBELLES = {
   lipG: { le: 'La teneur en lipides', unite: 'g', exemple: '3' },
   dureeMin: { le: 'La durée', unite: 'min', exemple: '60' },
   distanceKm: { le: 'La distance', unite: 'km', exemple: '10,5' },
+  objectifKm: { le: 'La distance', unite: 'km', exemple: '21,1' },
+  kmSemaine: { le: 'La distance par semaine', unite: 'km', exemple: '20' },
+  kmLongue: { le: 'La plus longue sortie', unite: 'km', exemple: '10' },
+  chargeVisee: { le: 'La charge visée', unite: 'kg', exemple: '100' },
   deniveleM: { le: 'Le dénivelé', unite: 'm', exemple: '350', masculin: true },
   reps: { le: 'Le nombre de répétitions', unite: '', exemple: '10' },
   chargeKg: { le: 'La charge', unite: 'kg', exemple: '62,5' },
@@ -3038,10 +3264,10 @@ function verifierJournal(e, refuser) {
 }
 
 /* Vitesse et pente possibles ? Renvoie { distance, denivele } avec un message ou ''. */
-function erreursCourse({ distanceKm, deniveleM, dureeMin }) {
+function erreursCourse({ distanceKm, deniveleM, dureeMin, type = 'course' }) {
   const kmh = distanceKm / (dureeMin / 60);
   return {
-    distance: kmh > VITESSE_MAX_KMH ? `Cela ferait ${nombre(kmh, 1)} km/h. Vérifie la distance et la durée.` : '',
+    distance: kmh > SORTIES[type].vitesseMaxKmh ? `Cela ferait ${nombre(kmh, 1)} km/h. Vérifie la distance et la durée.` : '',
     denivele: deniveleM > distanceKm * PENTE_MAX_M_PAR_KM ? `Cela ferait ${nombre(deniveleM / distanceKm)} m de montée par km. Vérifie la distance et le dénivelé.` : ''
   };
 }
@@ -3066,21 +3292,30 @@ function erreurSeance(s) {
     }
     return '';
   }
-  if (s.type !== 'course' || !s.course) return 'type de séance inconnu.';
+  if (!estSortie(s) || !s.course) return 'type de séance inconnu.';
   const { distanceKm, deniveleM } = s.course;
   const c = erreurNombre('distanceKm', distanceKm) || (deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM));
   if (c) return c;
-  const { distance, denivele } = erreursCourse({ distanceKm, deniveleM, dureeMin: s.dureeMin });
+  const { distance, denivele } = erreursCourse({ distanceKm, deniveleM, dureeMin: s.dureeMin, type: s.type });
   return distance || denivele;
 }
 
 /* Séance ajoutée ou modifiée pour un jour. « series » absent : l'objectif du plan. « distanceKm » nul : la distance du plan. */
 function prevueValide(s) {
   const texte = (v, max) => typeof v === 'string' && v.length <= max, nul = (v) => v === null || v === undefined;
-  return Boolean(s) && texte(s.id, 80) && s.id !== '' && texte(s.nom, 80) && s.nom.trim() !== '' && [s.remplace, s.suit].every((v) => nul(v) || texte(v, 100))
-    && (s.type === 'course' ? (nul(s.distanceKm) || !erreurNombre('distanceKm', s.distanceKm)) && (nul(s.deniveleM) || !erreurNombre('deniveleM', s.deniveleM))
+  return Boolean(s) && texte(s.id, 80) && s.id !== '' && texte(s.nom, 80) && s.nom.trim() !== '' && [s.remplace, s.suit].every((v) => nul(v) || texte(v, 100)) && (nul(s.note) || texte(s.note, 300))
+    && (estSortie(s) ? (nul(s.distanceKm) || !erreurNombre('distanceKm', s.distanceKm)) && (nul(s.deniveleM) || !erreurNombre('deniveleM', s.deniveleM))
       : s.type === 'muscu' && Array.isArray(s.exercices) && s.exercices.length <= 60 && s.exercices.every((x) => x && texte(x.nom, 80) && x.nom !== ''
         && (x.series === undefined || (Array.isArray(x.series) && x.series.length >= 1 && x.series.length <= 20 && x.series.every((v) => v && !erreurNombre('reps', v.reps) && (v.chargeKg === null || !erreurNombre('chargeKg', v.chargeKg)))))));
+}
+/* Objectif daté. « depart » : niveau déclaré à la création, en km. */
+function objectifValide(o) {
+  const nul = (v) => v === null || v === undefined;
+  if (!o || typeof o.id !== 'string' || !o.id || o.id.length > 80 || typeof o.nom !== 'string' || !o.nom.trim() || o.nom.length > 60 || !dateValide(o.date) || !dateValide(o.debut) || o.date < o.debut) return false;
+  if (o.type === 'muscu') return typeof o.exercice === 'string' && o.exercice !== '' && o.exercice.length <= 80 && !erreurNombre('chargeVisee', o.chargeKg) && !erreurNombre('reps', o.reps) && o.reps <= REPS_1RM_FIABLE && !erreurNombre('chargeVisee', o.departKg);
+  return estSortie(o) && !erreurNombre('objectifKm', o.distanceKm) && (nul(o.deniveleM) || !erreurNombre('deniveleM', o.deniveleM)) && (nul(o.tempsMin) || !erreurNombre('dureeMin', o.tempsMin))
+    && Array.isArray(o.jours) && o.jours.length >= 1 && o.jours.length <= 7 && o.jours.every((j) => Number.isInteger(j) && j >= 0 && j <= 6) && new Set(o.jours).size === o.jours.length
+    && Boolean(o.depart) && !erreurNombre('kmSemaine', o.depart.km) && !erreurNombre('kmLongue', o.depart.longue);
 }
 /* Contrôle complet d'un état lu (stockage ou import). Lève une erreur au premier problème. */
 function verifierEtat(e) {
@@ -3148,6 +3383,10 @@ function verifierEtat(e) {
       if (!ok) refuser(`Séances prévues le ${dateValide(date) ? dateLisible(date) : `« ${date.slice(0, 20)} »`} : valeurs invalides.`);
     }
   }
+  if (e.objectifs !== undefined) {
+    if (!Array.isArray(e.objectifs) || new Set(e.objectifs.map((o) => o && o.id)).size !== e.objectifs.length) refuser('La liste des objectifs est illisible.');
+    e.objectifs.forEach((o, i) => { if (!objectifValide(o)) refuser(`Objectif n° ${i + 1} : valeurs invalides.`); });
+  }
   uniques(e.profils, 'depuis', 'profils');
   uniques(e.pesees, 'date', 'pesees');
   if (e.profils.length && !e.pesees.length) refuser('La sauvegarde contient un profil mais aucun poids.');
@@ -3159,8 +3398,8 @@ function verifierEtat(e) {
 function etatVide() {
   return {
     application: 'suivi', version: VERSION_SCHEMA,
-    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [], programme: null, jours: {},
-    reglages: { dernierExport: null, exclus: [], repas: REPAS_PAR_DEFAUT, prenom: '', nom: '' }
+    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [], programme: null, jours: {}, objectifs: [],
+    reglages: { dernierExport: null, exclus: [], repas: REPAS_PAR_DEFAUT, prenom: '', nom: '', vueSeances: 'mois' }
   };
 }
 let etat = etatVide();
@@ -3177,6 +3416,8 @@ function normaliser(e) {
   for (const champ of ['prenom', 'nom']) propre.reglages[champ] = typeof propre.reglages[champ] === 'string' ? propre.reglages[champ].trim().slice(0, 40) : '';
   /* Plan d'une version précédente : le cycle de 10 semaines démarre cette semaine. Les séances passées servent toujours. */
   if (propre.programme && propre.programme.semaines !== SEMAINES_CYCLE) propre.programme = { ...propre.programme, semaines: SEMAINES_CYCLE, debut: lundiDe(dateLocale()) };
+  propre.objectifs = [...propre.objectifs].sort((a, b) => a.date.localeCompare(b.date));
+  if (!['jour', 'semaine', 'mois'].includes(propre.reglages.vueSeances)) propre.reglages.vueSeances = 'mois';
   delete propre.exporteLe;
   return propre;
 }
@@ -3408,30 +3649,42 @@ function planActif() {
   Object.defineProperty(plan, 'calendrier', { value: calendrierDuPlan(plan) });
   return plan;
 }
+/* Le programme est relu une seule fois tant que son texte ne change pas. Lecture seule : l'éditeur, lui, relit le texte. */
+let programmeLu = { texte: null, seances: [] };
+function seancesProgramme(plan) {
+  if (programmeLu.texte !== plan.texte) programmeLu = { texte: plan.texte, seances: lireProgramme(plan.texte).seances };
+  return programmeLu.seances;
+}
 /* ---------- Séances prévues d'un jour ----------
    Le programme donne la semaine type. « jours » garde ce qui change pour une date :
    { sans: [séances du programme retirées], avec: [séances ajoutées, ou modifiées si « remplace » nomme celle du programme] }. */
 const cleSeance = (x) => `${x.type}|${x.nom.toLowerCase()}`;
 const memeSeance = (s, x) => cleSeance(s) === cleSeance(x);
+/* Une séance générée par un objectif est suivie par cet objectif : son nom peut changer quand le plan est recalculé. */
+const clePlan = (id) => `plan|${id}`;
+const cleModele = (x) => (x.objectif ? clePlan(x.objectif) : cleSeance(x));
 const lignePrevue = (nom) => { const f = ficheExacte(nom); return { ...lireExercice(nom), nom, chargeKg: f && f.materiel === 'Poids du corps' ? 0 : null }; };
 /* Même forme qu'une séance du programme. « fixe » : objectif choisi pour ce jour, à la place de celui du plan. */
 function composerPrevue(s, date, plan) {
-  const seances = plan ? lireProgramme(plan.texte).seances : [], origine = s.suit || s.remplace || null;
-  const meme = seances.find((x) => memeSeance(x, s)), modele = meme || seances.find((x) => cleSeance(x) === origine) || null;
+  const seances = [...seancesObjectifs(date), ...(plan ? seancesProgramme(plan) : [])], origine = s.suit || s.remplace || null;
+  const meme = seances.find((x) => memeSeance(x, s)), modele = meme || seances.find((x) => cleModele(x) === origine) || null;
   return {
     suit: origine, ...(modele && !meme ? { origine: modele } : {}), /* renommée pour ce jour : objectifs de la séance d'origine */
-    id: s.id, date, ajoutee: !s.remplace, remplace: s.remplace || null, jour: joursEntre(lundiDe(date), date), nom: s.nom, type: s.type, note: modele ? modele.note : '',
-    distanceKm: modele ? modele.distanceKm : null, deniveleM: modele ? modele.deniveleM : null, ...(s.type === 'course' && s.distanceKm ? { fixe: { km: s.distanceKm, dplus: s.deniveleM ?? null } } : {}),
+    id: s.id, date, ajoutee: !s.remplace, remplace: s.remplace || null, jour: joursEntre(lundiDe(date), date), nom: s.nom, type: s.type, note: s.note || (modele ? modele.note : ''),
+    distanceKm: modele ? modele.distanceKm : null, deniveleM: modele ? modele.deniveleM : null, ...(!estSortie(s) ? {} : s.distanceKm ? { fixe: { km: s.distanceKm, dplus: s.deniveleM ?? null } } : modele && modele.fixe ? { fixe: modele.fixe } : {}),
+    ...(modele && modele.objectif ? { objectif: modele.objectif } : {}),
     exercices: (s.exercices || []).map((e) => ({ ...((modele && modele.exercices.find((x) => memeExercice(x.nom, e.nom))) || lignePrevue(e.nom)), nom: e.nom, ...(e.series ? { fixe: e.series } : {}) }))
   };
 }
 function prevuesDu(date, plan = planActif()) {
   const lundi = lundiDe(date), { sans, avec } = etat.jours[date] || { sans: [], avec: [] };
-  const modele = plan && lundi >= plan.debut ? lireProgramme(plan.texte).seances.filter((x) => ajouterJours(lundi, x.jour) === date) : [];
+  const generees = seancesObjectifs(date), couverts = typesCouverts(date);
+  const programme = plan && lundi >= plan.debut ? seancesProgramme(plan).filter((x) => ajouterJours(lundi, x.jour) === date && !couverts.has(x.type)) : [];
+  const modele = [...programme.filter((x) => !generees.some((y) => memeSeance(x, y))), ...generees];
   const propres = avec.map((s) => composerPrevue(s, date, plan));
-  const liste = modele.flatMap((x) => (sans.includes(cleSeance(x)) ? propres.filter((y) => y.remplace === cleSeance(x)) : [x]));
+  const liste = modele.flatMap((x) => (sans.includes(cleModele(x)) ? propres.filter((y) => y.remplace === cleModele(x)) : [x]));
   liste.push(...propres.filter((x) => !liste.includes(x)));
-  return propres.length ? liste.filter((x) => x.type !== 'repos') : liste; /* une séance ajoutée remplace le repos */
+  return propres.length || generees.length ? liste.filter((x) => x.type !== 'repos') : liste; /* une séance ajoutée remplace le repos */
 }
 const prevuesSemaine = (lundi, plan = planActif()) => Array.from({ length: 7 }, (_, i) => prevuesDu(ajouterJours(lundi, i), plan)).flat();
 /* Changements d'un jour, sans toucher aux autres : renvoient un nouvel objet « jours » */
@@ -3441,7 +3694,7 @@ function poserJour(jours, date, { sans, avec }) {
 }
 function sansPrevue(jours, x, date) {
   const { sans, avec } = jours[date] || { sans: [], avec: [] };
-  return poserJour(jours, date, x.id ? { sans, avec: avec.filter((s) => s.id !== x.id) } : { sans: [...new Set([...sans, cleSeance(x)])], avec });
+  return poserJour(jours, date, x.id ? { sans, avec: avec.filter((s) => s.id !== x.id) } : { sans: [...new Set([...sans, cleModele(x)])], avec });
 }
 /* Objectif d'un exercice prévu : celui fixé pour ce jour, sinon celui du plan. Sans programme : comme la dernière fois. */
 function semainePrevue(prevue, x, lundi) {
@@ -3458,7 +3711,7 @@ function coursePrevue(prevue, lundi) {
   const plan = planActif(), simple = { etat: 'prevu', propose: false, limite: '', refaire: false, premiere: false, avant: null };
   if (prevue.fixe) return { ...simple, adapte: true, objectif: prevue.fixe };
   if (plan) return semaineCourse(plan, prevue.origine || prevue, lundi);
-  const passee = seancesNommees('course', prevue.nom).at(-1);
+  const passee = seancesNommees(prevue.type, prevue.nom).at(-1);
   return passee ? { ...simple, objectif: { km: passee.course.distanceKm, dplus: passee.course.deniveleM } } : { ...simple, propose: true, objectif: distanceProposee(prevue) };
 }
 /* Séance commencée, pas encore enregistrée : ses séries notées comptent déjà pour les semaines suivantes.
@@ -3519,9 +3772,9 @@ const departCycle = (x, r) => `${x.chargeKg} × ${r.reps}`; /* ce que le program
 /* Deux méthodes : « cycle » (cycle de force de 10 semaines) pour les grands exercices, double progression pour les autres. Le choix peut être écrit dans le programme. */
 function reglageExercice(x) {
   const auCorps = x.chargeKg === 0;
-  if (!auCorps && !enSecondes(x.nom) && (x.methode ? x.methode === 'cycle' : estGrand(x.nom))) {
+  if (!auCorps && !enSecondes(x.nom) && (objectifForce(x.nom) || (x.methode ? x.methode === 'cycle' : estGrand(x.nom)))) {
     const reps = x.repsMin ?? x.reps ?? REPS_SUPPOSEES;
-    return { cycle: true, propose: x.reps === null && x.repsMin === null, series: x.series || SERIES_CYCLE, reps, max: x.chargeKg ? unRM(x.chargeKg, reps) : null, gain: x.pasKg ?? (BAS_DU_CORPS.test(sansAccents(x.nom)) ? 5 : 2.5) };
+    return { cycle: true, nom: x.nom, propose: x.reps === null && x.repsMin === null, series: x.series || SERIES_CYCLE, reps, max: x.chargeKg ? unRM(x.chargeKg, reps) : null, gain: x.pasKg ?? (BAS_DU_CORPS.test(sansAccents(x.nom)) ? 5 : 2.5) };
   }
   let min = x.repsMin, max = x.repsMax;
   if (min === null && x.reps !== null) { min = x.reps; max = auCorps ? Math.max(12, x.reps + 2) : x.reps + Math.max(2, Math.round(x.reps / 3)); }
@@ -3603,15 +3856,17 @@ function suivreCycle(plan, s, x, lundi) {
      si le programme ne dit pas combien de répétitions, elle le remplace. */
   const garde = plan.references[cleSuivi(s.nom, x.nom)], tenue = garde && garde.depart === departCycle(x, r);
   const avantCycle = Math.max(0, ...seances.filter((v) => v.seance.date >= base && v.ou.index < 0).map((v) => v.mesure));
-  let max = tenue ? garde.max : r.max, cycle = null, faites = 0, reussie = false;
+  let max = tenue ? garde.max : r.max, cycle = null, faites = 0, reussie = false, rampe = false;
   if (avantCycle && (avantCycle > max || (r.propose && !tenue))) max = avantCycle;
   const depart = max;
   const valide = () => faites >= SEANCES_CYCLE_MIN && reussie;
   for (const { seance, fait, ou, mesure } of seances) {
     if (seance.date < base || ou.index < 0 || !mesure) { anciens.push({ date: seance.date, fait, verdict: 'ancien', objectif: fait }); continue; }
-    if (cycle !== null && ou.cycle > cycle) { if (valide()) max += r.gain; faites = 0; reussie = false; }
+    const ici = lundiDe(seance.date), hausse = max === null || (passages.length && lundiDe(passages.at(-1).date) === ici) ? null : hausseForce(plan, x.nom, ici, max, r.gain);
+    if (cycle !== null && ou.cycle > cycle) { if (valide() && hausse === null && !rampe) max += r.gain; faites = 0; reussie = false; rampe = false; }
+    if (hausse) { max += hausse; rampe = true; } /* objectif daté : la hausse de fin de cycle est déjà prise */
     cycle = ou.cycle;
-    const etape = etapeCycle(plan, semaines, lundiDe(seance.date)), avant = semainesCycle(max, r.series, plan.allegee)[etape - 1];
+    const etape = etapeCycle(plan, semaines, ici, x.nom), avant = semainesCycle(max, r.series, plan.allegee)[etape - 1];
     let verdict = 'tenu';
     if (max === null) { max = mesurer(fait, reserveEtape(plan, etape) ?? RESERVE_DECHARGE); verdict = 'depart'; } /* première charge trouvée, avec la réserve demandée */
     else if (mesure > max * 1.001) { max = mesure; verdict = 'record'; }
@@ -3624,14 +3879,21 @@ function suivreCycle(plan, s, x, lundi) {
   }
   if (max === null) { const passe = derniereFois(x.nom, dateLocale(), null); if (passe) max = mesurer(passe.exercice.series) || null; }
   for (const v of passages) v.objectif = objectifCycle(plan, { ...v, r, semaines }, ajouterJours(lundiDe(v.date), 7));
-  return { r, max, depart, cycle, valide: valide(), clos: Boolean(passages.at(-1)?.clos), passages, anciens, semaines };
+  return { r, max, depart, cycle, date: passages.at(-1)?.date, valide: valide(), clos: Boolean(passages.at(-1)?.clos), passages, anciens, semaines };
 }
 /* Étape du cycle pour un exercice : elle avance seulement les semaines où il a été fait. « semaines » : lundis de celles-ci.
    Les semaines à venir sont supposées faites. La décharge reste commune à tout le plan. */
 const etapesCycle = (plan) => CYCLE.map((_, i) => i + 1).filter((n) => !plan.allegee || n !== SEMAINE_DECHARGE);
-function etapeCycle(plan, semaines, lundi) {
+function etapeCycle(plan, semaines, lundi, nom) {
   const ici = semaineDuPlan(plan, lundi), courante = lundiDe(dateLocale()), etapes = etapesCycle(plan);
   if (ici.index < 0 || ici.allegee) return ici.numero;
+  /* Objectif daté : les étapes se comptent à rebours, pour finir sur les charges lourdes la semaine du test. */
+  const o = objectifForce(nom, lundi);
+  if (o && lundi >= lundiDe(o.debut)) {
+    let reste = 0;
+    for (let l = lundi; l < lundiDe(o.date); l = ajouterJours(l, 7)) if (!semaineDuPlan(plan, l).allegee) reste++;
+    return etapes[etapes.length - 1 - (Math.max(0, reste - 1) % etapes.length)];
+  }
   let faites = 0;
   for (let l = ajouterJours(lundi, -7); l >= plan.debut; l = ajouterJours(l, -7)) {
     const w = semaineDuPlan(plan, l);
@@ -3643,10 +3905,21 @@ function etapeCycle(plan, semaines, lundi) {
 /* Répétitions à garder en réserve, ou null en décharge. Sans décharge, la semaine 6 garde l'effort de la semaine 5. */
 const reserveEtape = (plan, etape) => (!CYCLE[etape - 1].decharge ? CYCLE[etape - 1].reserve : plan.allegee ? null : CYCLE[etape - 2].reserve);
 /* Maximum utilisé pour la semaine du « lundi » : les cycles à venir sont supposés réussis. */
-function maxCycle(plan, { r, max, cycle, valide, clos }, lundi) {
+function maxCycle(plan, { r, max, cycle, date, valide, clos }, lundi) {
   if (max === null) return null;
-  const vise = semaineDuPlan(plan, lundi).cycle, actuel = semaineDuPlan(plan, dateLocale()).cycle;
+  const courante = lundiDe(dateLocale()), vise = semaineDuPlan(plan, lundi).cycle, actuel = semaineDuPlan(plan, courante).cycle;
   let total = max;
+  /* Objectif daté : la hausse se répartit sur les semaines à venir et remplace celle de la fin de cycle. */
+  if (objectifForce(r.nom, courante)) {
+    let avant = date ? semaineDuPlan(plan, date).cycle : actuel, rampe = false;
+    for (let l = date ? ajouterJours(lundiDe(date), 7) : courante; l <= lundi; l = ajouterJours(l, 7)) {
+      if (l < courante && l !== lundi) continue; /* semaine sans l'exercice : pas de hausse */
+      const hausse = hausseForce(plan, r.nom, l, total, r.gain), ici = semaineDuPlan(plan, l).cycle;
+      if (hausse) { total += hausse; rampe = true; } else if (hausse === null && ici > avant) { if (!rampe) total += r.gain; rampe = false; }
+      avant = ici;
+    }
+    return total;
+  }
   for (let c = cycle ?? Math.min(actuel, vise); c < vise; c++) if (c === cycle && (clos || c < actuel) ? valide : c >= actuel) total += r.gain;
   return total;
 }
@@ -3657,20 +3930,20 @@ function objectifManque(plan, s, x, lundi) {
   const objectif = avant ? avant.objectif : suivi.depart;
   return semaineDuPlan(plan, lundi).allegee ? allegerSeries(r, objectif) : objectif;
 }
-function objectifCycle(plan, suivi, lundi, part = 1, etape = etapeCycle(plan, suivi.semaines, lundi)) {
+function objectifCycle(plan, suivi, lundi, part = 1, etape = etapeCycle(plan, suivi.semaines, lundi, suivi.r.nom)) {
   const max = maxCycle(plan, suivi, lundi);
   return semainesCycle(max === null ? null : max * part, suivi.r.series, plan.allegee)[etape - 1];
 }
 function semaineCycle(plan, s, x, lundi) {
   const suivi = suivreCycle(plan, s, x, lundi), { r, passages, anciens } = suivi, courante = lundiDe(dateLocale());
-  const { cycle, allegee } = semaineDuPlan(plan, lundi), numero = etapeCycle(plan, suivi.semaines, lundi);
+  const { cycle, allegee } = semaineDuPlan(plan, lundi), numero = etapeCycle(plan, suivi.semaines, lundi, x.nom);
   const dedans = [...anciens, ...passages].filter((v) => v.date >= lundi && v.date <= ajouterJours(lundi, 6)).at(-1);
   const commun = { r, numero, cycle, allegee, reserve: allegee ? null : reserveEtape(plan, numero) };
   if (dedans) return { ...commun, etat: 'fait', ...dedans };
   if (lundi < courante) return { ...commun, etat: 'manque' };
   const pause = passages.length > 0 && joursEntre(passages.at(-1).date, dateLocale()) > JOURS_PAUSE, part = pause ? 1 - BAISSE_ECHEC : 1;
   const precedente = etapesCycle(plan).filter((n) => n < numero).at(-1);
-  return { ...commun, etat: 'prevu', premiere: lundi === courante, pause, refaire: false, avant: precedente && !pause ? objectifCycle(plan, suivi, lundi, 1, precedente) : null, objectif: objectifCycle(plan, suivi, lundi, part) };
+  return { ...commun, etat: 'prevu', premiere: lundi === courante, pause, refaire: false, avant: precedente && !pause ? objectifCycle(plan, suivi, lundi, 1, precedente) : null, objectif: affuterForce(x.nom, lundi, objectifCycle(plan, suivi, lundi, part)) };
 }
 function suivreExercice(plan, s, x, lundi) {
   if (reglageExercice(x).cycle) return suivreCycle(plan, s, x, lundi);
@@ -3708,7 +3981,7 @@ function suivreCourse(plan, s) {
   let objectif = s.distanceKm === null ? null : { km: s.distanceKm, dplus: s.deniveleM };
   const depart = objectif, passages = [], anciens = [];
   let semaine = '', auDebut = null, fait = null; /* une hausse par semaine au plus : la sortie la plus longue décide */
-  for (const seance of seancesNommees('course', s.nom)) {
+  for (const seance of seancesNommees(s.type, s.nom)) {
     const sortie = { km: seance.course.distanceKm, dplus: seance.course.deniveleM, dureeMin: seance.dureeMin };
     if (seance.date < base) { anciens.push({ date: seance.date, fait: sortie, verdict: 'ancien', objectif: sortie }); continue; }
     if (lundiDe(seance.date) !== semaine) { semaine = lundiDe(seance.date); auDebut = objectif; fait = null; }
@@ -3721,7 +3994,7 @@ function suivreCourse(plan, s) {
 }
 /* Distance de départ quand rien n'est écrit ni noté : tirée des autres courses des 30 derniers jours, sinon une valeur prudente */
 function distanceProposee(s) {
-  const kms = etat.seances.filter((x) => x.type === 'course' && x.date <= dateLocale() && joursEntre(x.date, dateLocale()) <= FENETRE_SORTIE).map((x) => x.course.distanceKm).sort((a, b) => a - b);
+  const kms = etat.seances.filter((x) => x.type === s.type && x.date <= dateLocale() && joursEntre(x.date, dateLocale()) <= FENETRE_SORTIE).map((x) => x.course.distanceKm).sort((a, b) => a - b);
   const [longue] = DISTANCES_PROPOSEES;
   const km = !kms.length ? DISTANCES_PROPOSEES.find(([motif]) => motif.test(s.nom))[1] : longue[0].test(s.nom) ? kms.at(-1) : kms[Math.floor((kms.length - 1) / 2)];
   return { km: arrondirKm(km), dplus: null };
@@ -3733,9 +4006,9 @@ function courseManquee(plan, s, lundi) {
 }
 const reduireCourse = (o, part) => ({ km: arrondirKm(o.km * part), dplus: o.dplus ? Math.round(o.dplus * part / 10) * 10 : o.dplus });
 /* Garde-fous de la prochaine sortie : jamais plus de 10 % au-delà de la plus longue course des 30 derniers jours, et reprise douce */
-function limiterCourse(objectif, passages, date) {
+function limiterCourse(objectif, passages, date, type) {
   if (!objectif || !passages.length) return { objectif, limite: '' };
-  const recentes = etat.seances.filter((x) => x.type === 'course' && x.date < date && joursEntre(x.date, date) <= FENETRE_SORTIE).map((x) => x.course.distanceKm);
+  const recentes = etat.seances.filter((x) => x.type === type && x.date < date && joursEntre(x.date, date) <= FENETRE_SORTIE).map((x) => x.course.distanceKm);
   if (!recentes.length) return { objectif: reduireCourse(objectif, PART_COURSE_REPRISE), limite: 'reprise' };
   const max = Math.max(...recentes) * (1 + HAUSSE_MAX_SORTIE);
   if (objectif.km <= max + 1e-9) return { objectif, limite: '' };
@@ -3775,7 +4048,7 @@ function semaineCourse(plan, s, lundi) {
   const courante = lundiDe(dateLocale());
   const faite = [...anciens, ...passages].some((x) => x.date >= courante);
   const jour = ajouterJours(faite ? ajouterJours(courante, 7) : courante, s.jour);
-  const { objectif: depart, limite } = limiterCourse(objectif, passages, jour < dateLocale() ? dateLocale() : jour);
+  const { objectif: depart, limite } = limiterCourse(objectif, passages, jour < dateLocale() ? dateLocale() : jour, s.type);
   return { propose, limite, refaire: !limite && Boolean(utile) && utile.verdict === 'reporte', ...semaineSuivie(plan, lundi, { passages, anciens, depart, reference: utile ? utile.fait : null, avancer: (o) => suiteCourse(plan, s, o, o).objectif, alleger: (o) => reduireCourse(o, PART_COURSE_ALLEGEE) }) };
 }
 /* La semaine d'avant n'a rien pour cette séance, déjà au programme : l'objectif est repris. */
@@ -3787,7 +4060,7 @@ function reprise(plan, x, lundi) {
 /* Une charge nouvelle ou modifiée repart d'aujourd'hui, ou de demain si la séance du jour est déjà notée. */
 const baseDuJour = (nomSeance, type) => (seancesNommees(type, nomSeance).some((x) => x.date === dateLocale()) ? ajouterJours(dateLocale(), 1) : dateLocale());
 function basesDuPlan(texte, ancien) {
-  const lignes = (t) => lireProgramme(t).seances.flatMap((s) => (s.type === 'course' ? [[cleSuivi(s.nom), s.distanceKm, s]] : s.exercices.map((x) => { const e = reglageExercice(x); return [cleSuivi(s.nom, x.nom), e.cycle ? departCycle(x, e) : x.chargeKg, s]; })));
+  const lignes = (t) => lireProgramme(t).seances.flatMap((s) => (estSortie(s) ? [[cleSuivi(s.nom), s.distanceKm, s]] : s.exercices.map((x) => { const e = reglageExercice(x); return [cleSuivi(s.nom, x.nom), e.cycle ? departCycle(x, e) : x.chargeKg, s]; })));
   const avant = new Map(ancien ? lignes(ancien.texte).map(([cle, v]) => [cle, v]) : []);
   return Object.fromEntries(lignes(texte).map(([cle, v, s]) => [cle, avant.has(cle) && avant.get(cle) === v ? baseSuivi(ancien, cle) : ancien ? baseDuJour(s.nom, s.type) : dateLocale()]));
 }
@@ -3851,16 +4124,286 @@ function suivisPossibles() {
     suivis.push({ cle, groupe: 'Par semaine', nom, genre: 'colonnes', points, format: (v) => `${nombre(v, unite === 'km' ? 1 : 0)} ${unite}`, axe: (v) => nombre(v), mesure: 'Total', note });
   };
   cumuler('s:km', 'Kilomètres courus', (x) => (x.type === 'course' ? x.course.distanceKm : 0), 'km');
-  cumuler('s:dplus', 'Dénivelé positif', (x) => (x.type === 'course' ? x.course.deniveleM || 0 : 0), 'm');
+  cumuler('s:rando', 'Kilomètres de randonnée', (x) => (x.type === 'rando' ? x.course.distanceKm : 0), 'km');
+  cumuler('s:dplus', 'Dénivelé positif', (x) => (estSortie(x) ? x.course.deniveleM || 0 : 0), 'm');
   cumuler('s:volume', 'Charge soulevée', volumeSeance, 'kg', 'Hors poids du corps.');
   return suivis;
 }
 /* ===== FIN MODULE : STOCKAGE ===== */
 
+/* ===== DEBUT MODULE : OBJECTIFS ET PLANS ===== */
+/* Seul l'objectif est enregistré. Son plan est recalculé à partir des séances notées :
+   chaque semaine part du niveau atteint, donc une semaine manquée ou plus longue change la suite. */
+
+/* ---------- Force ---------- */
+/* Prochain objectif de musculation sur cet exercice, à cette date ou après */
+const objectifForce = (nom, date = dateLocale()) => etat.objectifs.find((o) => o.type === 'muscu' && o.date >= date && memeExercice(o.exercice, nom)) || null;
+const maxVise = (o) => unRM(o.chargeKg, o.reps);
+/* Hausse du maximum pour la semaine du « lundi » : ce qui manque, réparti sur les semaines d'entraînement restantes, sans dépasser 1 % par semaine.
+   null : aucun objectif daté cette semaine-là. */
+function hausseForce(plan, nom, lundi, max, gain) {
+  const o = objectifForce(nom, lundi);
+  if (!o || lundi <= lundiDe(o.debut)) return null;
+  let reste = 0;
+  for (let l = lundi; l < lundiDe(o.date); l = ajouterJours(l, 7)) if (!semaineDuPlan(plan, l).allegee) reste++;
+  if (!reste || semaineDuPlan(plan, lundi).allegee) return 0;
+  /* Un objectif facile ne freine pas : au moins la hausse normale du cycle */
+  return Math.max(gain / etapesCycle(plan).length, Math.min((max * SEUILS_FORCE.plafond) / 10, (maxVise(o) - max) / reste));
+}
+/* Deux dernières semaines : moitié des séries, mêmes charges */
+function affuterForce(nom, lundi, series) {
+  const o = objectifForce(nom, lundi);
+  return o && lundi >= lundiDe(o.debut) && joursEntre(lundi, lundiDe(o.date)) < 7 * AFFUTAGE_FORCE ? series.slice(0, Math.ceil(series.length / 2)) : series;
+}
+/* Suivi de l'exercice dans le programme : { plan, s, x, suivi }. S'il est dans plusieurs séances, le meilleur maximum compte. */
+function suiviForce(nom) {
+  const plan = planActif();
+  if (!plan) return null;
+  const suivis = lireProgramme(plan.texte).seances.flatMap((s) => s.exercices.filter((x) => memeExercice(x.nom, nom) && reglageExercice(x).cycle).map((x) => ({ plan, s, x, suivi: suivreCycle(plan, s, x) })));
+  return suivis.reduce((a, b) => (!a || (b.suivi.max || 0) > (a.suivi.max || 0) ? b : a), null);
+}
+/* Meilleur maximum estimé des 12 dernières semaines, hors programme. null si l'exercice n'a pas été noté avec une charge. */
+function maxNote(nom) {
+  const valeurs = etat.seances.filter((s) => s.type === 'muscu' && joursEntre(s.date, dateLocale()) <= FENETRE_BASE).flatMap((s) => s.exercices.filter((e) => memeExercice(e.nom, nom)).flatMap((e) => e.series))
+    .filter((v) => v.chargeKg > 0).map((v) => unRM(v.chargeKg, Math.min(v.reps, REPS_1RM_FIABLE)));
+  return valeurs.length ? Math.max(...valeurs) : null;
+}
+const maxActuel = (nom) => suiviForce(nom)?.suivi.max ?? maxNote(nom);
+function maxPrevu(nom, date) {
+  const f = suiviForce(nom);
+  return f && f.suivi.max !== null ? maxCycle(f.plan, f.suivi, lundiDe(date)) : maxNote(nom);
+}
+/* Jour du test : montée progressive, puis la charge visée, ou celle que la prévision permet */
+function seanceTest(o) {
+  const max = maxPrevu(o.exercice, o.date) ?? o.departKg, possible = o.reps === 1 ? max : max / (1 + o.reps / 30), pas = o.chargeKg < 40 ? 1 : 2.5;
+  const charge = Math.min(o.chargeKg, Math.max(pas, Math.floor(possible / pas + 0.02) * pas)), arrondi = (part) => arrondir(Math.max(pas, Math.round((charge * part) / pas) * pas));
+  const series = [[5, 0.5], [3, 0.7], [2, 0.8], [1, 0.9]].map(([reps, part]) => ({ reps, chargeKg: arrondi(part) }));
+  return {
+    objectif: o.id, jourJ: true, date: o.date, jour: joursEntre(lundiDe(o.date), o.date), nom: `Test ${o.exercice}`.slice(0, 80), type: 'muscu', distanceKm: null, deniveleM: null,
+    note: 'Jour J. Montée progressive, sécurités réglées, 3 à 5 min de repos avant la dernière.', exercices: [{ ...lignePrevue(o.exercice), fixe: [...series, { reps: o.reps, chargeKg: arrondir(charge) }] }]
+  };
+}
+
+/* ---------- Course et randonnée ---------- */
+/* Une randonnée se prépare aussi en courant. L'inverse ne compte pas. */
+const compteVers = (type, s) => s.type === type || (type === 'rando' && s.type === 'course');
+/* Sortie la plus longue et volume à atteindre. Sans temps visé, il suffit de pouvoir finir : 85 % de la distance, 80 % du volume. */
+function picObjectif(o) {
+  const n = o.jours.length;
+  if (o.type === 'rando') { const longue = Math.max(KM_MIN.rando, o.distanceKm * PART_RANDO); return { longue, volume: longue + KM_FACILE * (n - 1) }; }
+  const pic = picCourse(o.distanceKm), longue = o.tempsMin ? pic.longue : Math.max(KM_MIN.course, Math.min(pic.longue, o.distanceKm * POUR_FINIR.longue));
+  return { longue, volume: Math.max(pic.volume * (o.tempsMin ? 1 : POUR_FINIR.volume), o.distanceKm < 8 || n < 3 ? 0 : longue + 8 + KM_FACILE * (n - 2)) };
+}
+const arrondirBas = (km) => (km < 10 ? Math.floor(km * 10 + 1e-9) / 10 : Math.floor(km * 2 + 1e-9) / 2);
+/* Meilleure course récente, ramenée à 10 km. « km » : distance plate équivalente. null si rien d'exploitable. */
+function baseCourse(date = dateLocale()) {
+  const candidates = etat.seances.filter((s) => s.type === 'course' && s.date <= date && joursEntre(s.date, date) <= FENETRE_BASE && s.course.distanceKm >= KM_BASE_MIN)
+    .map((s) => ({ seance: s, dureeMin: s.dureeMin, km: kmEffort(s.course.distanceKm, s.course.deniveleM) }));
+  return candidates.reduce((a, b) => (!a || riegel(b.dureeMin, b.km, 10) < riegel(a.dureeMin, a.km, 10) ? b : a), null);
+}
+/* Kilomètres courus par semaine, en moyenne sur 4 semaines */
+const kmParSemaine = (date = dateLocale()) => etat.seances.filter((s) => s.type === 'course' && s.date <= date && joursEntre(s.date, date) < 28).reduce((t, s) => t + s.course.distanceKm, 0) / 4;
+function tempsPrevu(o, base = baseCourse()) {
+  const km = kmEffort(o.distanceKm, o.deniveleM);
+  return base && km <= base.km * RAPPORT_MAX ? predireTemps(base, km, kmParSemaine()) : null;
+}
+
+/* Rôle de chaque jour choisi : la sortie longue plutôt le week-end, la séance de qualité loin d'elle.
+   Le jour des jambes à la salle, et le lendemain, sont évités quand c'est possible. */
+function rolesJours(o) {
+  const jambes = new Set(etat.programme ? lireProgramme(etat.programme.texte).seances.filter((s) => s.exercices.some((x) => BAS_DU_CORPS.test(sansAccents(x.nom)))).map((s) => s.jour) : []);
+  const gene = (j) => (jambes.has(j) ? 2 : 0) + (jambes.has((j + 6) % 7) ? 1 : 0), ecart = (a, b) => Math.min((a - b + 7) % 7, (b - a + 7) % 7);
+  const meilleur = (jours, note) => jours.reduce((a, b) => (a === null || note(b) > note(a) ? b : a), null);
+  const longue = meilleur(o.jours, (j) => (j >= 5 ? 3 : 0) - gene(j) + j / 10), reste = o.jours.filter((j) => j !== longue);
+  return { longue, qualite: meilleur(reste, (j) => 4 * Math.min(ecart(j, longue), 2) - gene(j) + ecart(j, longue) / 10) }; /* à 2 jours de la sortie longue, puis loin des jambes */
+}
+/* Niveau au début d'une semaine : plus longue sortie des 30 derniers jours, et moyenne des deux plus grosses des 4 semaines passées.
+   Le niveau déclaré vaut pour les 4 semaines d'avant le plan. */
+function niveauAu(lundi, sorties, o, premier) {
+  const avant = sorties.filter((x) => x.date < lundi), dans = (jours) => avant.filter((x) => joursEntre(x.date, lundi) <= jours);
+  const semaines = [1, 2, 3, 4].map((i) => {
+    const l = ajouterJours(lundi, -7 * i), km = avant.filter((x) => x.date >= l && x.date <= ajouterJours(l, 6)).reduce((t, x) => t + x.km, 0);
+    return l < premier ? Math.max(km, o.depart.km) : km;
+  }).sort((a, b) => b - a);
+  const declare = joursEntre(premier, lundi) < FENETRE_SORTIE ? o.depart.longue : 0, recentes = dans(FENETRE_SORTIE);
+  const longue = Math.max(declare, ...recentes.map((x) => x.km)), dplus = Math.max(0, ...recentes.map((x) => x.dplus || 0));
+  if (longue) return { longue, dplus, volume: Math.max(longue, (semaines[0] + semaines[1]) / 2) };
+  const ancienne = PART_COURSE_REPRISE * Math.max(0, ...dans(FENETRE_BASE).map((x) => x.km)); /* rien depuis 30 jours : reprise douce */
+  return { longue: ancienne, dplus, volume: 1.5 * ancienne };
+}
+
+/* Allures tirées de la meilleure course récente. null sans course. */
+function alluresDe(o, base) {
+  if (!base || o.type !== 'course') return null;
+  const parKm = (min) => `${chrono(min * 60)} /km`, seuil = 60 / kmEnUneHeure(base), prevu = tempsPrevu(o, base);
+  /* L'allure visée ne devance pas le niveau de plus de 5 %. */
+  const course = prevu === null ? null : o.tempsMin ? Math.max(o.tempsMin, prevu * 0.95) : prevu;
+  return { facile: `${chrono(seuil * 72)} à ${parKm(seuil * 1.35)}`, vite: parKm(riegel(base.dureeMin, base.km, 5) / 5), seuil: parKm(seuil), course: course === null || o.deniveleM ? null : parKm(course / o.distanceKm) };
+}
+/* Séance de qualité, environ un cinquième du volume : { nom, km, note }. « part » : avancement du plan, de 0 à 1. */
+function seanceQualite(o, { part, genre, volume, allures }) {
+  const entre = (v, min, max) => Math.round(Math.min(max, Math.max(min, v))), reduite = genre === 'affutage', a = (cle) => (allures && allures[cle] ? ` ≈ ${allures[cle]}.` : '');
+  const trail = (o.deniveleM || 0) / o.distanceKm >= 20;
+  if (o.type === 'rando') {
+    const n = reduite ? 4 : entre(6 + 4 * part, 6, 10);
+    return trail ? { nom: 'Marche en côte', km: 4, note: `${n} × 3 min en montée soutenue, descente lente. Un escalier convient.` } : { nom: 'Marche rapide', km: 5, note: `15 min faciles, puis ${n} × 3 min rapides, 1 min lente entre chaque.` };
+  }
+  if (reduite || part >= 2 / 3) {
+    if (trail) { const n = reduite ? 4 : entre(volume / 5, 5, 10); return { nom: 'Côtes', km: 3 + 0.5 * n, note: `15 min faciles, puis ${n} × 2 min en montée, descente en trottinant.` }; }
+    const [bloc, min, max] = o.distanceKm < 8 ? [0.5, 5, 10] : o.distanceKm < 15 ? [1, 3, 6] : o.distanceKm < 30 ? [2, 2, 5] : [3, 2, 4], n = reduite ? min : entre((0.2 * volume) / bloc, min, max);
+    return { nom: 'Allure course', km: 3 + n * bloc + 0.3 * (n - 1), note: `15 min faciles, puis ${n} × ${bloc < 1 ? `${bloc * 1000} m` : `${bloc} km`} à l'allure visée, 2 min lentes entre chaque.${a('course')}` };
+  }
+  if (part >= 1 / 3) { const n = entre((0.2 * volume) / 1.5, 2, 4); return { nom: 'Seuil', km: 3 + 1.5 * n + 0.3 * (n - 1), note: `15 min faciles, puis ${n} × 8 min soutenues, 2 min lentes entre chaque. Tu ne dis que quelques mots.${a('seuil')}` }; }
+  const n = entre((0.12 * volume) / 0.25, 6, 12);
+  return trail ? { nom: 'Côtes', km: 3 + 0.4 * n, note: `15 min faciles, puis ${n} × 1 min en montée, descente en trottinant.` } : { nom: 'Fractionné', km: 3 + 0.4 * n, note: `15 min faciles, puis ${n} × 1 min vite, 1 min lente entre chaque.${a('vite')}` };
+}
+
+/* Une semaine de plan. Trois semaines montent, la quatrième est légère ; les dernières réduisent le volume et gardent l'intensité. */
+function composerSemaine(o, lundi, sorties, { debut, roles, allures, apresCourse }) {
+  const premier = lundiDe(debut), niveau = niveauAu(lundi, sorties, o, premier), pic = picObjectif(o), kmMin = KM_MIN[o.type];
+  const avantJ = joursEntre(lundi, lundiDe(o.date)) / 7, total = joursEntre(premier, lundiDe(o.date)) / 7;
+  const table = o.type === 'rando' ? AFFUTAGE.rando : AFFUTAGE[kmEffort(o.distanceKm, o.deniveleM) >= KM_AFFUTAGE_LONG ? 'long' : 'court'];
+  const reduites = Math.min(table.length, Math.max(1, Math.floor(total / 3))), rang = avantJ - reduites;
+  const genre = rang < 0 ? 'affutage' : apresCourse || (rang % CYCLE_CHARGE === CYCLE_CHARGE - 1 && joursEntre(premier, lundi) >= 14) ? 'legere' : 'charge';
+  const reste = Array.from({ length: Math.max(0, rang) + 1 }, (_, i) => i).filter((i) => i % CYCLE_CHARGE !== CYCLE_CHARGE - 1).length;
+  const part = total > reduites ? Math.min(1, Math.max(0, 1 - rang / (total - reduites))) : 1;
+  const monter = (v, vise, max) => (v >= vise ? vise : Math.min(vise, v * Math.min(1 + max, (vise / v) ** (1 / reste))));
+  let longue, volume;
+  if (genre === 'charge') {
+    longue = Math.max(kmMin, monter(niveau.longue || kmMin, pic.longue, HAUSSE_MAX_SORTIE));
+    volume = Math.max(monter(niveau.volume || 1.5 * longue, Math.max(pic.volume, niveau.volume), HAUSSE_MAX_VOLUME), kmMin * Math.min(o.jours.length, SORTIES_DEBUT));
+  } else {
+    const p = genre === 'legere' ? PART_LEGERE : { longue: table[avantJ], volume: table[avantJ] };
+    longue = Math.max(kmMin, p.longue * Math.min(niveau.longue, pic.longue));
+    volume = p.volume * niveau.volume;
+  }
+  longue = arrondirBas(longue);
+  volume = Math.max(longue, volume);
+  const dplusDe = (km) => (o.deniveleM ? Math.floor(Math.min((o.deniveleM / o.distanceKm) * km, Math.max(niveau.dplus * HAUSSE_DPLUS.part, niveau.dplus + HAUSSE_DPLUS.metres)) / 10) * 10 : null);
+
+  const jourDe = (j) => ajouterJours(lundi, j), seances = [];
+  const poser = (jour, { nom, km, dplus = null, note }) => seances.push({ objectif: o.id, date: jourDe(jour), jour, nom, type: o.type, note, distanceKm: arrondirBas(km), deniveleM: dplus, exercices: [], fixe: { km: arrondirBas(km), dplus } });
+  const facile = o.type === 'rando' ? { nom: 'Marche active', note: 'Rythme soutenu, tu peux encore parler. Un footing convient aussi.' } : { nom: 'Endurance', note: `Facile : tu peux parler.${niveau.longue < 5 ? ' Alterne course et marche si besoin.' : allures ? ` ≈ ${allures.facile}.` : ''}` };
+  const derniere = avantJ === 0;
+  const jours = o.jours.filter((j) => jourDe(j) >= debut && jourDe(j) < ajouterJours(o.date, -1)); /* rien la veille du jour J */
+  volume *= derniere ? 1 : jours.length / o.jours.length; /* première semaine déjà entamée */
+  const proposee = genre !== 'legere' && jours.length && (derniere || jours.includes(roles.qualite)) && (niveau.volume >= VOLUME_MIN_QUALITE || o.type === 'rando') ? seanceQualite(o, { part, genre, volume, allures }) : null;
+  const qualite = proposee && proposee.km <= (derniere ? niveau.longue : longue) ? proposee : null; /* jamais plus longue que la sortie longue */
+  const jourQualite = !qualite ? null : derniere ? (jours.includes(roles.qualite) ? roles.qualite : jours[0]) : roles.qualite;
+  let libre = volume;
+  if (!derniere && jours.includes(roles.longue)) {
+    const allureFin = o.type === 'course' && o.distanceKm >= 15 && genre === 'charge' && part >= 2 / 3 && longue >= 10 ? ` Finis par ${nombre(Math.round(longue / 4))} km à l'allure visée${allures && allures.course ? ` (${allures.course})` : ''}.` : '';
+    const boire = longue >= 15 || (o.type === 'rando' && longue >= 10) ? ' Bois et mange en route.' : '', materiel = o.type === 'rando' && part >= 0.5 ? ' Prends le sac et les chaussures du jour J.' : '';
+    poser(roles.longue, { nom: o.type === 'rando' ? 'Randonnée' : 'Sortie longue', km: longue, dplus: dplusDe(longue), note: (o.type === 'rando' ? 'Rythme régulier, tu peux parler.' : facile.note) + allureFin + materiel + boire });
+    libre -= longue;
+  }
+  if (qualite) { const km = derniere ? Math.min(qualite.km, Math.max(kmMin, volume)) : qualite.km; poser(jourQualite, { ...qualite, km }); libre -= km; }
+  const autres = jours.filter((j) => j !== jourQualite && (derniere || j !== roles.longue)), kmFacile = volume >= 4 * KM_FACILE ? KM_FACILE : KM_MIN.course, n = Math.min(autres.length, Math.max(0, Math.round(libre / kmFacile)));
+  /* Moins de sorties que de jours choisis : les plus éloignées de la sortie longue d'abord */
+  const retenus = [...autres].sort((a, b) => Math.min((b - roles.longue + 7) % 7, (roles.longue - b + 7) % 7) - Math.min((a - roles.longue + 7) % 7, (roles.longue - a + 7) % 7)).slice(0, n).sort((a, b) => a - b);
+  retenus.forEach((j, i) => poser(j, { ...facile, nom: facile.nom + (i ? ` ${i + 1}` : ''), km: Math.max(KM_MIN.course, Math.min(libre / n, Math.max(kmMin, 0.8 * (derniere ? niveau.longue : longue)))) }));
+  if (derniere) {
+    seances.push({ objectif: o.id, jourJ: true, date: o.date, jour: joursEntre(lundi, o.date), nom: o.nom, type: o.type, note: 'Jour J. Pars doucement, rien de nouveau aujourd\'hui.', distanceKm: o.distanceKm, deniveleM: o.deniveleM ?? null, exercices: [], fixe: { km: o.distanceKm, dplus: o.deniveleM ?? null } });
+  }
+  return { lundi, genre, part, longue: derniere || !jours.includes(roles.longue) ? 0 : longue, qualite: qualite ? qualite.nom : '', seances: seances.sort((a, b) => a.date.localeCompare(b.date)) };
+}
+/* Plan complet : { debut, semaines }. Les semaines passées partent du niveau d'alors, les suivantes supposent le plan suivi. */
+function simulerPlan(o, precedent = null, simulees = []) {
+  const aujourdhui = dateLocale(), courante = lundiDe(aujourdhui), debut = precedent && precedent.date >= o.debut ? ajouterJours(precedent.date, 1) : o.debut;
+  const notees = etat.seances.filter((s) => compteVers(o.type, s)).map((s) => ({ date: s.date, nom: s.nom.toLowerCase(), km: s.course.distanceKm, dplus: s.course.deniveleM }));
+  const prevues = simulees.filter((x) => compteVers(o.type, x)).map((x) => ({ date: x.date, km: x.fixe.km, dplus: x.fixe.dplus })), semaines = [], options = { debut, roles: rolesJours(o), allures: alluresDe(o, baseCourse()) };
+  for (let l = lundiDe(debut); l <= o.date && debut <= o.date; l = ajouterJours(l, 7)) {
+    const w = composerSemaine(o, l, l < courante ? notees : [...notees, ...prevues], { ...options, apresCourse: Boolean(precedent) && l <= ajouterJours(lundiDe(precedent.date), 7) && l < lundiDe(o.date) });
+    w.seances = w.seances.filter((x) => x.date >= debut);
+    w.km = w.seances.filter((x) => !x.jourJ).reduce((t, x) => t + x.fixe.km, 0);
+    semaines.push(w);
+    prevues.push(...w.seances.filter((x) => x.date >= aujourdhui && !(l === courante && notees.some((n) => n.date >= l && n.nom === x.nom.toLowerCase()))).map((x) => ({ date: x.date, km: x.fixe.km, dplus: x.fixe.dplus })));
+  }
+  return { debut, semaines };
+}
+/* Tous les plans, gardés tant que rien ne change. Deux objectifs du même type se suivent : le second commence après le premier. */
+let plansGardes = null;
+function plansObjectifs() {
+  const cle = [etat.seances, etat.objectifs, etat.programme, dateLocale()];
+  if (plansGardes && cle.every((v, i) => v === plansGardes.cle[i])) return plansGardes;
+  const plans = new Map(), parDate = new Map(), simulees = [];
+  for (const type of Object.keys(SORTIES)) {
+    let precedent = null;
+    for (const o of etat.objectifs.filter((x) => x.type === type)) {
+      const plan = simulerPlan(o, precedent, simulees);
+      plans.set(o.id, { o, ...plan });
+      for (const x of plan.semaines.flatMap((w) => w.seances)) { if (x.date >= dateLocale()) simulees.push(x); parDate.set(x.date, [...(parDate.get(x.date) || []), x]); }
+      precedent = o;
+    }
+  }
+  plansGardes = { cle, plans, parDate };
+  return plansGardes;
+}
+const seancesObjectifs = (date) => (!etat.objectifs.length ? [] : [...(plansObjectifs().parDate.get(date) || []), ...etat.objectifs.filter((o) => o.type === 'muscu' && o.date === date).map(seanceTest)]);
+/* Types de sortie dont un plan couvre cette date : celles du programme laissent la place. */
+const typesCouverts = (date) => new Set(!etat.objectifs.length ? [] : [...plansObjectifs().plans.values()].filter(({ o, debut }) => date >= debut && date <= o.date).map(({ o }) => o.type));
+
+/* ---------- Bilan d'un objectif ---------- */
+const VERDICTS = { realiste: 'Réaliste', ambitieux: 'Ambitieux', court: 'Trop court' };
+const pire = (a, b) => (Object.keys(VERDICTS).indexOf(b) > Object.keys(VERDICTS).indexOf(a) ? b : a);
+/* Séance qui atteint l'objectif, ou null. Sans temps visé, seule une sortie du jour J, à deux jours près, compte. */
+function reussite(o) {
+  if (o.type === 'muscu') return etat.seances.find((s) => s.type === 'muscu' && s.date >= o.debut && s.exercices.some((e) => memeExercice(e.nom, o.exercice) && e.series.some((v) => v.chargeKg >= o.chargeKg && v.reps >= o.reps))) || null;
+  return etat.seances.find((s) => s.type === o.type && s.date >= (o.tempsMin ? o.debut : ajouterJours(o.date, -2)) && s.date <= ajouterJours(o.date, 2) && s.course.distanceKm >= 0.98 * o.distanceKm
+    && (s.course.deniveleM || 0) >= 0.8 * (o.deniveleM || 0) && (!o.tempsMin || (s.dureeMin * o.distanceKm) / Math.max(o.distanceKm, s.course.distanceKm) <= o.tempsMin)) || null;
+}
+/* { verdict, raisons, actuel, prevu }. « actuel » et « prevu » : minutes, ou kg de maximum estimé ; null si inconnus. */
+function evaluerObjectif(o, plan = null) {
+  const semaines = Math.max(0, joursEntre(dateLocale(), o.date) / 7), raisons = [];
+  if (o.type === 'muscu') {
+    const actuel = maxActuel(o.exercice) ?? o.departKg, vise = maxVise(o), rythme = semaines ? ((vise / actuel - 1) * 10) / semaines : Infinity;
+    const verdict = vise <= actuel * 1.001 || rythme <= SEUILS_FORCE.realiste ? 'realiste' : rythme <= SEUILS_FORCE.plafond ? 'ambitieux' : 'court';
+    if (verdict !== 'realiste') raisons.push(`Il faudrait ${signe((vise / actuel - 1) * 100)} % en ${dureeLisible(Math.max(1, joursEntre(dateLocale(), o.date)))}. Repère : 2 à 11 % en 6 à 10 semaines dans les études.`);
+    return { verdict, raisons, actuel, prevu: etat.objectifs.some((x) => x.id === o.id) ? maxPrevu(o.exercice, o.date) ?? actuel : Math.min(vise, actuel * (1 + (SEUILS_FORCE.plafond * semaines) / 10)) };
+  }
+  const { semaines: suite } = plan || simulerPlan(o), courante = lundiDe(dateLocale()), pic = picObjectif(o).longue;
+  const recente = Math.max(0, ...etat.seances.filter((s) => compteVers(o.type, s) && joursEntre(s.date, dateLocale()) <= FENETRE_SORTIE).map((s) => s.course.distanceKm), joursEntre(o.debut, dateLocale()) < FENETRE_SORTIE ? o.depart.longue : 0);
+  const longue = Math.max(recente, ...suite.filter((w) => w.lundi >= courante).map((w) => w.longue)), part = longue / pic;
+  let verdict = part >= 0.93 ? 'realiste' : part >= 0.7 ? 'ambitieux' : 'court';
+  if (verdict !== 'realiste') raisons.push(`Ta plus longue sortie atteindrait ${nombre(longue, 1)} km, contre ${nombre(pic)} km conseillés.`);
+  if (o.type === 'rando') { const t = dureeRando(o.distanceKm, o.deniveleM); return { verdict, raisons, actuel: null, prevu: t, longue: recente, pic }; }
+  const actuel = tempsPrevu(o), prevu = actuel === null ? null : actuel * (1 - gainCourse(semaines));
+  if (o.tempsMin && prevu !== null && o.tempsMin < prevu * 0.99) verdict = pire(verdict, o.tempsMin >= actuel * (1 - 1.5 * gainCourse(semaines)) ? 'ambitieux' : 'court');
+  if (o.tempsMin && prevu === null) raisons.push('Note une course récente pour estimer ton temps.');
+  return { verdict, raisons, actuel, prevu, longue: recente, pic };
+}
+/* Première date, semaine par semaine, où l'objectif devient réaliste. null au-delà de 2 ans. */
+function dateRealiste(o) {
+  const essai = (n) => ajouterJours(o.date, 7 * n), ok = (n) => evaluerObjectif({ ...o, date: essai(n) }).verdict === 'realiste';
+  let bas = 0, haut = Math.floor((SEMAINES_OBJECTIF_MAX * 7 - joursEntre(dateLocale(), o.date)) / 7);
+  if (haut < 1 || !ok(haut)) return null;
+  while (haut - bas > 1) { const n = Math.floor((bas + haut) / 2); if (ok(n)) haut = n; else bas = n; }
+  return essai(haut);
+}
+
+/* ---------- Prédictions ---------- */
+/* Temps possibles aujourd'hui : [{ km, nom, temps }], et la course qui sert de base */
+function predictionsCourse() {
+  const base = baseCourse(), parSemaine = kmParSemaine();
+  return { base, temps: base ? DISTANCES_PREDITES.filter(([km]) => km <= base.km * RAPPORT_MAX).map(([km, nom]) => ({ km, nom, temps: predireTemps(base, km, parSemaine) })) : [] };
+}
+/* Maximum estimé des grands exercices, aujourd'hui et à la fin du cycle : ceux du programme, puis ceux déjà notés */
+function predictionsForce() {
+  const plan = planActif(), noms = [...GRANDS_EXERCICES, ...etat.objectifs.filter((o) => o.type === 'muscu' && o.date >= dateLocale()).map((o) => o.exercice)];
+  const fin = plan ? ajouterJours(lundisDuCycle(plan, semaineDuPlan(plan, dateLocale()).cycle).at(-1), 7) : null, vus = new Set();
+  return noms.flatMap((nom) => {
+    const f = suiviForce(nom), max = f?.suivi.max ?? maxNote(nom), cle = ficheExacte(nom)?.nom || nom;
+    if (max === null || vus.has(cle)) return [];
+    vus.add(cle);
+    return [{ nom: cle, max, fin: f ? { date: ajouterJours(fin, -1), max: maxCycle(f.plan, f.suivi, fin) } : null }];
+  });
+}
+/* ===== FIN MODULE : OBJECTIFS ET PLANS ===== */
+
 /* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
 const $ = (id) => document.getElementById(id);
 /* Espace insécable entre un nombre et son unité, et avant les deux-points. */
-const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±≈«]) /g, '$1\u00a0');
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±≈«]) /g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d\d\b)/g, '$1\u00a0');
 const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
 function creer(balise, texte, ...enfants) {
   const el = document.createElement(balise);
@@ -4271,7 +4814,7 @@ function creerListe(lignes) {
   return liste;
 }
 
-/* Remplace une partie de l'état (« journal », « seances », « programme », « pesees », « calibrages » ou « reglages »), enregistre, et propose d'annuler. */
+/* Remplace une partie de l'état (« journal », « seances », « programme », « objectifs », « pesees »…), enregistre, et propose d'annuler. */
 function changerListes(nouveau, message) {
   const avant = Object.fromEntries(Object.keys(nouveau).map((c) => [c, etat[c]]));
   const rafraichir = () => {
@@ -4281,6 +4824,8 @@ function changerListes(nouveau, message) {
     afficherSeances();
     if (nouveau.pesees) remplirFormulaire(); /* sinon le profil garderait l'ancien poids, et l'enregistrer créerait une fausse pesée */
     if (!$('ecran-bilan').hidden) afficherBilanDuJour();
+    if (!$('ecran-accueil').hidden) afficherAccueil();
+    if ($('fen-suivi').open) afficherSuivi();
   };
   Object.assign(etat, nouveau);
   if (!enregistrerEtat()) { Object.assign(etat, avant); annoncer("Non enregistré : le stockage est plein ou bloqué"); rafraichir(); return false; }
@@ -4329,6 +4874,7 @@ $('jour-date').addEventListener('change', () => allerAuJour($('jour-date').value
 for (const bouton of document.querySelectorAll('[data-fermer]')) bouton.addEventListener('click', () => bouton.closest('dialog').close());
 for (const fenetre of document.querySelectorAll('dialog')) {
   fenetre.addEventListener('click', (evt) => { if (evt.target === fenetre) fenetre.close(); }); /* appui à côté de la feuille */
+  fenetre.addEventListener('close', () => { if (!$('ecran-accueil').hidden && etat.profils.length) afficherAccueil(); }); /* séance commencée : « Reprendre » */
   /* Un message en cours suit l'utilisateur quand la fenêtre se ferme. */
   fenetre.addEventListener('close', () => { if (fenetre.contains($('annonce'))) ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append($('annonce')); });
 }
@@ -4859,12 +5405,12 @@ $('scan-creer').addEventListener('click', () => ouvrirPerso({ code: $('code').va
 
 /* ===== DEBUT MODULE : VUE SEANCES ===== */
 let seancesVisibles = SEANCES_RECENTES;
-const nomSeance = (s) => majuscule(s.nom) || (s.type === 'muscu' ? 'Musculation' : s.course.deniveleM ? 'Course avec dénivelé' : 'Course');
+const nomSeance = (s) => majuscule(s.nom) || (s.type === 'muscu' ? 'Musculation' : s.type === 'course' && s.course.deniveleM ? 'Course avec dénivelé' : SORTIES[s.type].nom);
 
 function detailSeance(s) {
-  if (s.type === 'course') {
+  if (estSortie(s)) {
     const { distanceKm, deniveleM } = s.course;
-    return [`${nombre(distanceKm, 2)} km`, chrono(s.dureeMin * 60), allure(s.dureeMin, distanceKm), deniveleM ? `${nombre(deniveleM)} m D+` : ''].filter(Boolean).join(' · ');
+    return [`${nombre(distanceKm, 2)} km`, ...(s.type === 'rando' ? [heures(s.dureeMin)] : [chrono(s.dureeMin * 60), allure(s.dureeMin, distanceKm)]), deniveleM ? `${nombre(deniveleM)} m D+` : ''].filter(Boolean).join(' · ');
   }
   const series = seriesDe(s);
   return [heures(s.dureeMin), series.length ? compter(series.length, 'série', 'séries') : '', volumeSeance(s) ? `${nombre(volumeSeance(s))} kg` : ''].filter(Boolean).join(' · ');
@@ -4875,9 +5421,9 @@ const ligneSeance = (s, datee = true) => ({
 });
 
 /* ---------- Calendrier ---------- */
-let jourSeances = dateLocale(); /* jour choisi ; la semaine affichée est la sienne */
-const vueSemaine = () => $('seances-vue').querySelector(':checked').value === 'semaine';
-const ouvrirPrevue = (x, date) => (x.type === 'course' ? ouvrirCourse(null, x, date) : ouvrirMuscu(null, x, date));
+let jourSeances = dateLocale(); /* jour choisi ; la semaine ou le mois affiché est le sien */
+const vueSeances = () => $('seances-vue').querySelector(':checked').value;
+const ouvrirPrevue = (x, date) => (estSortie(x) ? ouvrirCourse(null, x, date) : ouvrirMuscu(null, x, date));
 const dateEntiere = (d) => { const [a, m, j] = d.split('-').map(Number); return majuscule(new Date(a, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })); };
 
 /* Séance commencée mais pas encore enregistrée, dans la semaine demandée */
@@ -4931,6 +5477,13 @@ function creerLigneExercice({ nom, series, faire }) {
 }
 const seriesBrouillon = (x) => x.series.map((v) => ({ reps: v.reps || v.vise || '–', chargeKg: v.charge ? lireNombre(v.charge) || 0 : v.inconnue ? null : 0, faite: Boolean(v.reps) }));
 
+/* Ouvre la séance là où il faut : saisie d'une sortie, premier exercice pas fini, ou fin de séance */
+function lancerSeance({ genre, x }, date) {
+  if (x && estSortie(x)) { ouvrirCourse(null, x, date); return; }
+  const exercices = genre === 'cours' ? lireBrouillon().exercices : x.exercices, suite = genre === 'cours' ? exercices.findIndex((e) => e.series.some((v) => !v.reps)) : 0;
+  if (!exercices.length) ouvrirMuscu(null, x, date);
+  else if (suite < 0) { preparerMuscu(null, x, date); terminerSeance(); } else ouvrirExercice(x, suite, date);
+}
 function creerCarte({ genre, x, s }, date) {
   const aujourdhui = dateLocale(), lundi = lundiDe(date), plan = planActif(), brouillon = genre === 'cours' ? lireBrouillon() : null;
   const nom = s ? nomSeance(s) : x ? x.nom : majuscule(brouillon.nom) || 'Musculation';
@@ -4942,8 +5495,10 @@ function creerCarte({ genre, x, s }, date) {
   const modifier = ['Modifier', () => preparerSeance({ date, x })], retirer = ['Supprimer', () => retirerPrevue(x, date)];
   const gestion = { prevue: [modifier, retirer], avenir: [modifier, retirer], manquee: [modifier, retirer], ailleurs: [retirer], cours: [['Supprimer la saisie', effacerSaisie]], faite: [['Modifier', () => ligneSeance(s).faire()], ['Supprimer', () => supprimerSeance(s)]] }[genre];
   if (x && x.note && genre !== 'faite') remarque(x.note);
+  const vise = x && x.objectif && etat.objectifs.find((o) => o.id === x.objectif);
+  if (vise && !x.jourJ && genre !== 'faite') gestion.unshift(['Voir le plan', () => ouvrirSuivi(vise.id)]);
   if (x && x.remplace && ['prevue', 'avenir'].includes(genre)) remarque('Modifiée pour ce jour.');
-  if (genre === 'prevue' && plan && !x.id && lundi === lundiDe(aujourdhui) && connue(x, date) && reprise(plan, x, lundi)) remarque(`Rien de noté la semaine dernière : ${x.type === 'course' ? 'même objectif' : 'mêmes objectifs'}.`);
+  if (genre === 'prevue' && plan && !x.id && !x.objectif && lundi === lundiDe(aujourdhui) && connue(x, date) && reprise(plan, x, lundi)) remarque(`Rien de noté la semaine dernière : ${estSortie(x) ? 'même objectif' : 'mêmes objectifs'}.`);
 
   if (genre === 'repos') return creer('section', '', creerTete(nom), ...corps);
   if (genre === 'ailleurs') {
@@ -4952,14 +5507,14 @@ function creerCarte({ genre, x, s }, date) {
     if (lundi === lundiDe(aujourdhui)) actions.push(creerBouton('La refaire', () => ouvrirPrevue(x, quand), 'bouton second'));
   } else if (genre === 'manquee') {
     droite = 'Non faite';
-    remarque(`Comptée comme non faite : ${x.type === 'course' ? 'même objectif' : 'mêmes objectifs'} la fois suivante.`);
+    remarque(x.objectif ? 'Comptée comme non faite : la suite du plan en tient compte.' : `Comptée comme non faite : ${estSortie(x) ? 'même objectif' : 'mêmes objectifs'} la fois suivante.`);
     if (connue(x, date)) actions.push(creerBouton('Faite comme prévu', () => noterCommePrevu(x, date)));
     actions.push(creerBouton('Noter après coup', () => ouvrirPrevue(x, date), 'bouton second'));
   } else if (genre === 'faite') {
     droite = 'Faite';
     remarque(`${detailSeance(s)} · ≈ ${nombre(kcalSeance(s))} kcal`);
     if (s.type === 'muscu') lignes.push(...s.exercices.map((e, i) => creerLigneExercice({ nom: e.nom, series: e.series, faire: () => lireExerciceFait(s, x, i) })));
-  } else if (x && x.type === 'course') {
+  } else if (x && estSortie(x)) {
     const { objectif, ...w } = coursePrevue(x, lundi);
     const d = creerPoids(objectif.km, 'km');
     d.textContent = nombre(objectif.km, 1);
@@ -4970,7 +5525,7 @@ function creerCarte({ genre, x, s }, date) {
     if (texte) remarque(texte);
     if (w.propose) remarque(PHRASE_PROPOSEE);
     if (genre === 'avenir') droite = 'Prévision';
-    else actions.push(creerBouton(date > aujourdhui ? "Faire aujourd'hui" : 'Noter la course', () => ouvrirCourse(null, x, quand)));
+    else actions.push(creerBouton(date > aujourdhui ? "Faire aujourd'hui" : `Noter ${SORTIES[x.type].titre}`, () => ouvrirCourse(null, x, quand)));
   } else {
     let suite = 0, libelle = genre === 'cours' ? 'Reprendre' : date > aujourdhui ? "Faire aujourd'hui" : date < aujourdhui ? 'Noter' : 'Commencer';
     if (genre === 'cours') {
@@ -4986,7 +5541,7 @@ function creerCarte({ genre, x, s }, date) {
       if (!lignes.length) remarque('Séance libre, sans exercice prévu.');
     }
     if (genre !== 'avenir') {
-      actions.push(creerBouton(libelle, () => (!lignes.length ? ouvrirMuscu(null, x, quand) : suite < 0 ? (preparerMuscu(null, x, quand), terminerSeance()) : ouvrirExercice(x, suite, quand))));
+      actions.push(creerBouton(libelle, () => lancerSeance({ genre, x }, quand)));
       if (lignes.length) actions.push(creerBouton('Tableau', () => ouvrirMuscu(null, x, quand), 'bouton second'));
       actions.at(-1).dataset.ouvre = 'tableau';
       if (genre === 'prevue' && date < aujourdhui && lignes.length) actions.push(creerBouton('Faite comme prévu', () => noterCommePrevu(x, date), 'bouton second'));
@@ -5002,9 +5557,9 @@ function creerCarte({ genre, x, s }, date) {
 
 /* Séance faite mais oubliée : séries et charges prévues déjà remplies, il reste la durée. */
 const objectifCourse = (x, date) => { const plan = planActif(); return x.fixe || (plan ? courseManquee(plan, x, lundiDe(date)) : null); };
-const connue = (x, date) => (x.type === 'course' ? objectifCourse(x, date) !== null : x.exercices.length > 0);
+const connue = (x, date) => (estSortie(x) ? objectifCourse(x, date) !== null : x.exercices.length > 0);
 function noterCommePrevu(x, date) {
-  if (x.type === 'course') {
+  if (estSortie(x)) {
     const { km, dplus } = objectifCourse(x, date);
     ouvrirCourse(null, x, date);
     $('course-distance').value = enSaisie(km);
@@ -5022,60 +5577,92 @@ function noterCommePrevu(x, date) {
   terminerSeance();
 }
 
-/* Une séance dans la vue « Semaine » : nom, état, contenu en une ligne */
-function creerBlocAgenda({ genre, x, s }, date) {
+/* Contenu d'un jour en une ligne : { nom, etat, detail } */
+function resumerContenu({ genre, x, s }, date) {
   const brouillon = genre === 'cours' ? lireBrouillon() : null;
   const etats = { faite: '✓', cours: 'En cours', manquee: 'Non faite', ailleurs: s ? `✓ ${dateCourte(s.date).split(' ')[0]}` : '' };
   let detail = '';
   if (genre === 'faite') detail = detailSeance(s);
-  else if (['prevue', 'avenir', 'cours'].includes(genre) && x && x.type === 'course') { const { objectif, propose } = coursePrevue(x, lundiDe(date)); detail = `${texteCourse(objectif)}${propose ? ' · proposé' : ''}`; }
+  else if (['prevue', 'avenir', 'cours'].includes(genre) && x && estSortie(x)) { const { objectif, propose } = coursePrevue(x, lundiDe(date)); detail = `${texteCourse(objectif)}${propose ? ' · proposé' : ''}`; }
   else if (['prevue', 'avenir'].includes(genre)) {
     const grands = x.exercices.filter((e) => reglageExercice(e).cycle).map((e) => `${e.nom} ${celluleTexte(semainePrevue(x, e, lundiDe(date)).objectif)}`);
     detail = grands.length ? grands.join(' · ') : x.exercices.length ? compter(x.exercices.length, 'exercice', 'exercices') : '';
   }
-  const bloc = creer('span', '', creer('strong', s && genre === 'faite' ? nomSeance(s) : x ? x.nom : majuscule(brouillon.nom) || 'Musculation'), creer('span', etats[genre] || ''), ...(detail ? [creer('small', detail)] : []));
-  bloc.className = `bloc ${{ faite: 'fait', ailleurs: 'manque', manquee: 'manque', repos: 'vide' }[genre] || ''}`.trim();
+  return { nom: s && genre === 'faite' ? nomSeance(s) : x ? x.nom : majuscule(brouillon.nom) || 'Musculation', etat: etats[genre] || '', detail };
+}
+/* Une séance dans la vue « Semaine » */
+function creerBlocAgenda(contenu, date) {
+  const { nom, etat: situation, detail } = resumerContenu(contenu, date);
+  const bloc = creer('span', '', creer('strong', nom), creer('span', situation), ...(detail ? [creer('small', detail)] : []));
+  bloc.className = `bloc ${{ faite: 'fait', ailleurs: 'manque', manquee: 'manque', repos: 'vide' }[contenu.genre] || ''}`.trim();
   return bloc;
 }
 const celluleTexte = (l) => { const { series, charge } = morceauxSeries(l); return `${series} à ${charge}`; };
 
-function allerAuJourSeances(date, vue = 'jour') {
+/* Dernier jour affichable : 10 semaines, ou la date du dernier objectif */
+const limiteSeances = () => [ajouterJours(dateLocale(), SEMAINES_CYCLE * 7), ...etat.objectifs.map((o) => o.date)].sort().at(-1);
+const nomMois = (date) => { const [a, m] = date.split('-').map(Number); return majuscule(new Date(a, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })); };
+const debutMois = (date) => `${date.slice(0, 8)}01`;
+const finMois = (date) => ajouterJours(debutMois(ajouterJours(debutMois(date), 32)), -1);
+
+function choisirVue(vue) { $('seances-vue').querySelector(`[value=${vue}]`).checked = true; }
+/* Depuis la semaine, un jour s'ouvre seul ; depuis le mois, il s'ouvre sous le calendrier. */
+function allerAuJourSeances(date, vue = vueSeances() === 'mois' ? 'mois' : 'jour') {
   jourSeances = date;
-  $('seances-vue').querySelector(`[value=${vue}]`).checked = true;
+  choisirVue(vue);
   afficherSeances();
 }
+/* Case d'un jour : ✓ si tout est fait, sinon un point par séance, et un drapeau le jour d'un objectif */
+function creerCaseJour(jour, contenu, tete) {
+  const seances = contenu.filter((c) => !['repos', 'ailleurs'].includes(c.genre)), faites = seances.filter((c) => c.genre === 'faite');
+  const point = (classe) => { const p = creer('b'); p.className = classe; return p; };
+  const points = seances.length && faites.length === seances.length ? [new Text('✓')] : seances.slice(0, 3).map((c) => point(c.genre === 'faite' ? 'plein-point' : ''));
+  const jourJ = etat.objectifs.filter((o) => o.date === jour);
+  if (jourJ.length) points.unshift(point('drapeau'));
+  const b = creer('button', '', ...tete, creer('strong', String(Number(jour.slice(8)))), creer('i', '', ...points)), aujourdhui = dateLocale();
+  b.type = 'button';
+  b.className = [jour === aujourdhui ? 'jour-meme' : '', jour < aujourdhui ? 'passe' : ''].join(' ').trim();
+  b.setAttribute('aria-pressed', String(jour === jourSeances && vueSeances() !== 'semaine'));
+  b.setAttribute('aria-label', [dateEntiere(jour), ...jourJ.map((o) => `jour J de ${o.nom}`), ...seances.map((c) => `${c.s ? nomSeance(c.s) : c.x ? c.x.nom : 'Musculation'}, ${{ faite: 'faite', cours: 'en cours', manquee: 'non faite' }[c.genre] || 'prévue'}`)].join(' : '));
+  b.addEventListener('click', () => allerAuJourSeances(jour));
+  return b;
+}
 function afficherSeances() {
-  const aujourdhui = dateLocale(), courante = lundiDe(aujourdhui), lundi = lundiDe(jourSeances), plan = planActif();
-  const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i)), contenus = jours.map(journee);
+  const aujourdhui = dateLocale(), courante = lundiDe(aujourdhui), lundi = lundiDe(jourSeances), plan = planActif(), vue = vueSeances();
+  const premiere = lundiDe([aujourdhui, ...(plan ? [plan.debut] : []), ...etat.seances.map((s) => s.date), ...Object.keys(etat.jours)].sort()[0]), limite = limiteSeances();
+  const jours = vue === 'mois' ? Array.from({ length: Number(finMois(jourSeances).slice(8)) }, (_, i) => ajouterJours(debutMois(jourSeances), i)) : Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i));
+  const contenus = jours.map(journee), garderFocus = $(vue === 'mois' ? 'seances-mois' : 'seances-jours').contains(document.activeElement);
 
-  /* En-tête : semaine du plan et sept jours */
-  const ou = plan && lundi >= plan.debut ? semaineDuPlan(plan, lundi) : null;
-  ecrire('seances-semaine', ou ? `Semaine ${ou.numero}/${plan.semaines}${ou.allegee ? ' · décharge' : ou.vide ? ' · reportée' : ''}` : lundi === courante ? 'Cette semaine' : 'Semaine');
-  ecrire('seances-dates', periode(lundi, jours[6]));
-  const premiere = lundiDe([aujourdhui, ...(plan ? [plan.debut] : []), ...etat.seances.map((s) => s.date), ...Object.keys(etat.jours)].sort()[0]);
-  $('seances-avant').disabled = lundi <= premiere;
-  $('seances-apres').disabled = joursEntre(courante, lundi) >= SEMAINES_CYCLE * 7;
-  const garderFocus = $('seances-jours').contains(document.activeElement);
-  $('seances-jours').replaceChildren(...jours.map((jour, i) => {
-    const seances = contenus[i].filter((c) => !['repos', 'ailleurs'].includes(c.genre)), faites = seances.filter((c) => c.genre === 'faite');
-    const points = seances.length && faites.length === seances.length ? [new Text('✓')] : seances.slice(0, 3).map((c) => { const p = creer('b'); p.className = c.genre === 'faite' ? 'plein-point' : ''; return p; });
-    const lettre = creer('span', JOURS_SEMAINE[i].charAt(0).toUpperCase());
-    const b = creer('button', '', lettre, creer('strong', String(Number(jour.slice(8)))), creer('i', '', ...points));
-    b.type = 'button';
-    b.className = jour === aujourdhui ? 'jour-meme' : '';
-    b.setAttribute('aria-pressed', String(jour === jourSeances && !vueSemaine()));
-    b.setAttribute('aria-label', [dateEntiere(jour), ...seances.map((c) => `${c.s ? nomSeance(c.s) : c.x ? c.x.nom : 'Musculation'}, ${{ faite: 'faite', cours: 'en cours', manquee: 'non faite' }[c.genre] || 'prévue'}`)].join(' : '));
-    b.addEventListener('click', () => allerAuJourSeances(jour));
-    return b;
-  }));
-  if (garderFocus) $('seances-jours').children[jours.indexOf(jourSeances)].focus();
+  /* En-tête : semaine du plan ou mois, puis les jours */
+  $('seances-jours').hidden = vue === 'mois';
+  $('seances-mois').hidden = vue !== 'mois';
+  $('seances-avant').setAttribute('aria-label', vue === 'mois' ? 'Mois précédent' : 'Semaine précédente');
+  $('seances-apres').setAttribute('aria-label', vue === 'mois' ? 'Mois suivant' : 'Semaine suivante');
+  if (vue === 'mois') {
+    const faites = etat.seances.filter((s) => s.date >= jours[0] && s.date <= jours.at(-1)).length;
+    ecrire('seances-semaine', nomMois(jourSeances));
+    ecrire('seances-dates', compter(faites, 'séance faite', 'séances faites'));
+    $('seances-avant').disabled = jours[0] <= premiere;
+    $('seances-apres').disabled = jours.at(-1) >= limite;
+    const vides = Array.from({ length: joursEntre(lundiDe(jours[0]), jours[0]) }, () => { const v = creer('span'); v.setAttribute('aria-hidden', 'true'); return v; });
+    const lettres = JOURS_SEMAINE.map((j) => { const l = creer('span', j.charAt(0).toUpperCase()); l.setAttribute('aria-hidden', 'true'); return l; });
+    $('seances-mois').replaceChildren(...lettres, ...vides, ...jours.map((jour, i) => creerCaseJour(jour, contenus[i], [])));
+  } else {
+    const ou = plan && lundi >= plan.debut ? semaineDuPlan(plan, lundi) : null;
+    ecrire('seances-semaine', ou ? `Semaine ${ou.numero}/${plan.semaines}${ou.allegee ? ' · décharge' : ou.vide ? ' · reportée' : ''}` : lundi === courante ? 'Cette semaine' : 'Semaine');
+    ecrire('seances-dates', periode(lundi, jours[6]));
+    $('seances-avant').disabled = lundi <= premiere;
+    $('seances-apres').disabled = ajouterJours(lundi, 7) > limite;
+    $('seances-jours').replaceChildren(...jours.map((jour, i) => creerCaseJour(jour, contenus[i], [creer('span', JOURS_SEMAINE[i].charAt(0).toUpperCase())])));
+  }
+  if (garderFocus) $(vue === 'mois' ? 'seances-mois' : 'seances-jours').querySelectorAll('button')[jours.indexOf(jourSeances)].focus();
 
   /* Contenu : un jour, ou la semaine entière */
-  const ici = vueSemaine() ? lundi === courante : jourSeances === aujourdhui;
-  const retour = ici ? null : creerBouton("Aujourd'hui", () => allerAuJourSeances(dateLocale(), vueSemaine() ? 'semaine' : 'jour'), 'bouton second petit');
-  if (vueSemaine()) {
+  const ici = vue === 'semaine' ? lundi === courante : jourSeances === aujourdhui;
+  const retour = ici ? null : creerBouton("Aujourd'hui", () => allerAuJourSeances(dateLocale(), vue), 'bouton second petit');
+  if (vue === 'semaine') {
     const semaine = etat.seances.filter((s) => s.date >= jours[0] && s.date <= jours[6]), somme = (f) => semaine.reduce((t, s) => t + f(s), 0);
-    const km = somme((s) => (s.type === 'course' ? s.course.distanceKm : 0)), montee = somme((s) => (s.type === 'course' ? s.course.deniveleM || 0 : 0)), volume = somme(volumeSeance);
+    const km = somme((s) => (estSortie(s) ? s.course.distanceKm : 0)), montee = somme((s) => (estSortie(s) ? s.course.deniveleM || 0 : 0)), volume = somme(volumeSeance);
     const total = creer('p', [heures(somme((s) => s.dureeMin)), `≈ ${nombre(somme(kcalSeance))} kcal`, km ? `${nombre(km, 1)} km` : '', montee ? `${nombre(montee)} m D+` : '', volume ? `${nombre(volume)} kg` : ''].filter(Boolean).join(' · '));
     total.className = 'discret';
     $('seances-tete').replaceChildren(creerTete(compter(semaine.length, 'séance faite', 'séances faites'), '', retour), ...(semaine.length ? [total] : []));
@@ -5098,12 +5685,12 @@ function afficherSeances() {
   } else {
     const contenu = contenus[jours.indexOf(jourSeances)];
     $('seances-tete').replaceChildren(creerTete(ici ? "Aujourd'hui" : dateEntiere(jourSeances), '', retour));
-    $('seances-contenu').replaceChildren(...(contenu.length ? contenu.map((c) => { const carte = creerCarte(c, jourSeances); carte.className = 'repas'; return carte; }) : [creer('p', plan ? 'Rien de prévu.' : 'Aucune séance.')]));
+    $('seances-contenu').replaceChildren(...(contenu.length ? contenu.map((c) => { const carte = creerCarte(c, jourSeances); carte.className = 'repas'; return carte; }) : [creer('p', plan || etat.objectifs.length ? 'Rien de prévu.' : 'Aucune séance.')]));
   }
-  $('seances-ajout').hidden = vueSemaine();
-  $('seance-preparer').hidden = jourSeances < aujourdhui;
+  $('seances-ajout').hidden = vue === 'semaine';
+  $('seance-preparer').hidden = jourSeances < aujourdhui || jourSeances > limite;
   $('seances-noter').hidden = jourSeances > aujourdhui;
-  $('jour-retablir').hidden = !plan || lundi < plan.debut || !(etat.jours[jourSeances] || { sans: [] }).sans.length;
+  $('jour-retablir').hidden = !(etat.jours[jourSeances] || { sans: [] }).sans.some((c) => (plan && lundi >= plan.debut ? seancesProgramme(plan).some((x) => cleSeance(x) === c) : false) || etat.objectifs.some((o) => clePlan(o.id) === c));
 
   ecrire('programme-ouvrir', plan ? 'Modifier' : 'Ajouter un programme');
   $('plan-ouvrir').hidden = !plan;
@@ -5112,11 +5699,17 @@ function afficherSeances() {
   $('seances-liste').replaceChildren(...(toutes.length ? [creerListe(toutes.slice(0, seancesVisibles).map((s) => ligneSeance(s)))] : []));
   $('seances-plus').hidden = toutes.length <= seancesVisibles;
 }
-for (const [id, sens] of [['seances-avant', -7], ['seances-apres', 7]]) $(id).addEventListener('click', () => { jourSeances = ajouterJours(jourSeances, sens); afficherSeances(); });
-$('seances-vue').addEventListener('change', afficherSeances);
+for (const [id, sens] of [['seances-avant', -1], ['seances-apres', 1]]) $(id).addEventListener('click', () => {
+  if (vueSeances() === 'mois') {
+    const mois = sens > 0 ? ajouterJours(finMois(jourSeances), 1) : debutMois(ajouterJours(debutMois(jourSeances), -1)), aujourdhui = dateLocale();
+    jourSeances = debutMois(aujourdhui) === mois ? aujourdhui : mois; /* le mois en cours s'ouvre sur aujourd'hui */
+  } else jourSeances = ajouterJours(jourSeances, 7 * sens);
+  afficherSeances();
+});
+$('seances-vue').addEventListener('change', () => { etat.reglages = { ...etat.reglages, vueSeances: vueSeances() }; enregistrerEtat(); afficherSeances(); });
 $('seances-plus').addEventListener('click', () => { seancesVisibles += SEANCES_PAR_PAGE; afficherSeances(); });
 $('nouvelle-muscu').addEventListener('click', () => ouvrirMuscu(null, null, jourSeances));
-$('nouvelle-course').addEventListener('click', () => ouvrirCourse(null, null, jourSeances));
+for (const type of Object.keys(SORTIES)) $('nouvelle-' + type).addEventListener('click', () => ouvrirCourse(null, null, jourSeances, type));
 
 function afficherBilan(id, lignes) {
   $(id).replaceChildren(...lignes.map(([nom, valeur, precision]) => creer('div', '', creer('dt', nom), creer('dd', valeur), ...(precision ? [creer('dd', precision)] : []))));
@@ -5930,7 +6523,7 @@ function afficherEditeur() {
     const contenu = [];
     if (s.note) contenu.push(creer('p', s.note));
     if (s.exercices.length) contenu.push(liste);
-    if (s.type === 'course') contenu.push(creer('p', s.distanceKm === null ? 'Course' : `Course · ${texteCourse({ km: s.distanceKm, dplus: s.deniveleM })}`));
+    if (estSortie(s)) contenu.push(creer('p', s.distanceKm === null ? SORTIES[s.type].nom : `${SORTIES[s.type].nom} · ${texteCourse({ km: s.distanceKm, dplus: s.deniveleM })}`));
     for (const p of contenu) if (p.tagName === 'P') p.className = 'discret';
     if (s.type === 'muscu') {
       const ajouter = creer('button', 'Ajouter des exercices');
@@ -6089,12 +6682,16 @@ function verdictCourt({ verdict, objectif, fait, r }) {
 }
 /* Phrase affichée après une séance notée : ce qui change la fois suivante */
 function resumeSuite(seance) {
-  const plan = planActif();
+  const plan = planActif(), prochain = ajouterJours(lundiDe(dateLocale()), 7);
+  if (typesCouverts(dateLocale()).has(seance.type)) {
+    const x = lundiDe(seance.date) === lundiDe(dateLocale()) && prevuesSemaine(prochain, plan).find((y) => y.objectif && memeSeance(seance, y));
+    return x ? `Semaine prochaine : ${texteCourse(x.fixe)}` : '';
+  }
   const s = plan && lireProgramme(plan.texte).seances.find((x) => x.type === seance.type && x.nom.toLowerCase() === seance.nom.toLowerCase());
   if (!s) return '';
-  if (s.type === 'course') {
+  if (estSortie(s)) {
     const passage = suivreCourse(plan, s).passages.at(-1);
-    const { objectif } = semaineCourse(plan, s, ajouterJours(lundiDe(dateLocale()), 7));
+    const { objectif } = semaineCourse(plan, s, prochain);
     return passage && passage.id === seance.id && lundiDe(seance.date) === lundiDe(dateLocale()) ? `Semaine prochaine : ${texteCourse(objectif)}` : '';
   }
   const notes = s.exercices.map((x) => ({ x, r: reglageExercice(x), v: suivreExercice(plan, s, x).passages.find((v) => v.id === seance.id) })).filter(({ v }) => v);
@@ -6144,9 +6741,9 @@ function afficherCycle(plan, seances, lundis) {
     }
     return bloc;
   });
-  const courses = seances.filter((s) => s.type === 'course');
+  const couverts = typesCouverts(reference), courses = seances.filter((s) => estSortie(s) && !couverts.has(s.type));
   if (courses.length) {
-    const bloc = creer('section', '', creerTete('Courses'), ...tableauxCycle(plan, lundis, courses.map((s) => ({ nom: s.nom, lire: (lundi) => {
+    const bloc = creer('section', '', creerTete(courses.some((s) => s.type === 'rando') ? 'Sorties' : 'Courses'), ...tableauxCycle(plan, lundis, courses.map((s) => ({ nom: s.nom, lire: (lundi) => {
       const w = semaineCourse(plan, s, lundi), o = w.etat === 'fait' ? w.fait : w.objectif;
       return w.etat === 'manque' ? null : [`${w.etat === 'fait' ? '✓ ' : ''}${nombre(o.km, 1)} km`, o.dplus ? `${nombre(o.dplus)} m D+` : '', w.etat === 'fait'];
     } }))));
@@ -6184,7 +6781,12 @@ function afficherPlan() {
   $('plan-apres').disabled = joursEntre(courante, planLundi) >= plan.semaines * 7;
   const blocs = prevuesSemaine(planLundi, plan).filter((s) => s.type !== 'repos').map((s) => { /* changements du jour compris */
     let faite = false, contenu;
-    if (s.type === 'course') {
+    if (s.objectif && estSortie(s)) {
+      const note = etat.seances.filter((y) => memeSeance(y, s) && lundiDe(y.date) === planLundi).at(-1), prevu = coursePrevue(s, planLundi).objectif;
+      faite = Boolean(note);
+      contenu = faite ? creerTableau(['Prévu', 'Fait'], [[texteCourse(prevu), enDeux(texteCourse({ km: note.course.distanceKm, dplus: note.course.deniveleM }), chrono(note.dureeMin * 60))]], 'fait course')
+        : planLundi < courante ? creer('p', 'Non faite, plan ajusté.') : creerListe([{ nom: texteCourse(prevu), droite: '', detail: '' }]);
+    } else if (estSortie(s)) {
       const suivie = semaineCourse(plan, s, planLundi), w = suivie.etat === 'prevu' ? coursePrevue(s, planLundi) : suivie;
       faite = w.etat === 'fait';
       contenu = faite ? creerTableau(['Prévu', 'Fait', 'Ensuite'], [[w.avant ? texteCourse(w.avant) : '–', enDeux(texteCourse(w.fait), chrono(w.fait.dureeMin * 60)), verdictCourt(w)]], 'fait course')
@@ -6313,6 +6915,7 @@ $('form-exercice').addEventListener('submit', (evt) => {
 
 /* ===== DEBUT MODULE : VUE COURSE ===== */
 let courseOuverte = null;
+let typeSortie = 'course'; /* course ou rando */
 let courseTentee = false; /* après un refus, les messages suivent la correction en direct */
 
 /* Trois champs -> { dureeMin, erreur }. 75 minutes sans heure est accepté. */
@@ -6335,8 +6938,8 @@ function validerCourse() {
     date: erreurDateSeance(date), nom: erreurNomSeance($('course-nom').value.trim()), distance: erreurNombre('distanceKm', distanceKm),
     denivele: deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM), duree: erreur
   };
-  if (!erreurs.distance && !erreurs.denivele && !erreurs.duree) Object.assign(erreurs, erreursCourse({ distanceKm, deniveleM, dureeMin }));
-  const seance = { id: courseOuverte ? courseOuverte.id : nouvelId(), date, type: 'course', nom: majuscule($('course-nom').value.trim()), dureeMin, met: null, course: { distanceKm, deniveleM } };
+  if (!erreurs.distance && !erreurs.denivele && !erreurs.duree) Object.assign(erreurs, erreursCourse({ distanceKm, deniveleM, dureeMin, type: typeSortie }));
+  const seance = { id: courseOuverte ? courseOuverte.id : nouvelId(), date, type: typeSortie, nom: majuscule($('course-nom').value.trim()), dureeMin, met: null, course: { distanceKm, deniveleM } };
   /* Un MET venu d'un fichier reste valable tant que la distance, la durée et le dénivelé ne changent pas. */
   if (courseOuverte && courseOuverte.met !== null && Math.abs(courseOuverte.dureeMin - dureeMin) < 0.01
     && courseOuverte.course.distanceKm === distanceKm && courseOuverte.course.deniveleM === deniveleM) seance.met = courseOuverte.met;
@@ -6350,8 +6953,8 @@ function actualiserCourse() {
   if (courseTentee) montrerErreursCourse(erreurs);
   const { poidsKg } = poidsAu(erreurs.date ? dateLocale() : seance.date);
   afficherBilan('course-bilan', [
-    ['Allure', pret ? `${chrono(seance.dureeMin * 60 / distanceKm)} /km` : '–'],
-    ['Dépense', pret ? `≈ ${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret && kmh < MET_COURSE[0].kmh ? 'moins si tu as marché' : '']
+    typeSortie === 'rando' ? ['Vitesse', pret ? `${nombre(kmh, 1)} km/h` : '–'] : ['Allure', pret ? `${chrono(seance.dureeMin * 60 / distanceKm)} /km` : '–'],
+    ['Dépense', pret ? `≈ ${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret && typeSortie === 'course' && kmh < MET_COURSE[0].kmh ? 'moins si tu as marché' : '']
   ]);
 }
 function montrerErreursCourse(erreurs) {
@@ -6359,12 +6962,13 @@ function montrerErreursCourse(erreurs) {
   ecrire('err-course-duree', erreurs.duree || '');
   for (const c of ['h', 'm', 's']) { if (erreurs.duree) $('course-' + c).setAttribute('aria-invalid', 'true'); else $('course-' + c).removeAttribute('aria-invalid'); }
 }
-function ouvrirCourse(seance = null, prevue = null, date = dateLocale()) {
+function ouvrirCourse(seance = null, prevue = null, date = dateLocale(), type = 'course') {
   courseOuverte = seance;
+  typeSortie = (seance || prevue || { type }).type;
   courseTentee = false;
-  ecrire('course-titre', seance ? 'Modifier la course' : prevue ? prevue.nom : 'Course');
+  ecrire('course-titre', seance ? `Modifier ${SORTIES[typeSortie].titre}` : prevue ? prevue.nom : SORTIES[typeSortie].nom);
   ecrire('course-valider', seance ? 'Enregistrer' : 'Valider la séance');
-  proposerNoms('course');
+  proposerNoms(typeSortie);
   $('course-supprimer').hidden = !seance;
   $('course-date').value = seance ? seance.date : date;
   $('course-date').max = dateLocale();
@@ -6395,7 +6999,7 @@ $('form-course').addEventListener('submit', (evt) => {
   if (!valide) { $('course-' + ({ duree: 'm' }[Object.keys(erreurs).find((c) => erreurs[c])] || Object.keys(erreurs).find((c) => erreurs[c]))).focus(); return; }
   const nouvelle = !courseOuverte;
   $('fen-course').close();
-  if (!enregistrerSeance(seance, nouvelle ? `Course enregistrée : ${nombre(kcalSeance(seance))} kcal` : 'Course modifiée')) return;
+  if (!enregistrerSeance(seance, `${SORTIES[seance.type].nom} ${nouvelle ? `enregistrée : ${nombre(kcalSeance(seance))} kcal` : 'modifiée'}`)) return;
   const suite = resumeSuite(seance);
   if (suite) completerAnnonce(suite);
 });
@@ -6408,7 +7012,7 @@ let prevueReglee = null; /* { date, x (séance modifiée, ou null), exercices: [
 const typePrevue = () => $('form-seance').elements['seance-type'].value;
 
 /* Séance du programme dont vient celle que l'on modifie, même renommée ou déplacée */
-const origineReglee = () => { const { x } = prevueReglee; return !x ? null : x.id ? x.suit : cleSeance(x); };
+const origineReglee = () => { const { x } = prevueReglee; return !x ? null : x.id ? x.suit : cleModele(x); };
 /* La séance telle qu'elle serait sans réglage du jour : elle donne les objectifs affichés en gris. */
 function prevueSansReglage(exercices = prevueReglee.exercices) {
   const date = dateValide($('seance-date').value) ? $('seance-date').value : prevueReglee.date;
@@ -6476,7 +7080,7 @@ function griserObjectifs() {
 }
 /* Nom, date ou type changés : les objectifs en gris suivent. */
 function actualiserPrevue() {
-  const course = typePrevue() === 'course';
+  const course = typePrevue() !== 'muscu';
   $('seance-muscu').hidden = course;
   $('seance-course').hidden = !course;
   if (course) {
@@ -6489,9 +7093,9 @@ function actualiserPrevue() {
 const champsExercice = (x) => ({ nom: x.nom, series: '', reps: '', charge: '', ...(x.fixe ? { fixe: x.fixe, ...resumerSeries(x.fixe) } : {}) });
 function preparerSeance({ date, x = null }) {
   prevueReglee = { date, x, exercices: x ? x.exercices.map(champsExercice) : [], tentee: false };
-  const plan = planActif(), duProgramme = Boolean(x && (!x.id || x.remplace));
+  const plan = planActif(), duPlan = Boolean(x && x.objectif), duProgramme = Boolean(x && (!x.id || x.remplace)) && !duPlan;
   ecrire('seance-titre', x ? 'Modifier la séance' : 'Ajouter une séance');
-  ecrire('seance-portee', duProgramme ? 'Ce jour seulement' : '');
+  ecrire('seance-portee', duProgramme || (duPlan && !x.ajoutee) ? 'Ce jour seulement' : '');
   $('seance-type').hidden = Boolean(x);
   for (const c of $('seance-type').querySelectorAll('input')) c.checked = c.value === (x ? x.type : 'muscu');
   $('seance-nom').value = x ? x.nom : '';
@@ -6518,11 +7122,11 @@ function preparerSeance({ date, x = null }) {
 function lirePrevue() {
   const nom = majuscule($('seance-nom').value.trim()), date = $('seance-date').value, type = typePrevue(), repeter = !prevueReglee.x && $('seance-repeter').checked;
   const erreurs = { nom: erreurNomSeance(nom), exercices: [] };
-  erreurs.date = !dateValide(date) ? 'Cette date est incomplète.' : joursEntre(dateLocale(), date) > SEMAINES_CYCLE * 7 ? `Choisis une date dans les ${SEMAINES_CYCLE} prochaines semaines.` : '';
+  erreurs.date = !dateValide(date) ? 'Cette date est incomplète.' : date > limiteSeances() ? (joursEntre(dateLocale(), limiteSeances()) > SEMAINES_CYCLE * 7 ? `Choisis une date avant le ${dateLisible(limiteSeances())}.` : `Choisis une date dans les ${SEMAINES_CYCLE} prochaines semaines.`) : '';
   const { x } = prevueReglee, suit = origineReglee(), seance = { id: x && x.id ? x.id : nouvelId(), nom, type, ...(suit ? { suit } : {}) };
   const elle = (y) => x && date === prevueReglee.date && (x.id ? y.id === x.id : !y.id && memeSeance(x, y));
   if (!erreurs.nom && !erreurs.date && prevuesDu(date).some((y) => memeSeance(y, seance) && !elle(y))) erreurs.nom = 'Une séance du même nom est déjà prévue ce jour-là.';
-  if (type === 'course') {
+  if (type !== 'muscu') {
     const distanceKm = lireNombre($('seance-distance').value), deniveleM = lireNombre($('seance-denivele').value);
     erreurs.distance = distanceKm !== null ? erreurNombre('distanceKm', distanceKm) : deniveleM !== null ? 'Note aussi la distance.' : '';
     erreurs.denivele = deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM);
@@ -6537,7 +7141,12 @@ function lirePrevue() {
   if (repeter && !erreurs.nom) {
     erreurs.nom = erreurNomProgramme({ jour: 0, nom });
     const lue = erreurs.nom || erreurs.distance ? null : lireProgramme(texteChaqueSemaine(seance, 0)).seances[0];
-    if (lue && lue.type !== type) erreurs[type === 'course' ? 'distance' : 'tout'] = type === 'course' ? 'Note la distance de départ.' : 'Ajoute au moins un exercice pour la répéter chaque semaine.';
+    if (lue && lue.type !== type) {
+      if (type === 'muscu') erreurs.tout = 'Ajoute au moins un exercice pour la répéter chaque semaine.';
+      else if (type === 'rando') erreurs.nom = 'Chaque semaine, le nom doit contenir « randonnée », « marche » ou « trek ».';
+      else if (lue.type === 'rando') erreurs.nom = 'Ce nom désigne une randonnée : change de type ou de nom.';
+      else erreurs.distance = 'Note la distance de départ.';
+    }
   }
   return { seance, date, repeter, erreurs, valide: !erreurs.nom && !erreurs.date && !erreurs.distance && !erreurs.denivele && !erreurs.tout && !erreurs.exercices.some(Boolean) };
 }
@@ -6582,10 +7191,12 @@ $('form-seance').addEventListener('submit', (evt) => {
   prevueReglee.touchee = false;
   $('fen-seance').close();
   const deplacee = Boolean(x) && date !== avant;
-  const pareille = x && !deplacee && seance.nom === x.nom && !seance.distanceKm && !(seance.exercices || []).some((e) => e.series)
+  const memeSortie = !seance.distanceKm || Boolean(x && !x.id && x.fixe && seance.distanceKm === x.fixe.km && (seance.deniveleM || 0) === (x.fixe.dplus || 0));
+  const pareille = x && !deplacee && seance.nom === x.nom && memeSortie && !(seance.exercices || []).some((e) => e.series)
     && (seance.exercices || []).map((e) => e.nom).join('|') === x.exercices.map((e) => e.nom).join('|');
   if (pareille && !x.id) return; /* rien de changé : la séance reste celle du programme */
-  if (x && !deplacee && (x.remplace || !x.id)) seance.remplace = x.remplace || cleSeance(x);
+  if (x && !deplacee && (x.remplace || !x.id)) seance.remplace = x.remplace || cleModele(x);
+  if (deplacee && x.objectif && x.note) seance.note = x.note; /* le plan décrit ce jour-là une autre séance */
   let { jours } = etat;
   const rang = x && x.id && !deplacee ? jours[avant].avec.findIndex((s) => s.id === x.id) : -1;
   if (x) jours = sansPrevue(jours, x, avant);
@@ -6622,7 +7233,7 @@ $('jour-retablir').addEventListener('click', () => changerListe('jours', poserJo
 let aRetirer = null; /* { x, date } */
 function retirerPrevue(x, date) {
   aRetirer = { x, date };
-  if (x.ajoutee && x.id) { changerListe('jours', sansPrevue(etat.jours, x, date), 'Séance supprimée'); return; }
+  if ((x.ajoutee && x.id) || x.objectif) { changerListe('jours', sansPrevue(etat.jours, x, date), 'Séance supprimée'); return; }
   ecrire('retirer-titre', `Supprimer ${x.nom}`);
   ecrire('retirer-jour', `Seulement ${dateEntiere(date).toLowerCase()}`);
   ouvrirFenetre('fen-retirer');
@@ -6642,9 +7253,410 @@ $('retirer-semaines').addEventListener('click', () => {
 });
 /* ===== FIN MODULE : VUE SEANCE DU JOUR ===== */
 
+/* ===== DEBUT MODULE : VUE OBJECTIFS ===== */
+let objectifRegle = null; /* { o : objectif modifié ou null, tentee } */
+let suiviOuvert = null;   /* id de l'objectif affiché */
+const DISTANCES_OBJECTIF = [[5, '5 km'], [10, '10 km'], [21.0975, 'Semi'], [42.195, 'Marathon']];
+const AUTRES_FORCE = ['Développé militaire', 'Rowing barre', 'Développé incliné barre', 'Hip thrust', 'Presse à cuisses', 'Soulevé de terre roumain'];
+const GENRES_SEMAINE = { charge: '', legere: 'Légère', affutage: 'Affûtage' };
+const CONSEIL_SANTE = "Douleur dans la poitrine, palpitations ou malaise à l'effort : arrête et consulte.";
+const typeObjectif = () => $('form-plan-objectif').elements['objectif-type'].value;
+const trierObjectifs = (liste) => [...liste].sort((a, b) => a.date.localeCompare(b.date));
+/* Temps estimé : à la minute au-delà d'une heure, à 5 secondes près en dessous */
+const tempsEstime = (min) => (min >= 60 ? heures(min) : chrono(Math.round(min * 12) * 5));
+const tempsVise = (min) => (min >= 60 && Math.round(min * 60) % 60 === 0 ? heures(min) : chrono(min * 60));
+/* Charge possible pour ce nombre de répétitions, d'après un maximum */
+const chargePour = (max, reps) => (reps === 1 ? max : max / (1 + reps / 30));
+function compteARebours(date) {
+  const j = joursEntre(dateLocale(), date);
+  return j === 0 ? "Aujourd'hui" : j === 1 ? 'Demain' : j > 0 ? `J−${j}` : `Il y a ${compter(-j, 'jour', 'jours')}`;
+}
+function nomObjectif(o) {
+  if (o.type === 'muscu') return `${o.exercice} ${nombre(o.chargeKg, 2)} kg${o.reps > 1 ? ` × ${o.reps}` : ''}`.slice(0, 60);
+  const connue = DISTANCES_OBJECTIF.find(([km]) => km === o.distanceKm);
+  if (o.type === 'rando') return `Randonnée ${nombre(o.distanceKm, 1)} km`;
+  return (o.deniveleM || 0) / o.distanceKm >= 20 ? `Trail ${nombre(o.distanceKm, 1)} km` : connue ? connue[1] : `Course ${nombre(o.distanceKm, 1)} km`;
+}
+/* Résultat de « faire » comme si cet objectif, et le programme qui va avec, étaient enregistrés */
+function essayerObjectif(o, programme, faire) {
+  const { objectifs: avant, programme: ancien } = etat;
+  etat.objectifs = trierObjectifs([...avant.filter((x) => x.id !== o.id), o]);
+  if (programme) etat.programme = programme;
+  try { return faire(); } finally { etat.objectifs = avant; etat.programme = ancien; }
+}
+const planAvec = (o) => essayerObjectif(o, null, () => plansObjectifs().plans.get(o.id));
+
+/* ---------- Force : exercice, niveau de départ, place dans le programme ---------- */
+const chargeable = (nom) => { const f = ficheExacte(nom); return !enSecondes(nom) && !(f && f.materiel === 'Poids du corps'); };
+/* [{ s, x }] : où l'exercice est déjà prévu, avec une charge */
+const placesExercice = (nom) => { const plan = planActif(); return !plan ? [] : lireProgramme(plan.texte).seances.flatMap((s) => s.exercices.filter((x) => memeExercice(x.nom, nom) && x.chargeKg !== 0).map((x) => ({ s, x }))); };
+/* Maximum connu : suivi, puis séances notées, puis charge écrite dans le programme. null si rien. */
+function departForce(nom) {
+  const max = maxActuel(nom);
+  if (max !== null) return max;
+  const declares = placesExercice(nom).filter(({ x }) => x.chargeKg).map(({ x }) => unRM(x.chargeKg, Math.min(REPS_1RM_FIABLE, x.repsMin ?? x.reps ?? REPS_SUPPOSEES)));
+  return declares.length ? Math.max(...declares) : null;
+}
+function exercicesForce() {
+  const plan = planActif(), noms = [...GRANDS_EXERCICES, ...(plan ? lireProgramme(plan.texte).seances.flatMap((s) => s.exercices.filter((x) => x.chargeKg !== 0).map((x) => x.nom)) : []), ...AUTRES_FORCE.filter(ficheExacte)];
+  return noms.filter((n, i) => chargeable(n) && noms.findIndex((x) => memeExercice(x, n)) === i);
+}
+/* Programme où l'exercice suit le cycle de force, en partant du maximum connu. « place » : « ligne n » d'une séance, ou « jour n » pour une séance à créer. */
+function programmeForce(o, place, serie) {
+  const plan = planActif(), lignes = plan ? plan.texte.split(/\r?\n/) : [], places = placesExercice(o.exercice), aRegler = places.filter(({ x }) => !reglageExercice(x).cycle);
+  if (places.length && !aRegler.length) return { programme: null, erreur: '' };
+  if (places.length) {
+    for (const { x } of aRegler) { const r = reglageExercice(x), reps = Math.min(REPS_1RM_FIABLE, r.min); lignes[x.ligne] = ecrireExercice({ nom: x.nom, series: r.series, min: reps, max: reps, chargeKg: x.chargeKg, pasKg: BAS_DU_CORPS.test(sansAccents(x.nom)) ? 5 : 2.5, methode: 'cycle', note: x.note }); }
+  } else {
+    const reps = serie ? serie.reps : REPS_SUPPOSEES, chargeKg = serie ? serie.chargeKg : arrondir(Math.round(chargePour(o.departKg, REPS_SUPPOSEES) * 2) / 2);
+    const ligne = ecrireExercice({ nom: o.exercice, series: SERIES_CYCLE, min: reps, max: reps, chargeKg, pasKg: BAS_DU_CORPS.test(sansAccents(o.exercice)) ? 5 : 2.5, methode: estGrand(o.exercice) ? null : 'cycle', note: '' });
+    const [genre, n] = place.split(' ');
+    if (genre === 'ligne') {
+      const s = lireProgramme(plan.texte).seances.find((x) => x.ligne === Number(n));
+      lignes.splice(Math.max(s.ligne, ...s.exercices.map((x) => x.ligne)) + 1, 0, ligne);
+    } else {
+      const pris = new Set(plan ? lireProgramme(plan.texte).seances.map((s) => s.nom.toLowerCase()) : []);
+      let nom = 'Force';
+      for (let i = 2; pris.has(nom.toLowerCase()); i++) nom = `Force ${i}`;
+      lignes.push('', ecrireSeance({ jour: Number(n), nom }), ligne);
+    }
+  }
+  const texte = lignes.join('\n').trim(), { seances, erreurs } = lireProgramme(texte);
+  if (erreurs.length || texte.length > 20000) return { programme: null, erreur: erreurs[0] || 'Le programme est trop long.' };
+  const programme = programmeAvec(texte), references = { ...programme.references }, bases = { ...programme.bases };
+  for (const s of seances) for (const x of s.exercices) {
+    if (!memeExercice(x.nom, o.exercice) || x.chargeKg === 0) continue;
+    const cle = cleSuivi(s.nom, x.nom);
+    references[cle] = { depart: departCycle(x, reglageExercice(x)), max: o.departKg };
+    bases[cle] = baseDuJour(s.nom, 'muscu');
+  }
+  return { programme: { ...programme, references, bases }, erreur: '' };
+}
+
+/* ---------- Saisie ---------- */
+/* Saisie -> { o, serie, erreurs, valide } */
+function lireObjectif() {
+  const type = typeObjectif(), { o: avant } = objectifRegle, date = $('objectif-date').value, erreurs = {};
+  const lire = (champ, cle, defaut) => { const v = lireNombre($('objectif-' + champ).value); if (v === null && defaut !== undefined) return defaut; erreurs[champ] = erreurNombre(cle, v); return v; };
+  erreurs.date = !dateValide(date) ? 'Choisis une date.' : date <= dateLocale() ? 'Choisis une date à venir.' : joursEntre(dateLocale(), date) > SEMAINES_OBJECTIF_MAX * 7 ? 'Choisis une date dans les 2 ans.' : '';
+  let o = { id: avant ? avant.id : objectifRegle.id, type, date, debut: avant ? avant.debut : dateLocale() }, serie = null;
+  if (type === 'muscu') {
+    const exercice = $('objectif-exercice').value, chargeKg = lire('charge', 'chargeVisee'), reps = lire('reps', 'reps', 1), connu = departForce(exercice);
+    if (!erreurs.reps && reps > REPS_1RM_FIABLE) erreurs.reps = `${REPS_1RM_FIABLE} au plus : au-delà, l'estimation n'est plus fiable.`;
+    let departKg = avant && memeExercice(avant.exercice, exercice) ? avant.departKg : connu;
+    if (departKg === null) {
+      serie = { chargeKg: lireNombre($('objectif-serie-charge').value), reps: lireNombre($('objectif-serie-reps').value) };
+      erreurs.serie = erreurNombre('chargeVisee', serie.chargeKg) || erreurNombre('reps', serie.reps) || (serie.reps > REPS_1RM_FIABLE ? `Une série de ${REPS_1RM_FIABLE} répétitions au plus.` : '');
+      if (!erreurs.serie) departKg = unRM(serie.chargeKg, serie.reps);
+    }
+    o = { ...o, exercice, chargeKg, reps, departKg: departKg === null ? null : arrondir(departKg) };
+  } else {
+    const choix = type === 'course' ? $('objectif-distance').value : '', distanceKm = choix ? Number(choix) : lire('km', 'objectifKm'), deniveleM = lire('denivele', 'deniveleM', null);
+    let tempsMin = null;
+    if (type === 'course' && ['h', 'm', 's'].some((c) => $('objectif-' + c).value.trim())) ({ dureeMin: tempsMin, erreur: erreurs.temps } = lireDuree($('objectif-h').value, $('objectif-m').value, $('objectif-s').value));
+    if (!erreurs.km && !erreurs.denivele && !erreurs.temps) {
+      const pente = erreursCourse({ distanceKm, deniveleM, dureeMin: tempsMin || 60 * distanceKm / RANDO.kmh, type });
+      erreurs.denivele = pente.denivele;
+      if (tempsMin) erreurs.temps = pente.distance;
+    }
+    const jours = [...$('objectif-jours').querySelectorAll('input:checked')].map((c) => Number(c.value));
+    erreurs.jours = jours.length < (type === 'course' ? 2 : 1) ? `Choisis au moins ${type === 'course' ? '2 jours' : 'un jour'}.` : jours.length > 6 ? 'Garde au moins un jour de repos.' : '';
+    o = { ...o, distanceKm, deniveleM: deniveleM || null, tempsMin, jours, depart: { km: lire('semaine', 'kmSemaine', 0), longue: lire('longue', 'kmLongue', 0) } };
+  }
+  const chiffres = !Object.entries(erreurs).some(([c, e]) => e && c !== 'date' && c !== 'jours');
+  o.nom = majuscule($('objectif-nom').value.trim()) || (chiffres ? nomObjectif(o) : '');
+  if (!erreurs.date && etat.objectifs.some((x) => x.id !== o.id && x.type === type && x.date === date && (type !== 'muscu' || memeExercice(x.exercice, o.exercice)))) erreurs.date = 'Un objectif est déjà fixé ce jour-là.';
+  return { o, serie, erreurs, valide: !Object.values(erreurs).some(Boolean) };
+}
+function montrerErreursObjectif(erreurs) {
+  for (const c of ['charge', 'reps', 'km', 'denivele', 'date', 'semaine', 'longue']) signalerErreur('objectif-' + c, erreurs[c] || '');
+  for (const c of ['serie', 'temps', 'jours']) ecrire('err-objectif-' + c, erreurs[c] || '');
+}
+/* Champs visibles selon le type et les choix */
+function disposerObjectif() {
+  const type = typeObjectif(), exercice = $('objectif-exercice').value;
+  for (const c of $('form-plan-objectif').querySelectorAll('[data-objectif]')) c.hidden = !c.dataset.objectif.split(' ').includes(type);
+  $('bloc-objectif-distance').hidden = type === 'rando';
+  $('bloc-objectif-km').hidden = type === 'course' && $('objectif-distance').value !== '';
+  const { o } = objectifRegle, garde = o && o.type === 'muscu' && memeExercice(o.exercice, exercice);
+  $('bloc-objectif-serie').hidden = type !== 'muscu' || garde || departForce(exercice) !== null;
+  $('bloc-objectif-place').hidden = type !== 'muscu' || placesExercice(exercice).length > 0;
+}
+let minuterieObjectif;
+function actualiserObjectif() {
+  disposerObjectif();
+  const { o, serie, erreurs, valide } = lireObjectif();
+  if (objectifRegle.tentee) { montrerErreursObjectif(erreurs); if (valide) ecrire('err-objectif', ''); }
+  $('objectif-nom').placeholder = o.nom;
+  clearTimeout(minuterieObjectif);
+  $('objectif-avis').hidden = $('objectif-apercu').hidden = !valide;
+  if (valide) minuterieObjectif = setTimeout(() => { if ($('fen-objectif').open) apercevoirObjectif(o, serie); }, 250);
+}
+function apercevoirObjectif(o, serie) {
+  const programme = o.type === 'muscu' ? programmeForce(o, $('objectif-place').value, serie).programme : null, changerDate = (date) => { $('objectif-date').value = date; actualiserObjectif(); };
+  essayerObjectif(o, programme, () => {
+    const plan = plansObjectifs().plans.get(o.id), tableau = plan ? tableauSemaines(o, plan) : tableauForce(o);
+    $('objectif-avis').replaceChildren(...creerAvis(o, evaluerObjectif(o, plan), changerDate));
+    $('objectif-apercu').firstElementChild.textContent = insecable(`Voir les ${compter(tableau.tBodies[0].rows.length, 'semaine', 'semaines')}`);
+    $('objectif-apercu').lastElementChild.replaceChildren(tableau);
+  });
+}
+/* Verdict, prévision et date réaliste */
+function creerAvis(o, bilan, changerDate) {
+  const { verdict, raisons, prevu, actuel } = bilan, lignes = [creer('strong', VERDICTS[verdict])];
+  if (o.type === 'muscu') lignes.push(creer('p', `Aujourd'hui ≈ ${nombre(chargePour(actuel, o.reps), 1)} kg${o.reps > 1 ? ` × ${o.reps}` : ''}, le jour J ≈ ${nombre(chargePour(prevu, o.reps), 1)} kg.`));
+  else if (o.type === 'rando') lignes.push(creer('p', `Marche ≈ ${heures(prevu)}, sans les pauses.`));
+  else if (prevu !== null) lignes.push(creer('p', `Aujourd'hui ≈ ${tempsEstime(actuel)}, le jour J ≈ ${tempsEstime(prevu)}${o.tempsMin ? `, pour ${tempsVise(o.tempsMin)} visé` : ''}.`));
+  lignes.push(...raisons.map((r) => creer('p', r)));
+  if (verdict !== 'realiste') {
+    const date = dateRealiste(o);
+    lignes.push(date ? creerBouton(insecable(`Viser le ${dateLisible(date)}`), () => changerDate(date), 'bouton second petit') : creer('p', 'Aucune date réaliste sous 2 ans : vise une étape plus proche.'));
+  }
+  return lignes;
+}
+/* Une ligne par semaine. Les semaines passées montrent les kilomètres faits. */
+function tableauSemaines(o, { semaines }) {
+  const courante = lundiDe(dateLocale());
+  const t = creerTableau(['Sem.', 'Longue', 'Total', ''], semaines.map((w, i) => {
+    const jourJ = w.seances.find((x) => x.jourJ), longue = w.seances.find((x) => !x.jourJ && ['Sortie longue', 'Randonnée'].includes(x.nom));
+    const debut = enDeux(creer('strong', String(i + 1)), jourMois(w.lundi).replace(/ \d{4}$/, ''));
+    if (w.lundi < courante) {
+      const faites = etat.seances.filter((s) => s.type === o.type && lundiDe(s.date) === w.lundi).map((s) => s.course.distanceKm), km = faites.reduce((a, b) => a + b, 0);
+      const total = creer('div', faites.length ? `✓ ${nombre(km, 1)} km` : 'Rien');
+      if (faites.length) total.className = 'fait';
+      return [debut, faites.length ? `${nombre(Math.max(...faites), 1)} km` : '–', total, `sur ${nombre(w.km, 1)}`];
+    }
+    return [debut, longue ? enDeux(`${nombre(longue.fixe.km, 1)} km`, longue.fixe.dplus ? `${nombre(longue.fixe.dplus)} m D+` : '') : '–', `${nombre(w.km, 1)} km`, jourJ ? 'Jour J' : GENRES_SEMAINE[w.genre] || w.qualite];
+  }), 'semaines');
+  semaines.forEach((w, i) => { if (w.lundi === courante) t.tBodies[0].rows[i].className = 'actuelle'; });
+  return t;
+}
+function tableauForce(o) {
+  const f = suiviForce(o.exercice), courante = lundiDe(dateLocale());
+  const lundis = [];
+  for (let l = courante; l <= lundiDe(o.date); l = ajouterJours(l, 7)) lundis.push(l);
+  const t = creerTableau(['Sem.', 'Séries', 'Charge', 'Max'], lundis.map((lundi) => {
+    const debut = enDeux(creer('strong', jourMois(lundi).replace(/ \d{4}$/, '')), semaineDuPlan(f.plan, lundi).allegee ? 'Décharge' : '');
+    const test = lundi === lundiDe(o.date) && seanceTest(o).exercices[0].fixe.at(-1);
+    if (test) return [debut, `Test : ${test.reps}`, `${nombre(test.chargeKg, 2)} kg`, `${nombre(maxPrevu(o.exercice, o.date))} kg`];
+    const w = semaineExercice(f.plan, f.s, f.x, lundi), m = morceauxSeries(w.etat === 'fait' ? w.fait : w.objectif);
+    return [debut, `${w.etat === 'fait' ? '✓ ' : ''}${m.series}`, m.charge, `${nombre(maxCycle(f.plan, f.suivi, lundi))} kg`];
+  }), 'semaines');
+  t.tBodies[0].rows[0].className = 'actuelle';
+  return t;
+}
+
+function ouvrirObjectif(o = null, type = o ? o.type : 'course') {
+  objectifRegle = { o, id: o ? o.id : nouvelId(), tentee: false };
+  const aujourdhui = dateLocale(), sortie = o && o.type !== 'muscu' ? o : null, plan = planActif();
+  ecrire('objectif-titre', o ? "Modifier l'objectif" : 'Nouvel objectif');
+  ecrire('objectif-valider', o ? 'Enregistrer' : 'Créer mon plan');
+  $('objectif-type').hidden = Boolean(o);
+  for (const c of $('objectif-type').querySelectorAll('input')) c.checked = c.value === type;
+  const options = (id, valeurs, choisie) => { $(id).replaceChildren(...valeurs.map(([v, nom]) => { const x = creer('option', nom); x.value = v; return x; })); if (choisie !== undefined) $(id).value = choisie; };
+  const noms = exercicesForce();
+  if (o && o.type === 'muscu' && !noms.includes(o.exercice)) noms.unshift(o.exercice);
+  options('objectif-exercice', noms.map((n) => [n, n]), o && o.type === 'muscu' ? o.exercice : noms[0]);
+  options('objectif-place', [...(plan ? lireProgramme(plan.texte).seances.filter((s) => s.type === 'muscu').map((s) => [`ligne ${s.ligne}`, `${majuscule(JOURS_SEMAINE[s.jour])} : ${s.nom}`]) : []), ...JOURS_SEMAINE.map((j, i) => [`jour ${i}`, `Nouvelle séance le ${j}`])]);
+  $('objectif-charge').value = o && o.type === 'muscu' ? enSaisie(o.chargeKg) : '';
+  $('objectif-reps').value = o && o.type === 'muscu' ? o.reps : 1;
+  $('objectif-serie-charge').value = $('objectif-serie-reps').value = '';
+  const connue = sortie && DISTANCES_OBJECTIF.some(([km]) => km === sortie.distanceKm);
+  options('objectif-distance', [...DISTANCES_OBJECTIF, ['', 'Autre']], sortie && !connue ? '' : sortie ? String(sortie.distanceKm) : '10');
+  $('objectif-km').value = sortie && (!connue || sortie.type === 'rando') ? enSaisie(sortie.distanceKm) : '';
+  $('objectif-denivele').value = sortie && sortie.deniveleM ? enSaisie(sortie.deniveleM) : '';
+  const s = sortie && sortie.tempsMin ? Math.round(sortie.tempsMin * 60) : null;
+  $('objectif-h').value = s ? Math.floor(s / 3600) || '' : '';
+  $('objectif-m').value = s ? Math.floor(s / 60) % 60 : '';
+  $('objectif-s').value = s ? s % 60 || '' : '';
+  $('objectif-date').value = o ? o.date : '';
+  $('objectif-date').min = ajouterJours(aujourdhui, 1);
+  $('objectif-date').max = ajouterJours(aujourdhui, SEMAINES_OBJECTIF_MAX * 7);
+  $('objectif-nom').value = o && o.nom !== nomObjectif(o) ? o.nom : '';
+  preremplirSorties(sortie);
+  const profil = profilAu(aujourdhui), age = ageAu(profil, aujourdhui);
+  ecrire('objectif-sante', `${CONSEIL_SANTE}${age >= (profil.sexe === 'homme' ? 35 : 45) ? ' À ton âge, un bilan médical est conseillé avant un entraînement intense.' : ''}`);
+  montrerErreursObjectif({});
+  ecrire('err-objectif', '');
+  $('objectif-apercu').open = false;
+  actualiserObjectif();
+  ouvrirFenetre('fen-objectif');
+}
+/* Jours et niveau proposés : ceux du programme et des séances notées */
+function preremplirSorties(sortie = null) {
+  const type = typeObjectif(), plan = planActif(), aujourdhui = dateLocale();
+  if (type === 'muscu') return;
+  const duProgramme = plan ? [...new Set(lireProgramme(plan.texte).seances.filter((s) => s.type === type).map((s) => s.jour))] : [];
+  const jours = sortie ? sortie.jours : duProgramme.length >= 2 && duProgramme.length <= 6 ? duProgramme : type === 'rando' ? [2, 6] : [1, 3, 6];
+  for (const c of $('objectif-jours').querySelectorAll('input')) c.checked = jours.includes(Number(c.value));
+  const notees = etat.seances.filter((s) => compteVers(type, s) && s.date <= aujourdhui), longues = notees.filter((s) => joursEntre(s.date, aujourdhui) <= FENETRE_SORTIE).map((s) => s.course.distanceKm);
+  const semaine = notees.filter((s) => joursEntre(s.date, aujourdhui) < 28).reduce((t, s) => t + s.course.distanceKm, 0) / 4;
+  const champ = (id, v) => { $(id).value = v ? enSaisie(Math.round(v * 10) / 10) : ''; };
+  champ('objectif-semaine', sortie ? sortie.depart.km : semaine);
+  champ('objectif-longue', sortie ? sortie.depart.longue : Math.max(0, ...longues));
+}
+$('objectif-jours').append(...JOURS_SEMAINE.map((j, i) => { const c = creer('input'); c.type = 'checkbox'; c.value = i; c.setAttribute('aria-label', majuscule(j)); return creer('label', '', c, creer('span', j.charAt(0).toUpperCase())); }));
+$('objectif-type').addEventListener('change', () => preremplirSorties());
+$('form-plan-objectif').addEventListener('input', actualiserObjectif);
+$('form-plan-objectif').addEventListener('change', actualiserObjectif);
+$('form-plan-objectif').addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  objectifRegle.tentee = true;
+  const { o, serie, erreurs, valide } = lireObjectif();
+  montrerErreursObjectif(erreurs);
+  ecrire('err-objectif', valide ? '' : 'Objectif non enregistré : corrige les points en rouge.');
+  if (!valide) {
+    const c = Object.keys(erreurs).find((x) => erreurs[x]);
+    const cible = { serie: 'serie-charge', temps: 'm' }[c] || c;
+    (c === 'jours' ? $('objectif-jours').querySelector('input') : $('objectif-' + cible)).focus();
+    return;
+  }
+  let programme = null;
+  if (o.type === 'muscu') {
+    const force = programmeForce(o, $('objectif-place').value, serie);
+    if (force.erreur) { ecrire('err-objectif', force.erreur); return; }
+    ({ programme } = force);
+  }
+  clearTimeout(minuterieObjectif);
+  $('fen-objectif').close();
+  if (changerListes({ objectifs: trierObjectifs([...etat.objectifs.filter((x) => x.id !== o.id), o]), ...(programme ? { programme } : {}) }, objectifRegle.o ? 'Objectif modifié' : 'Plan créé')) ouvrirSuivi(o.id);
+});
+
+/* ---------- Suivi ---------- */
+/* Trois chiffres : visé, aujourd'hui, prévu */
+function valeursObjectif(o, { actuel, prevu }) {
+  if (o.type === 'muscu') {
+    const kg = (max) => `${nombre(chargePour(max, o.reps), 1)} kg`, reps = o.reps === 1 ? '1 rép.' : `${o.reps} rép.`;
+    return [['Visé', `${nombre(o.chargeKg, 2)} kg`, reps], ["Aujourd'hui", kg(actuel), 'estimé'], ['Prévu', kg(prevu), 'au jour J']];
+  }
+  const distance = ['Distance', `${nombre(o.distanceKm, 1)} km`, o.deniveleM ? `${nombre(o.deniveleM)} m D+` : ''];
+  if (o.type === 'rando') return [distance, ['Marche', `≈ ${heures(prevu)}`, 'sans pause']];
+  const temps = (v) => (v === null ? '?' : `≈ ${tempsEstime(v)}`);
+  return [...(o.tempsMin ? [['Visé', tempsVise(o.tempsMin), `${nombre(o.distanceKm, 1)} km`]] : [distance]), ["Aujourd'hui", temps(actuel), actuel === null ? 'note une course' : 'estimé'], ['Prévu', temps(prevu), 'au jour J']];
+}
+/* { part de 0 à 1, texte } */
+function avancementObjectif(o, { actuel, longue, pic }) {
+  if (o.type !== 'muscu') return { part: Math.min(1, longue / pic), texte: `Plus longue sortie : ${nombre(longue, 1)} km sur ${nombre(pic, 1)} km conseillés.` };
+  const total = maxVise(o) - o.departKg, fait = actuel - o.departKg;
+  return { part: total <= 0 ? 1 : Math.min(1, Math.max(0, fait / total)), texte: `Gagné : ${nombre(Math.max(0, fait), 1)} kg sur ${nombre(Math.max(0, total), 1)} kg.` };
+}
+const resultatObjectif = (o, s) => (o.type === 'muscu' ? texteSeries([s.exercices.filter((e) => memeExercice(e.nom, o.exercice)).flatMap((e) => e.series).reduce((a, b) => (unRM(b.chargeKg, b.reps) > unRM(a.chargeKg, a.reps) ? b : a))]) : detailSeance(s));
+function ouvrirSuivi(id) {
+  suiviOuvert = id;
+  afficherSuivi();
+  ouvrirFenetre('fen-suivi');
+}
+function afficherSuivi() {
+  const o = etat.objectifs.find((x) => x.id === suiviOuvert), aujourdhui = dateLocale();
+  if (!o) { if ($('fen-suivi').open) $('fen-suivi').close(); return; }
+  const plan = plansObjectifs().plans.get(o.id), bilan = evaluerObjectif(o, plan), atteint = reussite(o), passe = o.date < aujourdhui, { part, texte } = avancementObjectif(o, bilan);
+  ecrire('suivi-titre', o.nom);
+  ecrire('suivi-date', `${dateEntiere(o.date)} · ${compteARebours(o.date)}`);
+  afficherBilan('suivi-valeurs', valeursObjectif(o, bilan));
+  $('suivi-avancement').firstElementChild.style.width = `${(atteint ? 1 : part) * 100}%`;
+  ecrire('suivi-semaine', texte);
+  $('suivi-avis').replaceChildren(...(atteint ? [creer('strong', 'Atteint'), creer('p', `${dateEntiere(atteint.date)} : ${resultatObjectif(o, atteint)}.`)]
+    : passe ? [creer('strong', 'Date passée'), creer('p', 'Note ton résultat, ou choisis une nouvelle date.')] : creerAvis(o, bilan, (date) => { ouvrirObjectif(o); $('objectif-date').value = date; actualiserObjectif(); })));
+  const contenu = [];
+  if (o.type === 'muscu') contenu.push(passe ? creer('p', 'Plan terminé.') : suiviForce(o.exercice) ? tableauForce(o) : creer('p', `Ajoute ${o.exercice} à ton programme pour suivre un plan.`));
+  else {
+    const lundi = lundiDe(aujourdhui), jours = Array.from({ length: 7 }, (_, i) => ajouterJours(lundi, i));
+    const seances = jours.flatMap((jour) => journee(jour).filter((c) => c.x && c.x.objectif === o.id).map((c) => ({ jour, c, ...resumerContenu(c, jour) })));
+    if (seances.length) contenu.push(creerListe(seances.map(({ jour, c, nom, etat: situation, detail }) => ({ nom: `${majuscule(JOURS_SEMAINE[joursEntre(lundi, jour)].slice(0, 3))}. ${nom}`, droite: situation || detail, detail: c.genre === 'faite' ? detail : c.x.note, leger: true, faire: () => { $('fen-suivi').close(); allerSeances(jour); } }))));
+    contenu.push(tableauSemaines(o, plan));
+  }
+  $('suivi-plan').replaceChildren(...contenu);
+}
+$('suivi-modifier').addEventListener('click', () => ouvrirObjectif(etat.objectifs.find((o) => o.id === suiviOuvert)));
+/* L'objectif part avec ses séances, y compris celles modifiées ou déplacées. Les séances notées restent. */
+$('suivi-supprimer').addEventListener('click', () => {
+  const cle = clePlan(suiviOuvert), aucune = { sans: [], avec: [] };
+  let { jours } = etat;
+  for (const [date, { sans, avec }] of Object.entries(etat.jours)) jours = poserJour(jours, date, { ...aucune, sans: sans.filter((c) => c !== cle), avec: avec.filter((s) => s.remplace !== cle && s.suit !== cle) });
+  $('fen-suivi').close();
+  changerListes({ objectifs: etat.objectifs.filter((o) => o.id !== suiviOuvert), jours }, 'Objectif supprimé');
+});
+/* ===== FIN MODULE : VUE OBJECTIFS ===== */
+
+/* ===== DEBUT MODULE : VUE ACCUEIL ===== */
+function allerSeances(date) {
+  montrerEcran('seances');
+  allerAuJourSeances(date, vueSeances() === 'mois' ? 'mois' : 'jour');
+}
+/* Première séance prévue après aujourd'hui, sur deux semaines */
+function prochaineSeance() {
+  for (let i = 1; i <= 14; i++) {
+    const date = ajouterJours(dateLocale(), i), c = journee(date).find((x) => ['prevue', 'avenir'].includes(x.genre));
+    if (c) return { date, ...resumerContenu(c, date) };
+  }
+  return null;
+}
+/* Conseil du jour, le plus important d'abord. Vide si rien à signaler. */
+function conseilDuJour(contenus) {
+  const aujourdhui = dateLocale(), dans = (o) => joursEntre(aujourdhui, o.date), proches = etat.objectifs.filter((o) => dans(o) >= 0 && dans(o) <= 3);
+  const aFaire = contenus.filter((c) => ['prevue', 'cours'].includes(c.genre) && c.x), muscu = aFaire.filter((c) => c.x.type === 'muscu'), jambes = muscu.some((c) => c.x.exercices.some((x) => BAS_DU_CORPS.test(sansAccents(x.nom))));
+  const demain = proches.find((o) => dans(o) === 1), sortie = proches.find((o) => o.type !== 'muscu' && dans(o) > 0), force = proches.find((o) => o.type === 'muscu' && dans(o) > 0 && dans(o) <= 2 && muscu.some((c) => c.x.exercices.some((x) => memeExercice(x.nom, o.exercice))));
+  if (demain) return `Demain : ${demain.nom}. Repos, et matériel prêt.`;
+  if (force) return `${force.nom} dans ${dans(force)} jours : laisse cet exercice de côté.`;
+  if (sortie && jambes) return `${sortie.nom} dans ${dans(sortie)} jours : évite les jambes lourdes.`;
+  if (muscu.length && aFaire.some((c) => estSortie(c.x))) return 'Deux séances : espace-les de 3 h si tu peux.';
+  const plan = planActif();
+  return plan && muscu.length && semaineDuPlan(plan, aujourdhui).allegee ? 'Semaine de décharge : garde ces charges légères.' : '';
+}
+function afficherAccueil() {
+  const aujourdhui = dateLocale(), { cible, macros } = bilanCible(aujourdhui), mange = totaliser(lignesDu(aujourdhui)), reste = cible.kcal - mange.kcal, protG = macros.protG - mange.protG;
+  const discret = (texte) => { const p = creer('p', texte); p.className = 'discret'; return p; };
+  ecrire('accueil-titre', `Bonjour${etat.reglages.prenom ? ` ${etat.reglages.prenom}` : ''}`);
+  ecrire('accueil-kcal', nombre(Math.abs(reste)));
+  ecrire('accueil-detail', `${reste >= 0 ? 'à manger' : 'au-dessus de la cible'}${protG >= 1 ? ` · ${nombre(protG)} g de protéines` : ''}`);
+
+  /* Aujourd'hui */
+  const contenus = journee(aujourdhui).filter((c) => c.genre !== 'repos'), conseil = conseilDuJour(contenus), aFaire = contenus.filter((c) => ['cours', 'prevue'].includes(c.genre));
+  const jour = [creerTete("Aujourd'hui", '', creerBouton('Calendrier', () => allerSeances(aujourdhui), 'bouton second petit'))];
+  if (contenus.length) jour.push(creerListe(contenus.map((c) => { const { nom, etat: situation, detail } = resumerContenu(c, aujourdhui); return { nom, droite: situation, detail, leger: true, faire: () => allerSeances(aujourdhui) }; })));
+  else {
+    const suite = prochaineSeance();
+    jour.push(creer('p', suite ? `Repos. Prochaine séance ${dateEntiere(suite.date).toLowerCase()} : ${suite.nom}.` : 'Aucune séance prévue.'));
+  }
+  if (conseil) jour.push(discret(conseil));
+  if (aFaire.length) jour.push(creerBouton(`${aFaire[0].genre === 'cours' ? 'Reprendre' : aFaire[0].x && estSortie(aFaire[0].x) ? 'Noter' : 'Commencer'} ${resumerContenu(aFaire[0], aujourdhui).nom}`, () => lancerSeance(aFaire[0], aujourdhui), 'bouton large'));
+  $('accueil-jour').replaceChildren(...jour);
+
+  /* Objectifs : à venir, ou passés depuis moins de deux semaines */
+  const actifs = etat.objectifs.filter((o) => joursEntre(o.date, aujourdhui) <= 14), anciens = etat.objectifs.filter((o) => !actifs.includes(o));
+  const ligne = (o) => {
+    const atteint = reussite(o), passe = o.date < aujourdhui, bilan = atteint || passe ? null : evaluerObjectif(o, plansObjectifs().plans.get(o.id));
+    const prevision = !bilan ? '' : o.type === 'muscu' ? `prévu ≈ ${nombre(chargePour(bilan.prevu, o.reps), 1)} kg` : o.type === 'course' && bilan.prevu !== null ? `prévu ≈ ${tempsEstime(bilan.prevu)}` : '';
+    return { nom: o.nom, droite: compteARebours(o.date), leger: true, detail: atteint ? `✓ Atteint : ${resultatObjectif(o, atteint)}` : passe ? 'Date passée' : [VERDICTS[bilan.verdict], prevision].filter(Boolean).join(' · '), faire: () => ouvrirSuivi(o.id) };
+  };
+  const objectifs = [creerTete('Objectifs'), ...(actifs.length ? [creerListe(actifs.map(ligne))] : [creer('p', 'Course, charge ou randonnée : fixe une date, le plan se construit.')]), creerBouton('Fixer un objectif', () => ouvrirObjectif(), 'bouton second large')];
+  if (anciens.length) objectifs.push(creer('details', '', creer('summary', `Passés (${anciens.length})`), creerListe([...anciens].reverse().map(ligne))));
+  $('accueil-objectifs').replaceChildren(...objectifs);
+
+  /* Prédictions */
+  const force = predictionsForce(), suivies = force.filter((x) => x.fin), kg = (v) => `${nombre(v)} kg`;
+  const fin = suivies.length ? jourMois(suivies[0].fin.date).replace(/ \d{4}$/, '') : '';
+  $('accueil-force').replaceChildren(creerTete('Force', 'max estimé', creerBouton('Courbes', () => montrerEcran('bilan'), 'bouton second petit')), ...(force.length
+    ? [creerTableau(['Exercice', "Aujourd'hui", ...(suivies.length ? [`Le ${fin}`] : [])], force.map((x) => [x.nom, `≈ ${kg(x.max)}`, ...(suivies.length ? [x.fin ? `≈ ${kg(x.fin.max)}` : '–'] : [])]), 'predictions')]
+    : [creer('p', 'Note une séance de développé couché, squat ou soulevé de terre.')]));
+  const { base, temps } = predictionsCourse(), course = etat.objectifs.find((o) => o.type === 'course' && o.date > aujourdhui), gain = course ? 1 - gainCourse(joursEntre(aujourdhui, course.date) / 7) : null;
+  const cellule = (km, min, precis) => enDeux(`≈ ${tempsEstime(min)}`, km === 42.195 && base.km < KM_AFFUTAGE_LONG && precis ? `${chrono(Math.round(min - 6.5) * 60).slice(0, -3)} à ${chrono(Math.round(min + 10) * 60).slice(0, -3)}` : `${chrono(Math.round(min * 60 / km / 5) * 5)} /km`);
+  $('accueil-courses').replaceChildren(creerTete('Courses', 'temps estimés'), ...(temps.length
+    ? [creerTableau(['Distance', "Aujourd'hui", ...(course ? [`Le ${jourMois(course.date).replace(/ \d{4}$/, '')}`] : [])], temps.map((x) => [x.nom, cellule(x.km, x.temps, true), ...(course ? [cellule(x.km, x.temps * gain, false)] : [])]), 'predictions'),
+      discret(`D'après ${texteCourse({ km: base.seance.course.distanceKm, dplus: base.seance.course.deniveleM })} en ${chrono(base.dureeMin * 60)} le ${jourMois(base.seance.date)}${course ? ', plan suivi jusqu\'au jour J' : ''}`)]
+    : [creer('p', `Note une course de ${KM_BASE_MIN} km ou plus.`)]));
+  for (const id of ['accueil-force', 'accueil-courses']) { const v = $(id).querySelector('.tete-bloc > span'); if (v) v.className = 'leger'; }
+
+  /* Semaine */
+  const lundi = lundiDe(aujourdhui), faites = etat.seances.filter((s) => s.date >= lundi && s.date <= ajouterJours(lundi, 6)), prevues = prevuesSemaine(lundi).filter((x) => x.type !== 'repos').length;
+  const sorties = faites.filter(estSortie), km = sorties.reduce((t, s) => t + s.course.distanceKm, 0), dplus = sorties.reduce((t, s) => t + (s.course.deniveleM || 0), 0), moyenne = moyenne7(etat.pesees, aujourdhui);
+  afficherBilan('accueil-semaine', [['Séances', prevues ? `${faites.length}/${Math.max(prevues, faites.length)}` : String(faites.length), 'faites'], ['Distance', `${nombre(km, 1)} km`, dplus ? `${nombre(dplus)} m D+` : ''], ['Poids', `${nombre(moyenne ?? poidsAu(aujourdhui).poidsKg, 1)} kg`, moyenne === null ? 'dernière pesée' : 'moyenne 7 jours']]);
+}
+/* ===== FIN MODULE : VUE ACCUEIL ===== */
+
 /* ===== DEBUT MODULE : IMPORT CSV DES SEANCES ===== */
 const COLONNES_CSV = ['date', 'type', 'seance', 'exercice', 'serie', 'reps', 'charge_kg', 'distance_km', 'denivele_m', 'duree_min', 'met'];
-const TYPES_CSV = { muscu: 'muscu', musculation: 'muscu', course: 'course', trail: 'course', running: 'course' };
+const TYPES_CSV = { muscu: 'muscu', musculation: 'muscu', course: 'course', trail: 'course', running: 'course', randonnee: 'rando', rando: 'rando', marche: 'rando' };
 const MODELE_CSV = [
   COLONNES_CSV.join(';'),
   '2026-01-05;muscu;Exemple haut du corps;Développé couché;1;10;60;;;55;',
@@ -6692,8 +7704,8 @@ function convertirCsv(texte) {
     const ligne = i + 2;
     const v = Object.fromEntries(COLONNES_CSV.map((c) => [c, colonnes.includes(c) ? cellules[colonnes.indexOf(c)] || '' : '']));
     if (/^exemple\b/i.test(v.seance)) { exemples++; return; }
-    const date = lireDateCsv(v.date), type = TYPES_CSV[v.type.toLowerCase()];
-    if (!type) { erreurs.push(`Ligne ${ligne} : type « ${v.type} » inconnu, écris muscu ou course.`); return; }
+    const date = lireDateCsv(v.date), type = TYPES_CSV[sansAccents(v.type)];
+    if (!type) { erreurs.push(`Ligne ${ligne} : type « ${v.type} » inconnu, écris muscu, course ou randonnée.`); return; }
     const e = erreurDateSeance(date);
     if (e) { erreurs.push(`Ligne ${ligne} : date « ${v.date} » refusée. ${e}`); return; }
     /* Musculation : les lignes de même date et même nom forment une séance. Course : une ligne, une séance. */
@@ -6740,9 +7752,9 @@ function preparerCsv(texte) {
   }
   csvEnAttente = nouvelles;
   const dates = nouvelles.map((s) => s.date).sort();
-  const nombreMuscu = nouvelles.filter((s) => s.type === 'muscu').length;
+  const parType = (type) => nouvelles.filter((s) => s.type === type).length;
   const doublons = seances.length - nouvelles.length;
-  ecrire('csv-resume', `${compter(nouvelles.length, 'nouvelle séance', 'nouvelles séances')} : ${nombre(nombreMuscu)} de musculation et ${compter(nouvelles.length - nombreMuscu, 'course', 'courses')}, du ${dateLisible(dates[0])} au ${dateLisible(dates.at(-1))}.${doublons ? ` ${compter(doublons, 'séance déjà notée sera ignorée', 'séances déjà notées seront ignorées')}.` : ''}`);
+  ecrire('csv-resume', `${compter(nouvelles.length, 'nouvelle séance', 'nouvelles séances')} : ${nombre(parType('muscu'))} de musculation${parType('rando') ? ', ' : ' et '}${compter(parType('course'), 'course', 'courses')}${parType('rando') ? ` et ${compter(parType('rando'), 'randonnée', 'randonnées')}` : ''}, du ${dateLisible(dates[0])} au ${dateLisible(dates.at(-1))}.${doublons ? ` ${compter(doublons, 'séance déjà notée sera ignorée', 'séances déjà notées seront ignorées')}.` : ''}`);
   $('csv-confirmation').hidden = false;
   $('csv-valider').focus();
 }
@@ -7289,12 +8301,12 @@ $('alerte-telecharger').addEventListener('click', () => telecharger('suivi-illis
 /* ===== FIN MODULE : VUE DONNEES (EXPORT ET IMPORT JSON) ===== */
 
 /* ===== DEBUT MODULE : NAVIGATION ET DEMARRAGE ===== */
-const ECRANS = ['bilan', 'journal', 'seances', 'estimation', 'profil', 'donnees'];
-const EXIGENT_PROFIL = ['bilan', 'journal', 'seances', 'estimation'];
+const ECRANS = ['accueil', 'bilan', 'journal', 'seances', 'estimation', 'profil', 'donnees'];
+const EXIGENT_PROFIL = ['accueil', 'bilan', 'journal', 'seances', 'estimation'];
 
 function montrerEcran(nom) {
   if (EXIGENT_PROFIL.includes(nom) && !etat.profils.length) nom = 'profil';
-  const partie = ['bilan', 'journal', 'seances'].includes(nom) ? nom : 'reglages';
+  const partie = ['accueil', 'bilan', 'journal', 'seances'].includes(nom) ? nom : 'reglages';
   $('entete-reglages').hidden = partie !== 'reglages';
   for (const b of document.querySelectorAll('.barre-bas button')) {
     if (b.dataset.partie === partie) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -7305,9 +8317,10 @@ function montrerEcran(nom) {
     if (b.dataset.ecran === nom) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if (b.dataset.ecran === 'estimation') b.disabled = !etat.profils.length;
   }
+  if (nom === 'accueil') afficherAccueil();
   if (nom === 'bilan') afficherBilanDuJour();
   if (nom === 'journal') afficherJournal();
-  if (nom === 'seances') { seancesVisibles = SEANCES_RECENTES; jourSeances = dateLocale(); afficherSeances(); }
+  if (nom === 'seances') { seancesVisibles = SEANCES_RECENTES; jourSeances = dateLocale(); choisirVue(etat.reglages.vueSeances); afficherSeances(); }
   if (nom === 'estimation') afficherEstimation();
   if (nom === 'donnees') { fermerImport(); fermerCsv(); afficherDonnees(); }
   scrollTo(0, 0);
@@ -7333,6 +8346,7 @@ document.addEventListener('visibilitychange', () => {
     jourReel = aujourdhui;
   }
   if (!etat.profils.length) return;
+  if (!$('ecran-accueil').hidden) afficherAccueil();
   if (!$('ecran-estimation').hidden) afficherEstimation();
   if (!$('ecran-journal').hidden) afficherJournal();
   if (!$('ecran-seances').hidden) afficherSeances();
@@ -7348,7 +8362,8 @@ addEventListener('resize', () => {
 
 chargerEtat();
 remplirFormulaire();
-montrerEcran('journal');
+choisirVue(etat.reglages.vueSeances);
+montrerEcran('accueil');
 /* Demande au navigateur de ne pas purger les données sous pression de stockage. Sans garantie. */
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 /* ===== FIN MODULE : NAVIGATION ET DEMARRAGE ===== */

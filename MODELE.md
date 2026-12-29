@@ -11,14 +11,15 @@
 
 | Liste | Champs | Lot |
 |---|---|---|
-| racine | `application`, `version` (schéma : 2), `reglages` { `dernierExport`, `exclus`, `repas` (clés des repas affichés), `prenom`, `nom` } (facultatifs dans une ancienne sauvegarde) | 1 |
+| racine | `application`, `version` (schéma : 2), `reglages` { `dernierExport`, `exclus`, `repas` (clés des repas affichés), `vueSeances` (`jour`, `semaine` ou `mois`), `prenom`, `nom` } (facultatifs dans une ancienne sauvegarde) | 1 |
 | `profils[]` | `depuis`, `sexe`, `age`, `ageSaisiLe`, `tailleCm`, `masseGrassePct` (ou `null`), `facteurActivite`, `objectif` (`perte`, `prise`, `recomposition`, `maintien` ; affichés « Perte de graisse », « Prise de masse », « Prise de muscle et perte de graisse », « Maintien »), `poidsCibleKg` (ou `null`), `dateCible` (ou `null`), `ecartPct`, `protGKg`, `lipGKg` | 1 |
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` }, `mesures` (facultatif : poids d'une unité corrigés ou pesés par toi, par exemple { `soupe`: 12 }) | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite` (toujours en g ou en ml), `saisie` (facultatif : { `nombre`, `unite` } quand la quantité n'est pas saisie en g ou en ml), copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
-| `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
+| `seances[]` | `id`, `date`, `type` (`muscu`, `course` ou `rando`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou, pour une course et une randonnée, `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
+| `objectifs[]`, facultatif, triés par date | `id`, `type` (`course`, `muscu`, `rando`), `nom`, `debut` (jour de création), `date` (jour J, 104 semaines au plus). Course et randonnée : `distanceKm`, `deniveleM`, `tempsMin` (ou `null`), `jours[]` (0 = lundi), `depart` { `km` par semaine, `longue` }. Musculation : `exercice`, `chargeKg`, `reps`, `departKg` (maximum estimé au départ) | Objectifs |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
-| `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
+| `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée ; `plan\|<id>` pour une séance créée par un objectif), `note` (consigne, facultatif), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -185,6 +186,40 @@ Charge = maximum estimé ÷ (1 + (répétitions + réserve) ÷ 30), arrondie à 
 - Images : silhouettes dessinées par le code (départ et arrivée, muscles visés en rouge). 174 positions, certaines variantes de prise partagent la même. Aucune image extérieure.
 - Un nom écrit librement retrouve son image par ses autres noms, puis par les mots en commun. Un exercice absent s'ajoute par son nom, sans image.
 
+## Objectifs et plans
+
+Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à partir de l'objectif et des séances notées. Les séances d'un plan de course remplacent les courses du programme pendant sa durée, celles d'un plan de randonnée ses randonnées. La musculation du programme reste.
+
+**Course et randonnée.** Les plans du même type s'enchaînent : le second commence le lendemain du premier jour J.
+
+| Règle | Valeur | Origine |
+|---|---|---|
+| Hausse d'une sortie | 10 % au plus au-delà de la plus longue des 30 derniers jours | [Frandsen, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110/) |
+| Volume par semaine | + 10 % au plus d'une semaine de charge à l'autre, 3 sorties de 3 km au départ | choix de l'application |
+| Semaine légère | une sur 4 : 70 % de la sortie longue, 75 % du volume | usage des entraîneurs |
+| Sortie longue et volume au plus fort | semi 19 km et 34 km, marathon 30 km et 50 km | [Fokkema, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/), [Knopp, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/) |
+| ... autres distances | 5 km : 8 et 20 ; 10 km : 14 et 28 ; 100 km : 45 et 70 ; interpolé entre deux | usage des entraîneurs, confiance moyenne |
+| ... sans temps visé | 85 % de la sortie longue, 80 % du volume | choix de l'application |
+| Séances intenses | une par semaine dès 12 km : fractionné ou côtes, puis seuil, puis allure visée. Le reste est facile | [Muñoz, 2014](https://pubmed.ncbi.nlm.nih.gov/23752040/) |
+| Avant le jour J | 3 semaines à 75, 55 et 35 % du volume dès 30 km-effort, sinon 2 à 70 et 45 % ; randonnée, 1 à 50 % | [Bosquet, 2007](https://pubmed.ncbi.nlm.nih.gov/17762369/), [Wang, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/) |
+| Randonnée | sortie la plus longue : 75 % de l'objectif ; marche en côte ou rapide | choix de l'application : aucun plan validé trouvé |
+
+La sortie longue va de préférence au week-end, la séance intense à 2 jours de là, et loin des séances de jambes du programme.
+
+**Musculation.** L'exercice suit le cycle de force. Les étapes se comptent à rebours pour finir sur les charges lourdes. Le maximum monte au rythme demandé par l'objectif, 1 % par semaine au plus, et jamais moins vite que le cycle normal. Les deux dernières semaines gardent les charges et divisent les séries par deux ([Travis, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/)). Le jour J est une montée progressive, plafonnée au maximum prévu.
+
+**Verdict.** « Réaliste », « Ambitieux » ou « Trop court », avec la première date réaliste si elle existe avant 2 ans.
+- Course et randonnée : part de la sortie longue conseillée atteinte par le plan (93 %, 70 %), puis temps visé face au temps prévu.
+- Musculation : gain demandé par tranche de 10 semaines (5 %, 10 %). Les programmes étudiés gagnent 2 à 11 % en 6 à 10 semaines.
+
+## Prédictions
+
+- **Course** : meilleure performance des 12 dernières semaines sur 3 km ou plus. Temps = temps connu × (distance ÷ distance connue)^1,07. 100 m de montée comptent comme 1 km ([km-effort](https://itra.run/About/DiscoverTrailRunning)). Rien au-delà de 4,5 fois la distance courue.
+- **Marathon** : modèle de [Vickers et Vertosick, 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/), 2 303 coureurs de loisir, qui ajoute les kilomètres par semaine. Un coureur sur deux finit entre 6 min 30 plus vite et 10 min plus lentement que prévu.
+- **Jour J** : 0,43 % de temps gagné par semaine jusqu'à la 10e, puis 0,2 % jusqu'à la 30e. Muñoz mesure 3,6 à 5 % en 10 semaines sur 10 km. Confiance moyenne : ce gain varie beaucoup d'une personne à l'autre.
+- **Force** : maximum estimé (Epley), puis maximum attendu à la fin du cycle si les séances sont faites.
+- **Randonnée** : 4 km/h, 300 m de montée et 500 m de descente par heure ; la plus grande des deux durées, plus la moitié de l'autre (norme DIN 33466).
+
 ## Dépense des séances
 
 Dépense nette = (MET − 1) × poids du jour × durée en heures. Elle s'ajoute à la dépense du jour **avant** l'écart de l'objectif : à −15 %, une séance de 188 kcal relève la cible de 159 kcal.
@@ -196,6 +231,7 @@ Dépense nette = (MET − 1) × poids du jour × durée en heures. Elle s'ajoute
 | Musculation très intense | 6 | code 02050 |
 | Course à plat | 6,5 à 6,6 km/h ; 7,8 à 7,3 ; 8,5 à 8,2 ; 9,3 à 9,9 ; 11 à 11,3 ; 12 à 12,9 ; 13 à 14,5 ; 14,8 à 16,1 | codes 12028, 12029, 12030, 12050, 12070, 12090, 12110, 12120 |
 | Montée | + 0,9 × D+ (m) ÷ durée (min) ÷ 3,5 | équation de course de l'ACSM |
+| Randonnée | (3,5 + 0,1 × vitesse (m/min) + 1,8 × D+ (m) ÷ durée (min)) ÷ 3,5 | équation de marche de l'ACSM |
 
 Entre deux vitesses, la valeur est interpolée. Hors de la table, le coût net par kilomètre de l'extrémité est conservé. La descente n'est pas créditée.
 
@@ -220,20 +256,23 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 
 | Écran | Contenu | Lot |
 |---|---|---|
+| Accueil | Reste à manger, séance du jour, conseil, objectifs, prédictions de force et de course, semaine en cours | Objectifs |
+| Objectif (fenêtre de l'accueil) | Type, cible, date, jours, niveau actuel, verdict et aperçu du plan avant de le créer | Objectifs |
+| Suivi d'un objectif (fenêtre de l'accueil) | Visé, aujourd'hui, prévu ; avancement ; semaine par semaine ; modifier, supprimer | Objectifs |
 | Profil | Formulaire : prénom et nom (facultatifs), sexe, âge, taille, poids, masse grasse, activité | 1 |
 | Estimation | Cible, écart, objectif, poids visé et date d'arrivée, macros, détail du calcul, marge d'erreur | 1 |
 | Données | Export et import JSON, import CSV des séances, méthode et sources | 1 |
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité et unité, saisie d'une étiquette | 2 |
 | Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
-| Séances | Calendrier par jour et par semaine, programme, historique, saisie musculation, saisie course. L'import CSV est dans Données | 3 |
+| Séances | Calendrier par jour, par semaine et par mois, programme, historique, saisie musculation, course et randonnée. L'import CSV est dans Données | 3 |
 | Exercice en cours (fenêtre de Séances) | Charge et répétitions en grand, validation série par série, exécution | Calendrier |
 | Plan (fenêtre de Séances) | Une semaine par page, ou les 10 semaines d'un cycle côte à côte : objectifs, réalisé, prévision ; réglages du cycle et de chaque exercice | Plan |
 | Programme (fenêtre de Séances) | Une carte par séance : jour, exercices illustrés, ordre, ajout depuis la bibliothèque, texte brut | 3, bibliothèque |
 | Exercices (fenêtre) | Recherche par nom, muscle ou matériel, choix multiple, fiche avec départ et arrivée | Bibliothèque |
 | Bilan | Mangé, dépensé et reste du jour ; pesées et moyenne sur 7 jours ; recalage ; progression des charges, des allures et des totaux par semaine | 4 |
 
-Navigation en bas de l'écran : Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
+L'application s'ouvre sur l'accueil. Navigation en bas de l'écran : Accueil, Journal, Séances, Bilan et Réglages (Estimation, Profil, Données).
 
 ## Idées de repas
 
@@ -284,7 +323,7 @@ Tous les jetons sont dans le module « STYLES - COULEURS » d'`index.html`. `tes
 
 UTF-8 ou Windows-1252, séparateur `;` (`,` et tabulation acceptés), décimales avec virgule ou point, dates `AAAA-MM-JJ` ou `JJ/MM/AAAA`, première ligne = en-têtes. Colonnes obligatoires : `date`, `type`, `duree_min`. Une seule erreur fait refuser tout le fichier. Une séance déjà notée à l'identique est ignorée, comme les séances dont le nom commence par « Exemple ».
 
-**`seances.csv`** : une ligne par série de musculation, ou une ligne par course. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance qui les porte. `type` vaut `muscu` ou `course` (`musculation`, `trail` et `running` sont acceptés). Sans `met`, l'application prend ceux du tableau plus haut.
+**`seances.csv`** : une ligne par série de musculation, ou une ligne par course ou randonnée. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance qui les porte. `type` vaut `muscu`, `course` ou `randonnee` (`musculation`, `trail`, `running`, `rando` et `marche` sont acceptés). Sans `met`, l'application prend ceux du tableau plus haut.
 
 ```csv
 date;type;seance;exercice;serie;reps;charge_kg;distance_km;denivele_m;duree_min;met

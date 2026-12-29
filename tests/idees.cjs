@@ -8,7 +8,7 @@ const ETAT = { application: 'suivi', version: 2, profils: [profil], pesees: [{ d
 
 (async () => {
   const navigateur = await chromium.launch();
-  const ouvrir = (heure, { journal = [], contexte, reglages } = {}) => ouvrirPage(navigateur, {
+  const ouvrir = (heure, { journal = [], contexte, reglages } = {}) => ouvrirPage(navigateur, { partie: 'journal',
     contexte, avant: async (p) => {
       await p.clock.setFixedTime(new Date(2026, 11, 22, heure));
       await p.addInitScript((e) => { if (!localStorage.getItem('suivi.etat')) localStorage.setItem('suivi.etat', e); }, JSON.stringify({ ...ETAT, journal, reglages: reglages || ETAT.reglages }));
@@ -98,7 +98,7 @@ const ETAT = { application: 'suivi', version: 2, profils: [profil], pesees: [{ d
   await p.click('#fen-idees summary');
   await p.click('#idees-exclus label:has-text("Viande")'); await p.click('#idees-exclus label:has-text("Lait")');
   verifier('Exclusions affichées et enregistrées', ['Exclu : viande · lait', ['viande', 'lait']], [court(await p.textContent('#idees-exclure')), (await etatDe(p)).reglages.exclus]);
-  await p.reload();
+  await p.reload(); await p.click('[data-partie=journal]');
   await idees(p, 2);
   verifier('... conservées après fermeture', 'Exclu : viande · lait', court(await p.textContent('#idees-exclure')));
   for (const nom of ['Porc', 'Poisson, fruits de mer', 'Œufs', 'Gluten', 'Arachide, fruits à coque', 'Soja']) { if (!(await p.evaluate(() => document.querySelector('#fen-idees details').open))) await p.click('#fen-idees summary'); await p.click(`#idees-exclus label:has(span:text-is("${nom}"))`); }

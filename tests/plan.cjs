@@ -17,7 +17,7 @@ const PLAN = { texte: TEXTE, modifieLe: '2026-11-30', debut: '2026-11-30', semai
 let n = 0;
 const muscu = (date, nom, exercices) => ({ id: 'm' + n++, date, type: 'muscu', nom, dureeMin: 60, met: null, intensite: 'classique', exercices: exercices.map(([e, charge, ...reps]) => ({ nom: e, series: reps.map((x) => ({ reps: x, chargeKg: charge })) })) });
 const course = (date, nom, distanceKm, deniveleM = null) => ({ id: 'c' + n++, date, type: 'course', nom, dureeMin: distanceKm * 6, met: null, course: { distanceKm, deniveleM } });
-const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-10-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null } });
+const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-10-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null, vueSeances: 'jour' } });
 const TROIS_SEMAINES = [
   muscu('2026-12-01', 'Force A', [['Squat', 80, 8, 8, 8], ['Crunch', 15, 15, 15, 15]]), course('2026-12-01', 'Footing', 8),
   muscu('2026-12-08', 'Force A', [['Squat', 85, 6, 6, 6], ['Crunch', 17, 10, 10, 10]]), course('2026-12-08', 'Footing', 8.4),

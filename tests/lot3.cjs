@@ -6,13 +6,13 @@ const AUJOURDHUI = new Date(2026, 11, 22, 18); /* un mardi */
 const ETAT = {
   application: 'suivi', version: 2,
   profils: [{ depuis: '2026-12-01', sexe: 'homme', age: 30, ageSaisiLe: '2026-12-01', tailleCm: 180, masseGrassePct: null, facteurActivite: 1.4, objectif: 'maintien', poidsCibleKg: null, dateCible: null, ecartPct: 0, protGKg: 1.8, lipGKg: 1 }],
-  pesees: [{ date: '2026-12-01', poidsKg: 75 }], aliments: [], journal: [], seances: [], calibrages: [], reglages: { dernierExport: null }
+  pesees: [{ date: '2026-12-01', poidsKg: 75 }], aliments: [], journal: [], seances: [], calibrages: [], reglages: { dernierExport: null, vueSeances: 'jour' }
 };
 const copie = (x) => JSON.parse(JSON.stringify(x));
 
 (async () => {
   const navigateur = await chromium.launch();
-  const ouvrir = (options = {}) => ouvrirPage(navigateur, {
+  const ouvrir = (options = {}) => ouvrirPage(navigateur, { partie: 'journal',
     captures, contexte: options.contexte,
     avant: async (p) => {
       await p.clock.setFixedTime(AUJOURDHUI);
@@ -156,7 +156,7 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await importer(await c.evaluate(() => MODELE_CSV));
   verifier('Modèle non modifié', 'Import refusé, rien n\'a été ajouté.Ce fichier ne contient que les lignes « Exemple » du modèle.', await texte(c, 'csv-erreur'));
   await importer(ENTETE + '2026-12-10;muscu;Jambes;Squat;1;-5;100;;;60;\n32/12/2026;muscu;Jambes;Squat;1;5;100;;;60;\n2026-12-11;velo;;;;;;20;;60;\n2026-12-12;course;;;;;;10;;;\n');
-  verifier('4 lignes fautives : chacune citée, rien d\'importé', ['Import refusé, rien n\'a été ajouté.', 'Ligne 2 : Le nombre de répétitions doit dépasser 0.', 'Ligne 3 : date « 32/12/2026 » refusée. Cette date est incomplète.', 'Ligne 4 : type « velo » inconnu, écris muscu ou course.', 'Ligne 5 : La durée est à renseigner.'],
+  verifier('4 lignes fautives : chacune citée, rien d\'importé', ['Import refusé, rien n\'a été ajouté.', 'Ligne 2 : Le nombre de répétitions doit dépasser 0.', 'Ligne 3 : date « 32/12/2026 » refusée. Cette date est incomplète.', 'Ligne 4 : type « velo » inconnu, écris muscu, course ou randonnée.', 'Ligne 5 : La durée est à renseigner.'],
     (await c.locator('#csv-erreur p').allTextContents()).map(court));
   verifier('... séances inchangées', 1, (await etatDe(c)).seances.length);
   await importer('nom;kcal\nriz;155\n');

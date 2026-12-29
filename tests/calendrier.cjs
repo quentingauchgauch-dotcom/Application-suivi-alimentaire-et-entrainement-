@@ -9,7 +9,7 @@ const PLAN = { texte: TEXTE, modifieLe: '2026-12-21', debut: '2026-12-21', semai
 const muscu = (id, date, nom, exercices) => ({ id, date, type: 'muscu', nom, dureeMin: 60, met: null, intensite: 'classique', exercices: exercices.map(([e, chargeKg, ...reps]) => ({ nom: e, series: reps.map((r) => ({ reps: r, chargeKg })) })) });
 const FOOTING = { id: 'f', date: '2026-12-28', type: 'course', nom: 'Footing', dureeMin: 48, met: null, course: { distanceKm: 8, deniveleM: null } };
 const SEMAINE_1 = [muscu('a', '2026-12-22', 'Force A', [['Squat', 77.5, 8, 8, 8, 8], ['Tractions', 0, 8, 7, 6]])];
-const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null } });
+const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null, vueSeances: 'jour' } });
 
 (async () => {
   const navigateur = await chromium.launch();
@@ -97,7 +97,7 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   verifier('Exercice fini : bouton vers le suivant', 'Exercice suivant', await texte(p, 'exo-valider'));
   await p.click('#exo-series button:nth-child(5)');
   verifier('« + » : une cinquième série, à faire', [['✓ 8', '✓ 8', '✓ 7', '✓ 8', '8'], 'Série 5 sur 5'], [(await series(p)).slice(0, 5), await texte(p, 'exo-serie')]);
-  await p.reload(); await p.click('[data-partie=seances]');
+  await p.reload(); await p.click('[data-partie=seances]'); await vue(p, 1); /* la vue « Semaine » choisie plus haut est gardée */
   verifier('Application fermée en pleine séance : jour, avancement et charge retrouvés', ['Force A4/12 séries', 'Squat4/5 séries82,5kg', 'Reprendre'], [court(await p.textContent('#seances-contenu .tete-bloc')), court(await p.textContent('#seances-contenu .fiches button')), await p.textContent('#seances-contenu .actions .bouton')]);
   if (captures) await p.screenshot({ path: captures + '/81-reprise.png', fullPage: true });
   await bouton(p, 'Reprendre');

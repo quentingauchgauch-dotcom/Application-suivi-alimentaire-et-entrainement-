@@ -11,7 +11,7 @@ const aliment = { id: 'saisie:x', nom: 'Yaourt nature', marque: '', unite: 'g', 
 const ligne = (id, k, repas, kcal) => ({ id, date: jour(k), repas, alimentId: 'saisie:x', nom: 'Yaourt nature', unite: 'g', quantite: 100, kcal, protG: 20, glucG: 40, lipG: 8 });
 const muscu = (id, k, charge) => ({ id, date: jour(k), type: 'muscu', nom: 'Force A', dureeMin: 60, met: null, intensite: 'classique', exercices: [{ nom: 'Squat', series: [8, 8, 8, 8].map((reps) => ({ reps, chargeKg: charge })) }, { nom: 'Tractions', series: [8, 7].map((reps) => ({ reps, chargeKg: 0 })) }] });
 const ETAT = {
-  application: 'suivi', version: 2, aliments: [aliment], calibrages: [], reglages: { dernierExport: null },
+  application: 'suivi', version: 2, aliments: [aliment], calibrages: [], reglages: { dernierExport: null, vueSeances: 'jour' },
   profils: [{ depuis: jour(60), sexe: 'homme', age: 30, ageSaisiLe: jour(60), tailleCm: 180, masseGrassePct: null, facteurActivite: 1.4, objectif: 'perte', poidsCibleKg: 73, dateCible: null, ecartPct: -15, protGKg: 2, lipGKg: 1 }],
   pesees: Array.from({ length: 30 }, (_, i) => ({ date: jour(60 - 2 * i), poidsKg: 78 - i / 10 + (i % 3) / 5 })),
   journal: [ligne('a', 0, 'petit-dejeuner', 420), ligne('b', 0, 'dejeuner', 610), ...Array.from({ length: 28 }, (_, i) => ligne('j' + i, i + 1, 'dejeuner', 2100))],
@@ -77,6 +77,18 @@ const relever = ([charte, tailles]) => {
   const fermer = (p) => p.evaluate(() => [...document.querySelectorAll('dialog[open]')].at(-1).close());
   /* Chaque vue : [nom, comment y aller]. Le parcours est le même à toutes les largeurs. */
   const VUES = [
+    ['Accueil', (p) => p.click('[data-partie=accueil]')],
+    ['Objectif refusé', async (p) => { await p.click('#accueil-objectifs .bouton.large'); await p.selectOption('#objectif-distance', ''); await p.fill('#objectif-km', '-1'); await p.click('#objectif-valider'); }],
+    ['Objectif de course, trop court', async (p) => { await p.selectOption('#objectif-distance', '21.0975'); await p.fill('#objectif-h', '1'); await p.fill('#objectif-m', '20'); await p.fill('#objectif-date', '2027-02-14'); await p.waitForTimeout(320); await p.click('#objectif-apercu summary'); }],
+    ['Objectif de randonnée', async (p) => { await p.click('#objectif-type label:has([value=rando])'); await p.fill('#objectif-km', '20'); await p.fill('#objectif-denivele', '900'); await p.waitForTimeout(320); }],
+    ['Objectif de musculation', async (p) => { await p.click('#objectif-type label:has([value=muscu])'); await p.selectOption('#objectif-exercice', 'Squat'); await p.fill('#objectif-charge', '110'); await p.waitForTimeout(320); }],
+    ['Suivi, musculation', (p) => p.click('#objectif-valider')],
+    ['Suivi, course', async (p) => { await fermer(p); await p.click('#accueil-objectifs .bouton.large'); await p.fill('#objectif-date', '2027-04-18'); await p.waitForTimeout(320); await p.click('#objectif-valider'); }],
+    ['Accueil avec objectifs', (p) => fermer(p)],
+    ['Séances, mois', async (p) => { await p.click('[data-partie=seances]'); await p.click('#seances-vue label:nth-child(3)'); await p.click('#seances-mois button:nth-of-type(31)'); }],
+    ['Mois du jour J', async (p) => { for (let i = 0; i < 4; i++) await p.click('#seances-apres'); await p.click('#seances-mois button:nth-of-type(18)'); }],
+    ['Séance du plan', async (p) => { await p.click('#seances-mois button:nth-of-type(3)'); }],
+    ['Objectifs supprimés', async (p) => { await p.evaluate(() => changerListes({ objectifs: [] })); await p.click('#seances-tete button'); await p.click('#seances-vue label:nth-child(1)'); }],
     ['Journal', (p) => p.click('[data-partie=journal]')],
     ['Recherche', async (p) => { await p.click('#repas .rond'); await p.fill('#recherche', 'riz blanc'); await p.waitForSelector('#resultats-ciqual button'); }],
     ['Quantité', async (p) => { await p.click('#resultats-ciqual button'); }],
@@ -114,7 +126,7 @@ const relever = ([charte, tailles]) => {
   const tous = (cle) => [...new Set(LARGEURS.flatMap((l) => Object.entries(releves[l]).flatMap(([vue, r]) => r[cle].map((x) => `${vue} : ${x}`))))];
 
   /* ---------- 1. Couleurs ---------- */
-  verifier('22 écrans et fenêtres, 4 largeurs : aucune couleur hors charte', [], tous('horsCharte'));
+  verifier(`${VUES.length} écrans et fenêtres, 4 largeurs : aucune couleur hors charte`, [], tous('horsCharte'));
   verifier('Textes : contraste d\'au moins 4,5 (3 pour les grands)', [], tous('contrastes'));
   verifier('Textes mesurés à 390 px : plus de 500', true, Object.values(releves[390]).reduce((t, r) => t + r.textes, 0) > 500);
   verifier('Jaune : jamais en texte sur fond clair, toujours avec du bleu', [], tous('jaune'));
@@ -125,7 +137,7 @@ const relever = ([charte, tailles]) => {
   verifier('Tailles de texte : celles de la charte, sauf la charge à soulever', [], tous('tailles'));
   verifier('Boutons d\'au moins 40 px de haut', [], tous('cibles'));
   verifier('Aucun débordement à 320, 360, 390 et 720 px', [], tous('deborde'));
-  const p = await ouvrir();
+  const p = await ouvrir(); await p.click('[data-partie=journal]');
   verifier('Polices de la charte chargées sans réseau', [true, true], await p.evaluate(async () => { await document.fonts.ready; return ['Bricolage Grotesque', 'Inter'].map((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded')); }));
   verifier('Titres et chiffres en Bricolage Grotesque, texte en Inter', ['"Bricolage Grotesque"', '"Bricolage Grotesque"', 'Inter'], await p.evaluate(() => ['#reste-titre', '#reste-kcal', '#repas small'].map((s) => getComputedStyle(document.querySelector(s)).fontFamily.split(',')[0])));
   const styles = (sel, ...noms) => p.evaluate(([s, n]) => { const g = getComputedStyle(document.querySelector(s)); return n.map((x) => g[x]); }, [sel, noms]);
@@ -156,7 +168,7 @@ const relever = ([charte, tailles]) => {
     }, image);
   };
   const parts = {};
-  for (const e of ['journal', 'seances', 'bilan', 'reglages']) { await p.click(`[data-partie=${e}]`); await p.evaluate(() => scrollTo(0, 0)); parts[e] = await compter(p); if (captures) console.error(e, JSON.stringify(parts[e])); }
+  for (const e of ['accueil', 'journal', 'seances', 'bilan', 'reglages']) { await p.click(`[data-partie=${e}]`); await p.evaluate(() => scrollTo(0, 0)); parts[e] = await compter(p); if (captures) console.error(e, JSON.stringify(parts[e])); }
   const v = Object.values(parts);
   verifier('Premier écran : le clair domine partout (55 % ou plus)', true, v.every((x) => x.clair >= 55));
   verifier('Bleu entre 10 et 40 %', true, v.every((x) => x.bleu >= 10 && x.bleu <= 40));

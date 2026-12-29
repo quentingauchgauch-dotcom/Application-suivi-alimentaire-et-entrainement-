@@ -15,7 +15,7 @@ const course = (date, nom, distanceKm) => ({ id: 'c' + n++, date, type: 'course'
 const SQUAT = [[8, 77.5], [8, 80], [9, 80], [6, 82.5], [6, 85], [5, 65], [5, 87.5], [4, 90], [3, 92.5], [3, 95]];
 const TEXTES = SQUAT.map(([r, c], i) => (i === 5 ? '2 × 5 à 65 kg' : i === 9 ? '3, 3, 3, 3+ à 95 kg' : `4 × ${r} à ${String(c).replace('.', ',')} kg`));
 const force = (lundi, etape) => muscu(plus(lundi, 1), 'Force', ['Squat', SQUAT[etape - 1][1], ...Array(etape === 6 ? 2 : 4).fill(SQUAT[etape - 1][0])]);
-const etat = (programme, seances = []) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null } });
+const etat = (programme, seances = []) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null, vueSeances: 'jour' } });
 const saisie = (date, nom, ...exercices) => ({ date, nom, duree: '', intensite: 'classique', exercices: exercices.map(([e, charge, ...reps]) => ({ nom: e, prevu: '', objectif: '', series: reps.map((x) => ({ reps: x, vise: '8', charge, inconnue: false })) })) });
 
 (async () => {

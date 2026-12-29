@@ -23,7 +23,8 @@ function terminer() {
   process.exitCode = echecs ? 1 : 0;
 }
 /* Page de téléphone, sans réseau sauf « routes » : { motif: réponse }. Les erreurs JavaScript sont relevées dans p.erreurs. */
-async function ouvrirPage(navigateur, { contexte = {}, avant, captures } = {}) {
+/* « partie » : onglet du bas à ouvrir. Sans lui, l'application s'ouvre sur l'accueil. */
+async function ouvrirPage(navigateur, { contexte = {}, avant, captures, partie } = {}) {
   const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', acceptDownloads: true, ...(captures ? { reducedMotion: 'reduce' } : {}), ...contexte });
   const p = await ctx.newPage();
   p.setDefaultTimeout(8000);
@@ -32,6 +33,7 @@ async function ouvrirPage(navigateur, { contexte = {}, avant, captures } = {}) {
   await ctx.route(/^https?:/, (r) => (r.request().url() === PAGE ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: HTML }) : r.abort()));
   if (avant) await avant(p, ctx);
   await p.goto(PAGE);
+  if (partie) await p.click(`[data-partie=${partie}]`);
   if (captures) await p.addStyleTag({ content: '#annonce { display: none !important }' });
   return p;
 }

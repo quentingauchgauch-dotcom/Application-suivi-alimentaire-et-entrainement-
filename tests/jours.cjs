@@ -8,7 +8,7 @@ const TEXTE = 'Lundi : Footing 8 km\nMardi : Force A\nSquat : 4 × 6 à 90 kg, +
 const PLAN = { texte: TEXTE, modifieLe: '2026-12-21', debut: '2026-12-21', semaines: 10, allegee: true, margeCoursePct: 5, bases: {} };
 const muscu = (id, date, nom, exercices) => ({ id, date, type: 'muscu', nom, dureeMin: 60, met: null, intensite: 'classique', exercices: exercices.map(([e, chargeKg, ...reps]) => ({ nom: e, series: reps.map((r) => ({ reps: r, chargeKg })) })) });
 const SEMAINE_1 = [muscu('a', '2026-12-22', 'Force A', [['Squat', 77.5, 8, 8, 8, 8], ['Tractions', 0, 8, 7, 6], ['Rowing haltère', 20, 9, 9, 9]])];
-const etat = (seances = SEMAINE_1, programme = PLAN, autres = {}) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null }, ...autres });
+const etat = (seances = SEMAINE_1, programme = PLAN, autres = {}) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null, vueSeances: 'jour' }, ...autres });
 
 (async () => {
   const navigateur = await chromium.launch();

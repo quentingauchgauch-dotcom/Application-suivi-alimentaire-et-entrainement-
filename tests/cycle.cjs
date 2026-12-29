@@ -9,7 +9,7 @@ const plus = (date, jours) => { const [a, m, j] = date.split('-').map(Number); r
 const PLAN = { texte: 'Mardi : Force\nSquat : 4 × 6 à 90 kg, +5 kg', modifieLe: LUNDI, debut: LUNDI, semaines: 10, allegee: true, margeCoursePct: 5, bases: {} };
 let n = 0;
 const seance = (date, nom, exercices) => ({ id: 'm' + n++, date, type: 'muscu', nom, dureeMin: 60, met: null, intensite: 'classique', exercices: exercices.map(([e, charge, ...reps]) => ({ nom: e, series: reps.map((x) => ({ reps: x, chargeKg: charge })) })) });
-const etat = (programme = PLAN, seances = [], reste = {}) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null }, ...reste });
+const etat = (programme = PLAN, seances = [], reste = {}) => ({ application: 'suivi', version: 2, profils: [PROFIL], pesees: [{ date: '2026-06-01', poidsKg: 75 }], aliments: [], journal: [], seances, calibrages: [], programme, reglages: { dernierExport: null, vueSeances: 'jour' }, ...reste });
 /* Les 10 séances d'un squat à 108 kg de maximum estimé (90 × 6), calculées à la main : 108 ÷ (1 + (rép. + réserve) ÷ 30), arrondi à 2,5 kg */
 const SQUAT = [[8, 77.5], [8, 80], [9, 80], [6, 82.5], [6, 85], [5, 65], [5, 87.5], [4, 90], [3, 92.5], [3, 95]];
 const cycleFait = (debut, jusque = 10, change = {}) => SQUAT.slice(0, jusque).map(([reps, charge], i) => seance(plus(debut, 7 * i + 1), 'Force', [['Squat', ...(change[i + 1] || [charge, ...Array(i === 5 ? 2 : 4).fill(reps)])]]));

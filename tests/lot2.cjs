@@ -18,7 +18,7 @@ const ETAT = {
 (async () => {
   const navigateur = await chromium.launch();
   let demandes = [];
-  const ouvrir = (options = {}) => ouvrirPage(options.navigateur || navigateur, {
+  const ouvrir = (options = {}) => ouvrirPage(options.navigateur || navigateur, { partie: 'journal',
     captures, contexte: options.contexte,
     avant: async (p, ctx) => {
       await p.clock.setFixedTime(AUJOURDHUI);
@@ -92,7 +92,7 @@ const ETAT = {
   await p.click('#quantite-supprimer');
   verifier('Suppression', 1, (await etatDe(p)).journal.length);
   if (!captures) { await p.click('#annonce button'); verifier('« Annuler » rétablit la ligne', 2, (await etatDe(p)).journal.length); }
-  await p.reload();
+  await p.reload(); await p.click('[data-partie=journal]');
   verifier('Rechargement : journal conservé', captures ? 1 : 2, (await etatDe(p)).journal.length);
   await p.click('#jour-apres');
   verifier('Demain : jour vide', ['Demain', '2 422'], [await texte(p, 'jour-nom'), await texte(p, 'reste-kcal')]);

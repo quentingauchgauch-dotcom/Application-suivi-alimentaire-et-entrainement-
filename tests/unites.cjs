@@ -15,7 +15,7 @@ const ETAT = {
 
 (async () => {
   const navigateur = await chromium.launch();
-  const ouvrir = ({ etat = ETAT, contexte } = {}) => ouvrirPage(navigateur, { captures, contexte, avant: async (p) => {
+  const ouvrir = ({ etat = ETAT, contexte } = {}) => ouvrirPage(navigateur, { partie: 'journal', captures, contexte, avant: async (p) => {
     await p.clock.setFixedTime(new Date(`${JOUR}T12:00:00`));
     await p.addInitScript((e) => { if (!localStorage.getItem('suivi.etat')) localStorage.setItem('suivi.etat', e); }, JSON.stringify(etat));
   } });
@@ -127,7 +127,7 @@ const ETAT = {
   verifier('Repasser une ligne en g', [20, undefined], await (async () => { const l = (await etatDe(p)).journal.find((x) => x.id === huile.id); return [l.quantite, l.saisie]; })());
   await p.evaluate(() => { memoriserAliment(alimentCiqual(tableCiqual().find((x) => x.ligne[0] === '17270').ligne)); });
   verifier('Aliment repris par une idée de repas : poids corrigé gardé', { soupe: 14 }, await p.evaluate(() => etat.aliments.find((a) => a.id === 'ciqual:17270').mesures));
-  await p.reload();
+  await p.reload(); await p.click('[data-partie=journal]');
   verifier('Après rechargement', true, (await details(p)).includes('2 c. à soupe · 28 g'));
 
   /* ---------- 7. Idées, sauvegarde, données hostiles ---------- */
