@@ -102,6 +102,8 @@ const etat = (seances = [], programme = null, autres = {}) => ({ application: 's
     const deborde = () => x.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('main > section:not([hidden]) :is(.repas, table, .tete-bloc, .mois)')].some((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1)), l = [await deborde()];
     await x.click('[data-partie=seances]'); l.push(await deborde());
     verifier(`Largeur ${largeur} px : aucun débordement`, [false, false], l);
+    await x.click('[data-partie=accueil]'); await x.click('#accueil-objectifs li button');
+    verifier(`Largeur ${largeur} px : distances du plan sur une seule ligne`, [], await x.evaluate(() => [...document.querySelectorAll('#suivi-plan td:nth-child(2), #suivi-plan td:nth-child(3), #suivi-plan th')].filter((c) => { const t = document.createTreeWalker(c, NodeFilter.SHOW_TEXT).nextNode(), r = document.createRange(); if (!t) return false; r.selectNodeContents(t); return r.getClientRects().length > 1; }).map((c) => c.textContent)));
   }
 
   verifier('Aucune erreur JavaScript', [], pages.flatMap((x) => x.erreurs));

@@ -475,7 +475,7 @@ dialog::backdrop { background: rgba(22, 53, 97, .6); }
 @media (min-width: 370px) {
   .tableau.plan { table-layout: fixed; }
   .tableau.plan :is(th, td):nth-child(2) { white-space: normal; }
-  .tableau.plan:not(.course, .cycle) :is(th, td):first-child { width: 44%; }
+  .tableau.plan:not(.course, .cycle, .semaines) :is(th, td):first-child { width: 44%; }
 }
 .tableau.plan strong { font-weight: 600; overflow-wrap: anywhere; }
 .tableau.plan tr:last-child td { border-bottom: 0; }
@@ -4210,8 +4210,26 @@ function tempsPrevu(o, base = baseCourse()) {
 
 /* Rôle de chaque jour choisi : la sortie longue plutôt le week-end, la séance de qualité loin d'elle.
    Le jour des jambes à la salle, et le lendemain, sont évités quand c'est possible. */
+/* Jours de musculation du programme, et parmi eux ceux des jambes */
+function joursMuscu() {
+  const seances = etat.programme ? lireProgramme(etat.programme.texte).seances.filter((s) => s.type === 'muscu') : [];
+  return { muscu: new Set(seances.map((s) => s.jour)), jambes: new Set(seances.filter((s) => s.exercices.some((x) => BAS_DU_CORPS.test(sansAccents(x.nom)))).map((s) => s.jour)) };
+}
+/* Jours proposés pour un nouveau plan : ceux des courses du programme, complétés au besoin par les jours les plus libres */
+function joursProposes(type) {
+  const { muscu, jambes } = joursMuscu(), gardes = etat.programme ? [...new Set(lireProgramme(etat.programme.texte).seances.filter((s) => s.type === type).map((s) => s.jour))] : [];
+  const defaut = type === 'rando' ? [2, 6] : [1, 3, 6];
+  if (gardes.length >= 2 && gardes.length <= 6) return gardes;
+  const note = (l) => (l.some((j) => j >= 5) ? 3 : 0) + 2 * Math.min(2, ...l.map((j, i) => (l[(i + 1) % l.length] - j + 7) % 7)) - l.reduce((t, j) => t + (jambes.has(j) ? 2 : muscu.has(j) ? 1 : 0) + (jambes.has((j + 6) % 7) ? 0.5 : 0), 0);
+  let choix = gardes.length && gardes.length < 7 && !gardes.every((j) => defaut.includes(j)) ? null : defaut;
+  for (let masque = 1; masque < 128; masque++) {
+    const l = [0, 1, 2, 3, 4, 5, 6].filter((j) => masque & (1 << j));
+    if (l.length === defaut.length && (gardes.length > 6 || gardes.every((j) => l.includes(j))) && (!choix || note(l) > note(choix))) choix = l;
+  }
+  return choix;
+}
 function rolesJours(o) {
-  const jambes = new Set(etat.programme ? lireProgramme(etat.programme.texte).seances.filter((s) => s.exercices.some((x) => BAS_DU_CORPS.test(sansAccents(x.nom)))).map((s) => s.jour) : []);
+  const { jambes } = joursMuscu();
   const gene = (j) => (jambes.has(j) ? 2 : 0) + (jambes.has((j + 6) % 7) ? 1 : 0), ecart = (a, b) => Math.min((a - b + 7) % 7, (b - a + 7) % 7);
   const meilleur = (jours, note) => jours.reduce((a, b) => (a === null || note(b) > note(a) ? b : a), null);
   const longue = meilleur(o.jours, (j) => (j >= 5 ? 3 : 0) - gene(j) + j / 10), reste = o.jours.filter((j) => j !== longue);
@@ -7484,10 +7502,9 @@ function ouvrirObjectif(o = null, type = o ? o.type : 'course') {
 }
 /* Jours et niveau proposés : ceux du programme et des séances notées */
 function preremplirSorties(sortie = null) {
-  const type = typeObjectif(), plan = planActif(), aujourdhui = dateLocale();
+  const type = typeObjectif(), aujourdhui = dateLocale();
   if (type === 'muscu') return;
-  const duProgramme = plan ? [...new Set(lireProgramme(plan.texte).seances.filter((s) => s.type === type).map((s) => s.jour))] : [];
-  const jours = sortie ? sortie.jours : duProgramme.length >= 2 && duProgramme.length <= 6 ? duProgramme : type === 'rando' ? [2, 6] : [1, 3, 6];
+  const jours = sortie ? sortie.jours : joursProposes(type);
   for (const c of $('objectif-jours').querySelectorAll('input')) c.checked = jours.includes(Number(c.value));
   const notees = etat.seances.filter((s) => compteVers(type, s) && s.date <= aujourdhui), longues = notees.filter((s) => joursEntre(s.date, aujourdhui) <= FENETRE_SORTIE).map((s) => s.course.distanceKm);
   const semaine = notees.filter((s) => joursEntre(s.date, aujourdhui) < 28).reduce((t, s) => t + s.course.distanceKm, 0) / 4;

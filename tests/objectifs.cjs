@@ -185,6 +185,10 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   verifier('Deux dernières semaines : séries divisées par deux, charges tenues', [true, true, true], [charges[0][0] === 4, charges[2][0] === 2, charges[2][1] >= charges[1][1]]);
   const test = await m.evaluate(() => prevuesDu('2027-03-06').filter((x) => x.jourJ).map((x) => [x.nom, x.exercices[0].fixe.map((v) => [v.reps, v.chargeKg])])[0]);
   verifier('Jour J : montée progressive, puis 105 kg', ['Test Squat', [5, 3, 2, 1, 1], 105, true], [test[0], test[1].map((x) => x[0]), test[1].at(-1)[1], test[1].every((x, i) => !i || x[1] > test[1][i - 1][1])]);
+  const propose = (texteProgramme) => m.evaluate((x) => { const garder = etat.programme; etat.programme = x ? { ...garder, texte: x } : null; const l = [joursProposes('course'), joursProposes('rando')]; etat.programme = garder; return l; }, texteProgramme);
+  verifier('Jours proposés sans programme : mardi, jeudi, dimanche ; randonnée mercredi, dimanche', [[1, 3, 6], [2, 6]], await propose(''));
+  const [libres] = await propose('Lundi : Footing 8 km\nMardi : A\nSquat : 90 kg\nMercredi : B\nCurl : 10 kg\nJeudi : C\nPresse à cuisses : 100 kg');
+  verifier('Avec jambes mardi et jeudi, footing lundi : lundi gardé, jours de jambes évités, un jour de week-end', [true, false, false, true], [libres.includes(0), libres.includes(1), libres.includes(3), libres.some((j) => j >= 5)]);
   verifier('Le programme n\'est pas réécrit : le squat y suivait déjà un cycle', PLAN.texte, (await etatDe(m)).programme.texte);
   await m.click('#fen-suivi [data-fermer]');
 
