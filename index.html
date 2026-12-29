@@ -1043,6 +1043,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
         <dt>Double progression</dt><dd>Autres exercices. Toutes les séries en haut de la plage : charge en hausse.</dd>
         <dt>Décharge</dt><dd>Semaine 6 : moitié des séries, 60&nbsp;% des distances.</dd>
         <dt>Courses</dt><dd>Au plus 10&nbsp;% au-delà de la plus longue des 30 derniers jours (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110" target="_blank" rel="noopener">Frandsen, 2025</a>).</dd>
+        <dt>Évaluation et prévisions</dt><dd>Séances validées seulement. Prévision : la hausse du plan, multipliée par la part de séances validées sur les 4 dernières semaines, choix de l'application. La charge écrite au programme et le niveau déclaré servent uniquement de départ au plan. Charge maximale : elle suppose que tu gardes en réserve les répétitions demandées.</dd>
         <dt>Temps de course</dt><dd>Meilleure course des 12 dernières semaines, ramenée à chaque distance (Riegel, exposant 1,07). Marathon : kilomètres par semaine compris (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/" target="_blank" rel="noopener">Vickers, 2016</a>). 100&nbsp;m de montée comptent comme 1&nbsp;km.</dd>
         <dt>Plan de course</dt><dd>Une seule séance intense par semaine, le reste facile (<a href="https://pubmed.ncbi.nlm.nih.gov/23752040/" target="_blank" rel="noopener">Muñoz, 2014</a>). Une semaine légère sur 4. Sorties longues d'après <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/" target="_blank" rel="noopener">Fokkema, 2020</a> et <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/" target="_blank" rel="noopener">Knopp, 2024</a> pour le semi et le marathon, choix de l'application pour les autres distances. Volume réduit de 41 à 60&nbsp;% avant le jour J (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/" target="_blank" rel="noopener">Wang, 2023</a>).</dd>
         <dt>Plan de force</dt><dd>Maximum relevé de 10&nbsp;% au plus en 10 semaines, puis moitié des séries les 2 dernières semaines, charges tenues (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/" target="_blank" rel="noopener">Travis, 2020</a>).</dd>
@@ -1679,6 +1680,10 @@ const ML_PAR_METRE_MONTE_MARCHE = 1.8;
 /* Prédictions */
 const RIEGEL = 1.07;                   /* exposant retenu pour des coureurs de loisir (Vickers et Vertosick, 2016) */
 const M_PAR_KM_EFFORT = 100;           /* 100 m de montée comptés comme 1 km : km-effort de l'ITRA */
+const FENETRE_REGULARITE = 28;         /* séances validées et prévues : comparées sur 4 semaines */
+const SEMAINES_MESUREES = 2;           /* semaines du plan avec une sortie validée avant d'oublier le niveau déclaré */
+const REGULARITE_MIN = 3;              /* séances prévues avant de juger la régularité */
+const PART_REGULIERE = 0.7;            /* course et randonnée : part de séances validées sous laquelle le plan n'est plus suivi */
 const FENETRE_BASE = 84;               /* une course sert de base pendant 12 semaines */
 const KM_BASE_MIN = 3;
 const RAPPORT_MAX = 4.5;               /* pas de prédiction au-delà de 4,5 fois la distance courue */
@@ -3646,8 +3651,7 @@ function planActif() {
   if (!etat.programme) return null;
   const { modifieLe } = etat.programme;
   const plan = { ...PLAN_PAR_DEFAUT, bases: {}, references: {}, ...etat.programme, debut: lundiDe(etat.programme.debut || modifieLe) };
-  /* Déduits des séances : non énumérables, donc jamais enregistrés avec le programme */
-  Object.defineProperty(plan, 'attente', { value: seanceEnAttente() });
+  /* Déduit des séances validées : non énumérable, donc jamais enregistré avec le programme */
   Object.defineProperty(plan, 'calendrier', { value: calendrierDuPlan(plan) });
   return plan;
 }
@@ -3716,24 +3720,11 @@ function coursePrevue(prevue, lundi) {
   const passee = seancesNommees(prevue.type, prevue.nom).at(-1);
   return passee ? { ...simple, objectif: { km: passee.course.distanceKm, dplus: passee.course.deniveleM } } : { ...simple, propose: true, objectif: distanceProposee(prevue) };
 }
-/* Séance commencée, pas encore enregistrée : ses séries notées comptent déjà pour les semaines suivantes.
-   Le jour même, seuls les exercices terminés comptent. */
-function seanceEnAttente() {
-  const b = lireBrouillon();
-  if (!b || !b.nom || !dateValide(b.date) || b.date > dateLocale()) return null;
-  const passee = b.date < dateLocale();
-  const exercices = b.exercices.filter((x) => x.nom && (passee || x.series.every((v) => v.reps))).map((x) => ({
-    nom: x.nom, ...(x.adapte ? { adapte: true } : {}),
-    series: x.series.map((v) => ({ reps: lireNombre(v.reps || ''), chargeKg: v.charge ? lireNombre(v.charge) : v.inconnue ? null : 0 }))
-      .filter((v) => !erreurNombre('reps', v.reps) && !erreurNombre('chargeKg', v.chargeKg))
-  })).filter((x) => x.series.length);
-  return exercices.length ? { id: 'attente', date: b.date, type: 'muscu', nom: b.nom, exercices } : null;
-}
 /* Rang de chaque semaine passée dans le plan. Une semaine sans aucune séance ne fait pas avancer : elle se rejoue.
    Une décharge vide compte, c'était du repos. Après 4 semaines vides de suite, un nouveau cycle commence. */
 function calendrierDuPlan(plan) {
   const courante = lundiDe(dateLocale()), rangs = new Map(), vides = new Set();
-  const notees = new Set([...etat.seances, ...(plan.attente ? [plan.attente] : [])].map((x) => lundiDe(x.date)));
+  const notees = new Set(etat.seances.map((x) => lundiDe(x.date)));
   let index = 0, suite = 0;
   for (let l = plan.debut; l < courante; l = ajouterJours(l, 7)) {
     rangs.set(l, index);
@@ -3822,11 +3813,27 @@ function seriesDeTravail(r, prevues, series) {
   const rangs = series.map((s, i) => i).sort((a, b) => series[b].chargeKg - series[a].chargeKg || a - b).slice(0, prevues);
   return series.filter((_, i) => rangs.includes(i));
 }
-const seancesNommees = (type, nom) => seancesRecentes().reverse().filter((x) => x.type === type && x.nom.toLowerCase() === nom.toLowerCase());
-/* Séances de musculation de ce nom. Pour prévoir la semaine du « lundi », celle qui attend d'être enregistrée compte aussi. */
-function seancesSuivies(plan, nom, lundi = '') {
-  const a = plan.attente, notees = seancesNommees('muscu', nom);
-  return a && a.nom.toLowerCase() === nom.toLowerCase() && lundiDe(a.date) < lundi ? [...notees, a].sort((x, y) => x.date.localeCompare(y.date)) : notees;
+/* Séance validée -> séance du programme qu'elle remplace, quand elle a été renommée pour ce jour. Relu seulement si une donnée change. */
+let liensGardes = null;
+function liensSeances() {
+  const cle = [etat.seances, etat.jours, etat.programme];
+  if (liensGardes && cle.every((v, i) => v === liensGardes.cle[i])) return liensGardes;
+  const noms = new Set(etat.programme ? seancesProgramme(etat.programme).map(cleSeance) : []), origines = new Map(), renommees = Object.entries(etat.jours).flatMap(([date, { avec }]) => avec.filter((x) => x.suit || x.remplace).map((x) => ({ lundi: lundiDe(date), x })));
+  if (renommees.length) for (const s of etat.seances) {
+    const lien = !noms.has(cleSeance(s)) && renommees.find(({ lundi, x }) => memeSeance(x, s) && lundi === lundiDe(s.date));
+    if (lien) origines.set(s.id, lien.x.suit || lien.x.remplace);
+  }
+  liensGardes = { cle, noms, origines };
+  return liensGardes;
+}
+/* La séance validée « s » est-elle la séance prévue « x » ? */
+const estSeance = (s, x) => memeSeance(s, x) || liensSeances().origines.get(s.id) === cleSeance(x);
+const seancesNommees = (type, nom) => seancesRecentes().reverse().filter((s) => estSeance(s, { type, nom }));
+/* Séances validées qui font avancer un exercice : celles de sa séance, et celles hors programme (« libre »), qui ne comptent que si elles font mieux. */
+function seancesSuivies(s, nom) {
+  const { noms, origines } = liensSeances();
+  return seancesRecentes().reverse().filter((v) => v.type === 'muscu').flatMap((seance) => (estSeance(seance, s) ? [{ seance, libre: false, series: seance.exercices.filter((e) => cleExercice(e.nom) === cleExercice(nom)).flatMap((e) => e.series) }]
+    : noms.has(cleSeance(seance)) || origines.has(seance.id) ? [] : [{ seance, libre: true, series: seance.exercices.filter((e) => memeExercice(e.nom, nom)).flatMap((e) => e.series) }])).filter((v) => v.series.length);
 }
 /* ---------- Cycle de force ----------
    Les 10 semaines à partir du maximum estimé : [{ reps, chargeKg, max }] par semaine. « max » : dernière série, le plus possible de répétitions.
@@ -3846,26 +3853,29 @@ function semainesCycle(max, series, decharge) {
 }
 /* Relit les séances faites et tient à jour le maximum estimé :
    mieux que lui sur une série : il monte à cette valeur ; une série sous l'objectif : −5 % ; objectif tenu : inchangé.
-   Cycle terminé sur une réussite, avec au moins 5 séances : + la marge au cycle suivant. */
-function suivreCycle(plan, s, x, lundi) {
+   Cycle terminé sur une réussite, avec au moins 5 séances : + la marge au cycle suivant.
+   « prouve » : le maximum vient d'au moins une séance validée. Sinon c'est la charge écrite au programme, un simple point de départ. */
+function suivreCycle(plan, s, x) {
   const r = reglageExercice(x), cle = cleExercice(x.nom), base = baseSuivi(plan, cleSuivi(s.nom, x.nom));
   const mesurer = (l, reserve = 0) => Math.max(...l.map((v) => unRM(v.chargeKg, Math.min(v.reps, REPS_1RM_FIABLE) + reserve)));
   const passages = [], anciens = [];
-  const seances = seancesSuivies(plan, s.nom, lundi).map((seance) => ({ seance, fait: seriesDeTravail(r, r.series, seance.exercices.filter((e) => cleExercice(e.nom) === cle).flatMap((e) => e.series)) }))
-    .filter(({ fait }) => fait.length).map((v) => ({ ...v, ou: semaineDuPlan(plan, v.seance.date), mesure: mesurer(v.fait) }));
-  const semaines = new Set(seances.map((v) => lundiDe(v.seance.date)));
-  /* Départ : maximum gardé au dernier retour en semaine 1, sinon programme. Une meilleure performance d'avant le cycle le relève ;
-     si le programme ne dit pas combien de répétitions, elle le remplace. */
+  const seances = seancesSuivies(s, x.nom).map(({ seance, libre, series }) => { const fait = seriesDeTravail(r, r.series, series); return { seance, libre, fait, ou: semaineDuPlan(plan, seance.date), mesure: mesurer(fait) }; });
+  const semaines = new Set(seances.filter((v) => !v.libre).map((v) => lundiDe(v.seance.date)));
+  /* Départ : maximum gardé au dernier retour en semaine 1, sinon programme. Une meilleure performance validée avant le cycle le relève ;
+     si le programme ne dit pas combien de répétitions, elle le remplace. Exercice nouveau dans cette séance : toutes les séances validées comptent. */
   const garde = plan.references[cleSuivi(s.nom, x.nom)], tenue = garde && garde.depart === departCycle(x, r);
-  const avantCycle = Math.max(0, ...seances.filter((v) => v.seance.date >= base && v.ou.index < 0).map((v) => v.mesure));
-  let max = tenue ? garde.max : r.max, cycle = null, faites = 0, reussie = false, rampe = false;
-  if (avantCycle && (avantCycle > max || (r.propose && !tenue))) max = avantCycle;
+  const nouveau = !tenue && !seances.some((v) => !v.libre && v.seance.date < base);
+  const avantCycle = Math.max(nouveau ? maxNote(x.nom, base > plan.debut ? base : plan.debut) || 0 : 0, ...seances.filter((v) => v.seance.date >= base && v.ou.index < 0).map((v) => v.mesure));
+  let max = tenue ? garde.max : r.max, cycle = null, faites = 0, reussie = false, rampe = false, prouve = Boolean(tenue && (garde.valide ?? seances.some((v) => v.mesure && v.seance.date < base)));
+  if (avantCycle && (avantCycle >= max * 0.999 || (r.propose && !tenue))) { max = avantCycle; prouve = true; }
   const depart = max;
   const valide = () => faites >= SEANCES_CYCLE_MIN && reussie;
-  for (const { seance, fait, ou, mesure } of seances) {
+  for (const { seance, libre, fait, ou, mesure } of seances) {
+    if (libre) { if (seance.date >= base && ou.index >= 0 && mesure > (max || 0) * 1.001) { max = mesure; prouve = true; } continue; }
     if (seance.date < base || ou.index < 0 || !mesure) { anciens.push({ date: seance.date, fait, verdict: 'ancien', objectif: fait }); continue; }
     const ici = lundiDe(seance.date), hausse = max === null || (passages.length && lundiDe(passages.at(-1).date) === ici) ? null : hausseForce(plan, x.nom, ici, max, r.gain);
     if (cycle !== null && ou.cycle > cycle) { if (valide() && hausse === null && !rampe) max += r.gain; faites = 0; reussie = false; rampe = false; }
+    const acquis = max;
     if (hausse) { max += hausse; rampe = true; } /* objectif daté : la hausse de fin de cycle est déjà prise */
     cycle = ou.cycle;
     const etape = etapeCycle(plan, semaines, ici, x.nom), avant = semainesCycle(max, r.series, plan.allegee)[etape - 1];
@@ -3873,15 +3883,15 @@ function suivreCycle(plan, s, x, lundi) {
     if (max === null) { max = mesurer(fait, reserveEtape(plan, etape) ?? RESERVE_DECHARGE); verdict = 'depart'; } /* première charge trouvée, avec la réserve demandée */
     else if (mesure > max * 1.001) { max = mesure; verdict = 'record'; }
     else if (ou.allegee) verdict = 'allegee';
-    else if (estAdapte(seance, cle)) verdict = 'adapte';
+    else if (estAdapte(seance, cle)) { max = acquis; verdict = 'adapte'; } /* séance allégée exprès : elle ne prouve pas la hausse */
     else if (fait.some((v) => unRM(v.chargeKg, v.reps) < unRM(avant[0].chargeKg, avant[0].reps) * TOLERANCE_CYCLE)) { max = Math.max(mesure, max * (1 - BAISSE_CYCLE)); verdict = 'baisse'; }
     faites++;
-    if (!['allegee', 'adapte'].includes(verdict)) reussie = verdict !== 'baisse';
+    if (!['allegee', 'adapte'].includes(verdict)) { reussie = verdict !== 'baisse'; prouve = true; }
     passages.push({ date: seance.date, id: seance.id, fait, verdict, avant, max, cycle, valide: valide(), clos: ou.numero === SEMAINES_CYCLE });
   }
-  if (max === null) { const passe = derniereFois(x.nom, dateLocale(), null); if (passe) max = mesurer(passe.exercice.series) || null; }
+  if (max === null) { const passe = derniereFois(x.nom, dateLocale(), null); if (passe) max = mesurer(passe.exercice.series) || null; prouve = max !== null; }
   for (const v of passages) v.objectif = objectifCycle(plan, { ...v, r, semaines }, ajouterJours(lundiDe(v.date), 7));
-  return { r, max, depart, cycle, date: passages.at(-1)?.date, valide: valide(), clos: Boolean(passages.at(-1)?.clos), passages, anciens, semaines };
+  return { r, max, prouve, depart, cycle, date: passages.at(-1)?.date, valide: valide(), clos: Boolean(passages.at(-1)?.clos), passages, anciens, semaines };
 }
 /* Étape du cycle pour un exercice : elle avance seulement les semaines où il a été fait. « semaines » : lundis de celles-ci.
    Les semaines à venir sont supposées faites. La décharge reste commune à tout le plan. */
@@ -3906,8 +3916,9 @@ function etapeCycle(plan, semaines, lundi, nom) {
 }
 /* Répétitions à garder en réserve, ou null en décharge. Sans décharge, la semaine 6 garde l'effort de la semaine 5. */
 const reserveEtape = (plan, etape) => (!CYCLE[etape - 1].decharge ? CYCLE[etape - 1].reserve : plan.allegee ? null : CYCLE[etape - 2].reserve);
-/* Maximum utilisé pour la semaine du « lundi » : les cycles à venir sont supposés réussis. */
-function maxCycle(plan, { r, max, cycle, date, valide, clos }, lundi) {
+/* Maximum utilisé pour la semaine du « lundi ». Charges du plan : les semaines à venir sont supposées validées.
+   Prévision : « part » réduit les hausses à venir à la part des séances prévues qui sont vraiment validées. */
+function maxCycle(plan, { r, max, cycle, date, valide, clos }, lundi, part = 1) {
   if (max === null) return null;
   const courante = lundiDe(dateLocale()), vise = semaineDuPlan(plan, lundi).cycle, actuel = semaineDuPlan(plan, courante).cycle;
   let total = max;
@@ -3917,17 +3928,20 @@ function maxCycle(plan, { r, max, cycle, date, valide, clos }, lundi) {
     for (let l = date ? ajouterJours(lundiDe(date), 7) : courante; l <= lundi; l = ajouterJours(l, 7)) {
       if (l < courante && l !== lundi) continue; /* semaine sans l'exercice : pas de hausse */
       const hausse = hausseForce(plan, r.nom, l, total, r.gain), ici = semaineDuPlan(plan, l).cycle;
-      if (hausse) { total += hausse; rampe = true; } else if (hausse === null && ici > avant) { if (!rampe) total += r.gain; rampe = false; }
+      if (hausse) { total += hausse * part; rampe = true; } else if (hausse === null && ici > avant) { if (!rampe) total += r.gain * part; rampe = false; }
       avant = ici;
     }
     return total;
   }
-  for (let c = cycle ?? Math.min(actuel, vise); c < vise; c++) if (c === cycle && (clos || c < actuel) ? valide : c >= actuel) total += r.gain;
+  for (let c = cycle ?? Math.min(actuel, vise); c < vise; c++) {
+    if (c === cycle && (clos || c < actuel)) total += valide ? r.gain : 0;
+    else if (c >= actuel) total += r.gain * part;
+  }
   return total;
 }
 /* Objectif qu'avait une semaine passée sans séance, d'après les séances d'avant : sert à la noter après coup. */
 function objectifManque(plan, s, x, lundi) {
-  const suivi = suivreExercice(plan, s, x, lundi), { r } = suivi, avant = suivi.passages.filter((v) => v.date < lundi).at(-1);
+  const suivi = suivreExercice(plan, s, x), { r } = suivi, avant = suivi.passages.filter((v) => v.date < lundi).at(-1);
   if (r.cycle) return objectifCycle(plan, avant ? { ...avant, r, semaines: suivi.semaines } : { ...suivi, max: suivi.depart ?? suivi.max, cycle: null }, lundi);
   const objectif = avant ? avant.objectif : suivi.depart;
   return semaineDuPlan(plan, lundi).allegee ? allegerSeries(r, objectif) : objectif;
@@ -3937,7 +3951,7 @@ function objectifCycle(plan, suivi, lundi, part = 1, etape = etapeCycle(plan, su
   return semainesCycle(max === null ? null : max * part, suivi.r.series, plan.allegee)[etape - 1];
 }
 function semaineCycle(plan, s, x, lundi) {
-  const suivi = suivreCycle(plan, s, x, lundi), { r, passages, anciens } = suivi, courante = lundiDe(dateLocale());
+  const suivi = suivreCycle(plan, s, x), { r, passages, anciens } = suivi, courante = lundiDe(dateLocale());
   const { cycle, allegee } = semaineDuPlan(plan, lundi), numero = etapeCycle(plan, suivi.semaines, lundi, x.nom);
   const dedans = [...anciens, ...passages].filter((v) => v.date >= lundi && v.date <= ajouterJours(lundi, 6)).at(-1);
   const commun = { r, numero, cycle, allegee, reserve: allegee ? null : reserveEtape(plan, numero) };
@@ -3947,8 +3961,8 @@ function semaineCycle(plan, s, x, lundi) {
   const precedente = etapesCycle(plan).filter((n) => n < numero).at(-1);
   return { ...commun, etat: 'prevu', premiere: lundi === courante, pause, refaire: false, avant: precedente && !pause ? objectifCycle(plan, suivi, lundi, 1, precedente) : null, objectif: affuterForce(x.nom, lundi, objectifCycle(plan, suivi, lundi, part)) };
 }
-function suivreExercice(plan, s, x, lundi) {
-  if (reglageExercice(x).cycle) return suivreCycle(plan, s, x, lundi);
+function suivreExercice(plan, s, x) {
+  if (reglageExercice(x).cycle) return suivreCycle(plan, s, x);
   const r = reglageExercice(x), cle = cleExercice(x.nom), base = baseSuivi(plan, cleSuivi(s.nom, x.nom));
   let { chargeKg } = x;
   if (chargeKg === null) {
@@ -3957,10 +3971,14 @@ function suivreExercice(plan, s, x, lundi) {
   }
   let objectif = Array.from({ length: r.series }, () => ({ reps: r.min, chargeKg })), echecs = 0;
   const depart = objectif, passages = [], anciens = []; /* anciens : notés avant le dernier réglage, montrés sans décider de la suite */
-  for (const seance of seancesSuivies(plan, s.nom, lundi)) {
-    const fait = seriesDeTravail(r, r.series, seance.exercices.filter((e) => cleExercice(e.nom) === cle).flatMap((e) => e.series));
-    if (!fait.length) continue;
-    if (seance.date < base) { anciens.push({ date: seance.date, fait, verdict: 'ancien', objectif: fait }); continue; }
+  for (const { seance, libre, series } of seancesSuivies(s, x.nom)) {
+    const fait = seriesDeTravail(r, r.series, series);
+    if (seance.date < base) { if (!libre) anciens.push({ date: seance.date, fait, verdict: 'ancien', objectif: fait }); continue; }
+    if (libre) {
+      const mieux = semaineDuPlan(plan, seance.date).allegee ? null : suiteAdaptee(suiteExercice(r, objectif, fait, echecs), objectif, fait, echecs);
+      if (mieux && mieux.verdict !== 'adapte') ({ objectif, echecs } = mieux);
+      continue;
+    }
     const normale = semaineDuPlan(plan, seance.date).allegee ? { verdict: 'allegee', objectif, echecs } : suiteExercice(r, objectif, fait, echecs);
     const suite = estAdapte(seance, cle) && normale.verdict !== 'allegee' ? suiteAdaptee(normale, objectif, fait, echecs) : normale;
     passages.push({ date: seance.date, id: seance.id, fait, verdict: suite.verdict, avant: objectif, objectif: suite.objectif });
@@ -4038,7 +4056,7 @@ function semaineSuivie(plan, lundi, { passages, anciens, depart, avancer, allege
 }
 function semaineExercice(plan, s, x, lundi) {
   if (reglageExercice(x).cycle) return semaineCycle(plan, s, x, lundi);
-  const { r, passages, anciens, objectif } = suivreExercice(plan, s, x, lundi);
+  const { r, passages, anciens, objectif } = suivreExercice(plan, s, x);
   const dernier = passages.at(-1), utile = passages.filter((v) => !['allegee', 'adapte'].includes(v.verdict)).at(-1);
   const pause = dernier && joursEntre(dernier.date, dateLocale()) > JOURS_PAUSE;
   const depart = pause ? objectif.map((o) => ({ reps: r.min, chargeKg: baisserCharge(r, o.chargeKg) })) : objectif;
@@ -4057,7 +4075,7 @@ function semaineCourse(plan, s, lundi) {
 function reprise(plan, x, lundi) {
   const avant = ajouterJours(lundi, -7), dimanche = ajouterJours(lundi, -1);
   if (avant < plan.debut || semaineDuPlan(plan, avant).allegee || baseSuivi(plan, cleSuivi(x.nom, x.exercices.length ? x.exercices[0].nom : '')) > dimanche) return false;
-  return ![...etat.seances, ...(plan.attente ? [plan.attente] : [])].some((s) => s.type === x.type && s.nom.toLowerCase() === x.nom.toLowerCase() && s.date >= avant && s.date <= dimanche);
+  return !etat.seances.some((s) => estSeance(s, x) && s.date >= avant && s.date <= dimanche);
 }
 /* Une charge nouvelle ou modifiée repart d'aujourd'hui, ou de demain si la séance du jour est déjà notée. */
 const baseDuJour = (nomSeance, type) => (seancesNommees(type, nomSeance).some((x) => x.date === dateLocale()) ? ajouterJours(dateLocale(), 1) : dateLocale());
@@ -4157,27 +4175,44 @@ function affuterForce(nom, lundi, series) {
   const o = objectifForce(nom, lundi);
   return o && lundi >= lundiDe(o.debut) && joursEntre(lundi, lundiDe(o.date)) < 7 * AFFUTAGE_FORCE ? series.slice(0, Math.ceil(series.length / 2)) : series;
 }
-/* Suivi de l'exercice dans le programme : { plan, s, x, suivi }. S'il est dans plusieurs séances, le meilleur maximum compte. */
+/* Suivi de l'exercice dans le programme : { plan, s, x, suivi }. S'il est dans plusieurs séances, le meilleur maximum compte, validé d'abord. */
 function suiviForce(nom) {
   const plan = planActif();
   if (!plan) return null;
   const suivis = lireProgramme(plan.texte).seances.flatMap((s) => s.exercices.filter((x) => memeExercice(x.nom, nom) && reglageExercice(x).cycle).map((x) => ({ plan, s, x, suivi: suivreCycle(plan, s, x) })));
-  return suivis.reduce((a, b) => (!a || (b.suivi.max || 0) > (a.suivi.max || 0) ? b : a), null);
+  const rang = ({ suivi }) => (suivi.prouve ? 1e6 : 0) + (suivi.max || 0);
+  return suivis.reduce((a, b) => (!a || rang(b) > rang(a) ? b : a), null);
 }
-/* Meilleur maximum estimé des 12 dernières semaines, hors programme. null si l'exercice n'a pas été noté avec une charge. */
-function maxNote(nom) {
-  const valeurs = etat.seances.filter((s) => s.type === 'muscu' && joursEntre(s.date, dateLocale()) <= FENETRE_BASE).flatMap((s) => s.exercices.filter((e) => memeExercice(e.nom, nom)).flatMap((e) => e.series))
+/* Meilleur maximum estimé des séances validées dans les 12 semaines avant cette date (exclue). null si l'exercice n'a pas été noté avec une charge. */
+function maxNote(nom, avant = ajouterJours(dateLocale(), 1)) {
+  const valeurs = etat.seances.filter((s) => s.type === 'muscu' && s.date < avant && joursEntre(s.date, avant) <= FENETRE_BASE + 1).flatMap((s) => s.exercices.filter((e) => memeExercice(e.nom, nom)).flatMap((e) => e.series))
     .filter((v) => v.chargeKg > 0).map((v) => unRM(v.chargeKg, Math.min(v.reps, REPS_1RM_FIABLE)));
   return valeurs.length ? Math.max(...valeurs) : null;
 }
-const maxActuel = (nom) => suiviForce(nom)?.suivi.max ?? maxNote(nom);
-function maxPrevu(nom, date) {
-  const f = suiviForce(nom);
-  return f && f.suivi.max !== null ? maxCycle(f.plan, f.suivi, lundiDe(date)) : maxNote(nom);
+/* Niveau évalué : séances validées seulement. null tant qu'il n'y en a pas, même si le programme donne une charge. */
+const maxActuel = (nom, f = suiviForce(nom)) => (f && f.suivi.prouve ? f.suivi.max : maxNote(nom));
+/* Séances validées et prévues depuis le début du plan, sur 4 semaines au plus. « part » : null si le plan n'a pas encore commencé. */
+function regularite(depuis, estPrevue, compte) {
+  const aujourdhui = dateLocale(), limite = ajouterJours(aujourdhui, 1 - FENETRE_REGULARITE), debut = depuis > limite ? depuis : limite, plan = planActif();
+  let prevues = 0;
+  for (let d = debut; d < aujourdhui; d = ajouterJours(d, 1)) prevues += prevuesDu(d, plan).filter(estPrevue).length;
+  const validees = etat.seances.filter((s) => s.date >= debut && s.date <= aujourdhui && compte(s)).length;
+  return { validees, prevues: Math.max(prevues, validees), part: prevues + validees ? Math.min(1, validees / Math.max(1, prevues)) : null };
 }
+function regulariteForce({ plan, s, x }) {
+  const base = baseSuivi(plan, cleSuivi(s.nom, x.nom)), avec = (v) => v.type === 'muscu' && v.exercices.some((e) => memeExercice(e.nom, x.nom));
+  return regularite(base > plan.debut ? base : plan.debut, avec, avec);
+}
+const regulariteSortie = (o) => regularite(o.debut, (x) => x.objectif === o.id, (s) => compteVers(o.type, s));
+/* Maximum prévu à une date, au rythme des séances validées. null sans séance validée dans le plan. */
+function maxPrevu(nom, date, f = suiviForce(nom), part = f && f.suivi.prouve ? regulariteForce(f).part : null) {
+  return part === null ? null : maxCycle(f.plan, f.suivi, lundiDe(date), part);
+}
+/* Maximum si tout le plan est validé : il fixe les charges, et part au besoin de la charge déclarée. */
+function maxPlan(nom, date, f = suiviForce(nom)) { return f && f.suivi.max !== null ? maxCycle(f.plan, f.suivi, lundiDe(date)) : maxNote(nom); }
 /* Jour du test : montée progressive, puis la charge visée, ou celle que la prévision permet */
 function seanceTest(o) {
-  const max = maxPrevu(o.exercice, o.date) ?? o.departKg, possible = o.reps === 1 ? max : max / (1 + o.reps / 30), pas = o.chargeKg < 40 ? 1 : 2.5;
+  const max = maxPrevu(o.exercice, o.date) ?? maxPlan(o.exercice, o.date) ?? o.departKg, possible = o.reps === 1 ? max : max / (1 + o.reps / 30), pas = o.chargeKg < 40 ? 1 : 2.5;
   const charge = Math.min(o.chargeKg, Math.max(pas, Math.floor(possible / pas + 0.02) * pas)), arrondi = (part) => arrondir(Math.max(pas, Math.round((charge * part) / pas) * pas));
   const series = [[5, 0.5], [3, 0.7], [2, 0.8], [1, 0.9]].map(([reps, part]) => ({ reps, chargeKg: arrondi(part) }));
   return {
@@ -4241,13 +4276,15 @@ function rolesJours(o) {
    Le niveau déclaré vaut pour les 4 semaines d'avant le plan. */
 function niveauAu(lundi, sorties, o, premier) {
   const avant = sorties.filter((x) => x.date < lundi), dans = (jours) => avant.filter((x) => joursEntre(x.date, lundi) <= jours);
+  /* Le niveau déclaré lance le plan. Après deux semaines terminées avec une sortie validée, seules les sorties comptent. */
+  const mesure = new Set(avant.filter((x) => x.validee && x.date >= premier).map((x) => lundiDe(x.date)).filter((l) => l < lundiDe(dateLocale()))).size >= SEMAINES_MESUREES;
   const semaines = [1, 2, 3, 4].map((i) => {
     const l = ajouterJours(lundi, -7 * i), km = avant.filter((x) => x.date >= l && x.date <= ajouterJours(l, 6)).reduce((t, x) => t + x.km, 0);
-    return l < premier ? Math.max(km, o.depart.km) : km;
-  }).sort((a, b) => b - a);
-  const declare = joursEntre(premier, lundi) < FENETRE_SORTIE ? o.depart.longue : 0, recentes = dans(FENETRE_SORTIE);
+    return l >= premier ? km : mesure ? km || null : Math.max(km, o.depart.km);
+  }).filter((km) => km !== null).sort((a, b) => b - a);
+  const declare = !mesure && joursEntre(premier, lundi) < FENETRE_SORTIE ? o.depart.longue : 0, recentes = dans(FENETRE_SORTIE);
   const longue = Math.max(declare, ...recentes.map((x) => x.km)), dplus = Math.max(0, ...recentes.map((x) => x.dplus || 0));
-  if (longue) return { longue, dplus, volume: Math.max(longue, (semaines[0] + semaines[1]) / 2) };
+  if (longue) return { longue, dplus, volume: Math.max(longue, semaines.length > 1 ? (semaines[0] + semaines[1]) / 2 : semaines[0]) };
   const ancienne = PART_COURSE_REPRISE * Math.max(0, ...dans(FENETRE_BASE).map((x) => x.km)); /* rien depuis 30 jours : reprise douce */
   return { longue: ancienne, dplus, volume: 1.5 * ancienne };
 }
@@ -4330,7 +4367,7 @@ function composerSemaine(o, lundi, sorties, { debut, roles, allures, apresCourse
 /* Plan complet : { debut, semaines }. Les semaines passées partent du niveau d'alors, les suivantes supposent le plan suivi. */
 function simulerPlan(o, precedent = null, simulees = []) {
   const aujourdhui = dateLocale(), courante = lundiDe(aujourdhui), debut = precedent && precedent.date >= o.debut ? ajouterJours(precedent.date, 1) : o.debut;
-  const notees = etat.seances.filter((s) => compteVers(o.type, s)).map((s) => ({ date: s.date, nom: s.nom.toLowerCase(), km: s.course.distanceKm, dplus: s.course.deniveleM }));
+  const notees = etat.seances.filter((s) => compteVers(o.type, s)).map((s) => ({ date: s.date, nom: s.nom.toLowerCase(), km: s.course.distanceKm, dplus: s.course.deniveleM, validee: true }));
   const prevues = simulees.filter((x) => compteVers(o.type, x)).map((x) => ({ date: x.date, km: x.fixe.km, dplus: x.fixe.dplus })), semaines = [], options = { debut, roles: rolesJours(o), allures: alluresDe(o, baseCourse()) };
   for (let l = lundiDe(debut); l <= o.date && debut <= o.date; l = ajouterJours(l, 7)) {
     const w = composerSemaine(o, l, l < courante ? notees : [...notees, ...prevues], { ...options, apresCourse: Boolean(precedent) && l <= ajouterJours(lundiDe(precedent.date), 7) && l < lundiDe(o.date) });
@@ -4372,29 +4409,41 @@ function reussite(o) {
   return etat.seances.find((s) => s.type === o.type && s.date >= (o.tempsMin ? o.debut : ajouterJours(o.date, -2)) && s.date <= ajouterJours(o.date, 2) && s.course.distanceKm >= 0.98 * o.distanceKm
     && (s.course.deniveleM || 0) >= 0.8 * (o.deniveleM || 0) && (!o.tempsMin || (s.dureeMin * o.distanceKm) / Math.max(o.distanceKm, s.course.distanceKm) <= o.tempsMin)) || null;
 }
-/* { verdict, raisons, actuel, prevu }. « actuel » et « prevu » : minutes, ou kg de maximum estimé ; null si inconnus. */
+/* « actuel » : niveau évalué. « prevu » : au jour J, au rythme des séances validées. Minutes, ou kg de maximum estimé ; null sans séance validée.
+   « siPlan » : au jour J si tout le plan est validé. « possible » : verdict sans la régularité, pour chercher une autre date. */
 function evaluerObjectif(o, plan = null) {
   const semaines = Math.max(0, joursEntre(dateLocale(), o.date) / 7), raisons = [];
   if (o.type === 'muscu') {
-    const actuel = maxActuel(o.exercice) ?? o.departKg, vise = maxVise(o), rythme = semaines ? ((vise / actuel - 1) * 10) / semaines : Infinity;
-    const verdict = vise <= actuel * 1.001 || rythme <= SEUILS_FORCE.realiste ? 'realiste' : rythme <= SEUILS_FORCE.plafond ? 'ambitieux' : 'court';
-    if (verdict !== 'realiste') raisons.push(`Il faudrait ${signe((vise / actuel - 1) * 100)} % en ${dureeLisible(Math.max(1, joursEntre(dateLocale(), o.date)))}. Repère : 2 à 11 % en 6 à 10 semaines dans les études.`);
-    return { verdict, raisons, actuel, prevu: etat.objectifs.some((x) => x.id === o.id) ? maxPrevu(o.exercice, o.date) ?? actuel : Math.min(vise, actuel * (1 + (SEUILS_FORCE.plafond * semaines) / 10)) };
+    const f = suiviForce(o.exercice), actuel = maxActuel(o.exercice, f), depart = actuel ?? f?.suivi.max ?? o.departKg, vise = maxVise(o), rythme = semaines ? ((vise / depart - 1) * 10) / semaines : Infinity;
+    const possible = vise <= depart * 1.001 || rythme <= SEUILS_FORCE.realiste ? 'realiste' : rythme <= SEUILS_FORCE.plafond ? 'ambitieux' : 'court';
+    if (possible !== 'realiste') raisons.push(`Il faudrait ${signe((vise / depart - 1) * 100)} % en ${dureeLisible(Math.max(1, joursEntre(dateLocale(), o.date)))}. Repère : 2 à 11 % en 6 à 10 semaines dans les études.`);
+    const suivi = etat.objectifs.some((x) => x.id === o.id), rythmeValide = suivi && f && f.suivi.prouve ? regulariteForce(f) : { part: null };
+    const siPlan = suivi ? maxPlan(o.exercice, o.date, f) ?? depart : Math.min(vise, depart * (1 + (SEUILS_FORCE.plafond * semaines) / 10)), prevu = maxPrevu(o.exercice, o.date, f, rythmeValide.part);
+    return { verdict: jugerRythme(possible, rythmeValide, prevu !== null && prevu < vise * 0.99 && siPlan >= vise * 0.99, raisons), possible, raisons, actuel, prevu, siPlan };
   }
   const { semaines: suite } = plan || simulerPlan(o), courante = lundiDe(dateLocale()), pic = picObjectif(o).longue;
-  const recente = Math.max(0, ...etat.seances.filter((s) => compteVers(o.type, s) && joursEntre(s.date, dateLocale()) <= FENETRE_SORTIE).map((s) => s.course.distanceKm), joursEntre(o.debut, dateLocale()) < FENETRE_SORTIE ? o.depart.longue : 0);
-  const longue = Math.max(recente, ...suite.filter((w) => w.lundi >= courante).map((w) => w.longue)), part = longue / pic;
-  let verdict = part >= 0.93 ? 'realiste' : part >= 0.7 ? 'ambitieux' : 'court';
-  if (verdict !== 'realiste') raisons.push(`Ta plus longue sortie atteindrait ${nombre(longue, 1)} km, contre ${nombre(pic)} km conseillés.`);
-  if (o.type === 'rando') { const t = dureeRando(o.distanceKm, o.deniveleM); return { verdict, raisons, actuel: null, prevu: t, longue: recente, pic }; }
-  const actuel = tempsPrevu(o), prevu = actuel === null ? null : actuel * (1 - gainCourse(semaines));
-  if (o.tempsMin && prevu !== null && o.tempsMin < prevu * 0.99) verdict = pire(verdict, o.tempsMin >= actuel * (1 - 1.5 * gainCourse(semaines)) ? 'ambitieux' : 'court');
-  if (o.tempsMin && prevu === null) raisons.push('Note une course récente pour estimer ton temps.');
-  return { verdict, raisons, actuel, prevu, longue: recente, pic };
+  /* « longue » : plus longue sortie validée. Le niveau déclaré sert seulement à juger si le plan est faisable. */
+  const recente = Math.max(0, ...etat.seances.filter((s) => compteVers(o.type, s) && joursEntre(s.date, dateLocale()) <= FENETRE_SORTIE).map((s) => s.course.distanceKm)), declaree = joursEntre(o.debut, dateLocale()) < 7 ? o.depart.longue : 0;
+  const longue = Math.max(recente, declaree, ...suite.filter((w) => w.lundi >= courante).map((w) => w.longue)), part = longue / pic;
+  let possible = part >= 0.93 ? 'realiste' : part >= 0.7 ? 'ambitieux' : 'court';
+  if (possible !== 'realiste') raisons.push(`Ta plus longue sortie atteindrait ${nombre(longue, 1)} km, contre ${nombre(pic)} km conseillés.`);
+  const rythme = regulariteSortie(o), irregulier = rythme.part !== null && rythme.part < PART_REGULIERE;
+  if (o.type === 'rando') { const t = dureeRando(o.distanceKm, o.deniveleM); return { verdict: jugerRythme(possible, rythme, irregulier, raisons), possible, raisons, actuel: null, prevu: t, siPlan: t, longue: recente, pic }; }
+  const actuel = tempsPrevu(o), gain = gainCourse(semaines);
+  const siPlan = actuel === null ? null : actuel * (1 - gain), prevu = actuel === null || rythme.part === null ? null : actuel * (1 - gain * rythme.part);
+  if (o.tempsMin && siPlan !== null && o.tempsMin < siPlan * 0.99) possible = pire(possible, o.tempsMin >= actuel * (1 - 1.5 * gain) ? 'ambitieux' : 'court');
+  if (o.tempsMin && actuel === null) raisons.push('Note une course récente pour estimer ton temps.');
+  return { verdict: jugerRythme(possible, rythme, irregulier || (Boolean(o.tempsMin) && prevu !== null && o.tempsMin < prevu * 0.99 && o.tempsMin >= siPlan * 0.99), raisons), possible, raisons, actuel, prevu, siPlan, longue: recente, pic };
+}
+/* Trop de séances manquées pour tenir la date, alors que le plan entier suffirait */
+function jugerRythme(possible, { validees, prevues }, manque, raisons) {
+  if (!manque || prevues < REGULARITE_MIN || validees >= prevues) return possible;
+  raisons.push(`${compter(validees, 'séance validée', 'séances validées')} sur ${prevues} prévues : à ce rythme, l'objectif t'échappe.`);
+  return pire(possible, 'ambitieux');
 }
 /* Première date, semaine par semaine, où l'objectif devient réaliste. null au-delà de 2 ans. */
 function dateRealiste(o) {
-  const essai = (n) => ajouterJours(o.date, 7 * n), ok = (n) => evaluerObjectif({ ...o, date: essai(n) }).verdict === 'realiste';
+  const essai = (n) => ajouterJours(o.date, 7 * n), ok = (n) => evaluerObjectif({ ...o, date: essai(n) }).possible === 'realiste';
   let bas = 0, haut = Math.floor((SEMAINES_OBJECTIF_MAX * 7 - joursEntre(dateLocale(), o.date)) / 7);
   if (haut < 1 || !ok(haut)) return null;
   while (haut - bas > 1) { const n = Math.floor((bas + haut) / 2); if (ok(n)) haut = n; else bas = n; }
@@ -4407,20 +4456,15 @@ function predictionsCourse() {
   const base = baseCourse(), parSemaine = kmParSemaine();
   return { base, temps: base ? DISTANCES_PREDITES.filter(([km]) => km <= base.km * RAPPORT_MAX).map(([km, nom]) => ({ km, nom, temps: predireTemps(base, km, parSemaine) })) : [] };
 }
-/* Maximum estimé des grands exercices, aujourd'hui et à la fin du cycle : ceux du programme, puis ceux déjà notés */
-/* Maximum d'après la charge écrite dans le programme, quand rien n'est encore noté */
-function maxProgramme(nom) {
-  const valeurs = placesExercice(nom).filter(({ x }) => x.chargeKg).map(({ x }) => unRM(x.chargeKg, Math.min(x.repsMin ?? x.reps ?? REPS_SUPPOSEES, REPS_1RM_FIABLE)));
-  return valeurs.length ? Math.max(...valeurs) : null;
-}
+/* Maximum estimé des grands exercices, aujourd'hui et à la fin du cycle, d'après les séances validées. Une charge écrite au programme ne prouve rien. */
 function predictionsForce() {
   const plan = planActif(), noms = [...GRANDS_EXERCICES, ...etat.objectifs.filter((o) => o.type === 'muscu' && o.date >= dateLocale()).map((o) => o.exercice)];
   const fin = plan ? ajouterJours(lundisDuCycle(plan, semaineDuPlan(plan, dateLocale()).cycle).at(-1), 7) : null, vus = new Set();
   return noms.flatMap((nom) => {
-    const f = suiviForce(nom), max = f?.suivi.max ?? maxNote(nom) ?? maxProgramme(nom), cle = ficheExacte(nom)?.nom || nom;
+    const f = suiviForce(nom), max = maxActuel(nom, f), prevu = plan ? maxPrevu(nom, fin, f) : null, cle = ficheExacte(nom)?.nom || nom;
     if (vus.has(cle) || (max === null && !FORCE_ACCUEIL[cle])) return [];
     vus.add(cle);
-    return [{ nom: FORCE_ACCUEIL[cle] || cle, max, fin: f && max !== null ? { date: ajouterJours(fin, -1), max: maxCycle(f.plan, f.suivi, fin) } : null }];
+    return [{ nom: FORCE_ACCUEIL[cle] || cle, max, fin: prevu === null ? null : { date: ajouterJours(fin, -1), max: prevu } }];
   });
 }
 /* ===== FIN MODULE : OBJECTIFS ET PLANS ===== */
@@ -4428,7 +4472,7 @@ function predictionsForce() {
 /* ===== DEBUT MODULE : OUTILS D'AFFICHAGE ===== */
 const $ = (id) => document.getElementById(id);
 /* Espace insécable entre un nombre et son unité, et avant les deux-points. */
-const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±≈«]) /g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d\d\b)/g, '$1\u00a0');
+const insecable = (texte) => String(texte).replace(/(\d) (?=(kcal|kg|km|cm|ans|min|g|h|m|%)(?![\p{L}\d]))/gu, '$1\u00a0').replace(/ (?=[:!?»×]|D\+)/g, '\u00a0').replace(/([×±≈«✓]) /g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d\d\b)/g, '$1\u00a0');
 const ecrire = (id, texte) => { $(id).textContent = insecable(texte); };
 function creer(balise, texte, ...enfants) {
   const el = document.createElement(balise);
@@ -5556,7 +5600,7 @@ function creerCarte({ genre, x, s }, date) {
     if (genre === 'cours') {
       const exercices = brouillon.exercices.map((e) => ({ nom: majuscule(e.nom), series: seriesBrouillon(e) })), series = exercices.flatMap((e) => e.series);
       droite = `${series.filter((v) => v.faite).length}/${series.length} séries`;
-      if (brouillon.date !== date && dateValide(brouillon.date)) remarque(`Commencée ${dateEntiere(brouillon.date).toLowerCase()}.`);
+      if (brouillon.date !== date && dateValide(brouillon.date)) remarque(`Commencée ${dateEntiere(brouillon.date).toLowerCase()}. Valide-la pour qu'elle compte.`);
       lignes.push(...exercices.map((e, i) => creerLigneExercice({ ...e, faire: () => ouvrirExercice(x, i, quand) })));
       suite = exercices.findIndex((e) => e.series.some((v) => !v.faite));
       if (suite < 0) { libelle = 'Valider la séance'; droite = 'À valider'; }
@@ -6383,7 +6427,7 @@ function lireExerciceFait(s, prevue, i) {
     titre: `${nomSeance(s)} · faite`, i, nombre: s.exercices.length, action: { nom: 'Corriger', faire: () => ouvrirMuscu(s) },
     lire: (rang) => {
       const e = s.exercices[rang], x = prevue && prevue.exercices.find((y) => cleExercice(y.nom) === cleExercice(e.nom));
-      const v = x && plan && suivreExercice(plan, prevue, x).passages.find((y) => y.id === s.id);
+      const v = x && plan && suivreExercice(plan, prevue.origine || prevue, x).passages.find((y) => y.id === s.id);
       return { nom: e.nom, series: enLecture(e.series, true), infos: [['Fait', texteSeries(e.series, enSecondes(e.nom))], ['Ensuite', v && v.objectif ? texteSeries(v.objectif, enSecondes(e.nom)) : '']] };
     }
   });
@@ -6712,7 +6756,7 @@ function resumeSuite(seance) {
     const x = lundiDe(seance.date) === lundiDe(dateLocale()) && prevuesSemaine(prochain, plan).find((y) => y.objectif && memeSeance(seance, y));
     return x ? `Semaine prochaine : ${texteCourse(x.fixe)}` : '';
   }
-  const s = plan && lireProgramme(plan.texte).seances.find((x) => x.type === seance.type && x.nom.toLowerCase() === seance.nom.toLowerCase());
+  const s = plan && lireProgramme(plan.texte).seances.find((x) => estSeance(seance, x));
   if (!s) return '';
   if (estSortie(s)) {
     const passage = suivreCourse(plan, s).passages.at(-1);
@@ -6748,7 +6792,7 @@ function tableauxCycle(plan, lundis, colonnes) {
 }
 function afficherCycle(plan, seances, lundis) {
   const courante = lundiDe(dateLocale()), reference = lundis[0] < courante ? courante : lundis[0];
-  const colonne = (s) => (x) => ({ nom: x.nom, max: reglageExercice(x).cycle ? maxCycle(plan, suivreCycle(plan, s, x, reference), reference) : null, lire: (lundi) => {
+  const colonne = (s) => (x) => ({ nom: x.nom, max: reglageExercice(x).cycle ? maxPrevu(x.nom, reference, { plan, s, x, suivi: suivreCycle(plan, s, x) }) : null, lire: (lundi) => {
     const w = semaineExercice(plan, s, x, lundi);
     if (w.etat === 'manque') return null;
     const m = morceauxSeries(w.etat === 'fait' ? w.fait : w.objectif, w.r.secondes);
@@ -6807,7 +6851,7 @@ function afficherPlan() {
   const blocs = prevuesSemaine(planLundi, plan).filter((s) => s.type !== 'repos').map((s) => { /* changements du jour compris */
     let faite = false, contenu;
     if (s.objectif && estSortie(s)) {
-      const note = etat.seances.filter((y) => memeSeance(y, s) && lundiDe(y.date) === planLundi).at(-1), prevu = coursePrevue(s, planLundi).objectif;
+      const note = etat.seances.filter((y) => estSeance(y, s) && lundiDe(y.date) === planLundi).at(-1), prevu = coursePrevue(s, planLundi).objectif;
       faite = Boolean(note);
       contenu = faite ? creerTableau(['Prévu', 'Fait'], [[texteCourse(prevu), enDeux(texteCourse({ km: note.course.distanceKm, dplus: note.course.deniveleM }), chrono(note.dureeMin * 60))]], 'fait course')
         : planLundi < courante ? creer('p', 'Non faite, plan ajusté.') : creerListe([{ nom: texteCourse(prevu), droite: '', detail: '' }]);
@@ -6860,8 +6904,8 @@ $('plan-recommencer').addEventListener('click', () => {
     for (const x of s.exercices) {
       const r = reglageExercice(x);
       const suivi = r.cycle ? suivreCycle(plan, s, x) : null, cle = cleSuivi(s.nom, x.nom);
-      if (!suivi || suivi.max === null) continue;
-      references[cle] = { depart: departCycle(x, r), max: arrondir(suivi.max + (suivi.clos && suivi.valide ? r.gain : 0)) };
+      if (!suivi || !suivi.prouve) continue; /* rien de validé : le programme reste le point de départ */
+      references[cle] = { depart: departCycle(x, r), max: arrondir(suivi.max + (suivi.clos && suivi.valide ? r.gain : 0)), valide: true };
       bases[cle] = baseDuJour(s.nom, 'muscu');
     }
   }
@@ -7315,10 +7359,12 @@ const planAvec = (o) => essayerObjectif(o, null, () => plansObjectifs().plans.ge
 const chargeable = (nom) => { const f = ficheExacte(nom); return !enSecondes(nom) && !(f && f.materiel === 'Poids du corps'); };
 /* [{ s, x }] : où l'exercice est déjà prévu, avec une charge */
 const placesExercice = (nom) => { const plan = planActif(); return !plan ? [] : lireProgramme(plan.texte).seances.flatMap((s) => s.exercices.filter((x) => memeExercice(x.nom, nom) && x.chargeKg !== 0).map((x) => ({ s, x }))); };
-/* Maximum connu : suivi, puis séances notées, puis charge écrite dans le programme. null si rien. */
+/* Point de départ d'un plan : séances validées, sinon charge écrite dans le programme. null si rien. */
 function departForce(nom) {
   const max = maxActuel(nom);
   if (max !== null) return max;
+  const declare = suiviForce(nom)?.suivi.max; /* maximum déjà fixé pour ce cycle */
+  if (declare) return declare;
   const declares = placesExercice(nom).filter(({ x }) => x.chargeKg).map(({ x }) => unRM(x.chargeKg, Math.min(REPS_1RM_FIABLE, x.repsMin ?? x.reps ?? REPS_SUPPOSEES)));
   return declares.length ? Math.max(...declares) : null;
 }
@@ -7352,7 +7398,7 @@ function programmeForce(o, place, serie) {
   for (const s of seances) for (const x of s.exercices) {
     if (!memeExercice(x.nom, o.exercice) || x.chargeKg === 0) continue;
     const cle = cleSuivi(s.nom, x.nom);
-    references[cle] = { depart: departCycle(x, reglageExercice(x)), max: o.departKg };
+    references[cle] = { depart: departCycle(x, reglageExercice(x)), max: o.departKg, valide: maxActuel(o.exercice) !== null };
     bases[cle] = baseDuJour(s.nom, 'muscu');
   }
   return { programme: { ...programme, references, bases }, erreur: '' };
@@ -7428,12 +7474,14 @@ function apercevoirObjectif(o, serie) {
 }
 /* Verdict, prévision et date réaliste */
 function creerAvis(o, bilan, changerDate) {
-  const { verdict, raisons, prevu, actuel } = bilan, lignes = [creer('strong', VERDICTS[verdict])];
-  if (o.type === 'muscu') lignes.push(creer('p', `Aujourd'hui ≈ ${nombre(chargePour(actuel, o.reps), 1)} kg${o.reps > 1 ? ` × ${o.reps}` : ''}, le jour J ≈ ${nombre(chargePour(prevu, o.reps), 1)} kg.`));
-  else if (o.type === 'rando') lignes.push(creer('p', `Marche ≈ ${heures(prevu)}, sans les pauses.`));
-  else if (prevu !== null) lignes.push(creer('p', `Aujourd'hui ≈ ${tempsEstime(actuel)}, le jour J ≈ ${tempsEstime(prevu)}${o.tempsMin ? `, pour ${tempsVise(o.tempsMin)} visé` : ''}.`));
+  const { verdict, possible, raisons, prevu, actuel, siPlan } = bilan, lignes = [creer('strong', VERDICTS[verdict])];
+  if (o.type === 'rando') lignes.push(creer('p', `Marche ≈ ${heures(prevu)}, sans les pauses.`));
+  else if (siPlan !== null) {
+    const ecrit = o.type === 'muscu' ? (v) => `≈ ${nombre(chargePour(v, o.reps), 1)} kg${o.reps > 1 ? ` × ${o.reps}` : ''}` : (v) => `≈ ${tempsEstime(v)}`, memes = prevu !== null && ecrit(prevu) === ecrit(siPlan);
+    lignes.push(creer('p', `${actuel === null ? "Niveau déclaré, à confirmer par une séance validée." : `Aujourd'hui ${ecrit(actuel)}.`}${prevu === null || memes ? '' : ` Le jour J ${ecrit(prevu)} à ton rythme actuel.`} ${memes ? 'Le jour J' : 'Si tu valides tout le plan :'} ${ecrit(siPlan)}${o.tempsMin ? `, pour ${tempsVise(o.tempsMin)} visé` : ''}.`));
+  }
   lignes.push(...raisons.map((r) => creer('p', r)));
-  if (verdict !== 'realiste') {
+  if (possible !== 'realiste') {
     const date = dateRealiste(o);
     lignes.push(date ? creerBouton(insecable(`Viser le ${dateLisible(date)}`), () => changerDate(date), 'bouton second petit') : creer('p', 'Aucune date réaliste sous 2 ans : vise une étape plus proche.'));
   }
@@ -7457,15 +7505,16 @@ function tableauSemaines(o, { semaines }) {
   return t;
 }
 function tableauForce(o) {
-  const f = suiviForce(o.exercice), courante = lundiDe(dateLocale());
+  const f = suiviForce(o.exercice), courante = lundiDe(dateLocale()), { part } = f.suivi.prouve ? regulariteForce(f) : { part: null };
+  const max = (date) => (part === null ? '–' : `${nombre(maxPrevu(o.exercice, date, f, part))} kg`);
   const lundis = [];
   for (let l = courante; l <= lundiDe(o.date); l = ajouterJours(l, 7)) lundis.push(l);
   const t = creerTableau(['Sem.', 'Séries', 'Charge', 'Max'], lundis.map((lundi) => {
     const debut = enDeux(creer('strong', jourMois(lundi).replace(/ \d{4}$/, '')), semaineDuPlan(f.plan, lundi).allegee ? 'Décharge' : '');
     const test = lundi === lundiDe(o.date) && seanceTest(o).exercices[0].fixe.at(-1);
-    if (test) return [debut, `Test : ${test.reps}`, `${nombre(test.chargeKg, 2)} kg`, `${nombre(maxPrevu(o.exercice, o.date))} kg`];
+    if (test) return [debut, `Test : ${test.reps}`, `${nombre(test.chargeKg, 2)} kg`, max(o.date)];
     const w = semaineExercice(f.plan, f.s, f.x, lundi), m = morceauxSeries(w.etat === 'fait' ? w.fait : w.objectif);
-    return [debut, `${w.etat === 'fait' ? '✓ ' : ''}${m.series}`, m.charge, `${nombre(maxCycle(f.plan, f.suivi, lundi))} kg`];
+    return [debut, `${w.etat === 'fait' ? '✓ ' : ''}${m.series}`, m.charge, max(lundi)];
   }), 'semaines');
   t.tBodies[0].rows[0].className = 'actuelle';
   return t;
@@ -7551,16 +7600,17 @@ $('form-plan-objectif').addEventListener('submit', (evt) => {
 function valeursObjectif(o, { actuel, prevu }) {
   if (o.type === 'muscu') {
     const kg = (max) => `${nombre(chargePour(max, o.reps), 1)} kg`, reps = o.reps === 1 ? '1 rép.' : `${o.reps} rép.`;
-    return [['Visé', `${nombre(o.chargeKg, 2)} kg`, reps], ["Aujourd'hui", kg(actuel), 'estimé'], ['Prévu', kg(prevu), 'au jour J']];
+    return [['Visé', `${nombre(o.chargeKg, 2)} kg`, reps], ["Aujourd'hui", actuel === null ? '?' : kg(actuel), actuel === null ? 'valide une séance' : 'estimé'], ['Prévu', prevu === null ? '?' : kg(prevu), prevu === null ? 'après 1 séance' : 'au jour J']];
   }
   const distance = ['Distance', `${nombre(o.distanceKm, 1)} km`, o.deniveleM ? `${nombre(o.deniveleM)} m D+` : ''];
   if (o.type === 'rando') return [distance, ['Marche', `≈ ${heures(prevu)}`, 'sans pause']];
   const temps = (v) => (v === null ? '?' : `≈ ${tempsEstime(v)}`);
-  return [...(o.tempsMin ? [['Visé', tempsVise(o.tempsMin), `${nombre(o.distanceKm, 1)} km`]] : [distance]), ["Aujourd'hui", temps(actuel), actuel === null ? 'note une course' : 'estimé'], ['Prévu', temps(prevu), 'au jour J']];
+  return [...(o.tempsMin ? [['Visé', tempsVise(o.tempsMin), `${nombre(o.distanceKm, 1)} km`]] : [distance]), ["Aujourd'hui", temps(actuel), actuel === null ? 'note une course' : 'estimé'], ['Prévu', temps(prevu), prevu === null ? 'après 1 séance' : 'au jour J']];
 }
 /* { part de 0 à 1, texte } */
 function avancementObjectif(o, { actuel, longue, pic }) {
-  if (o.type !== 'muscu') return { part: Math.min(1, longue / pic), texte: `Plus longue sortie : ${nombre(longue, 1)} km sur ${nombre(pic, 1)} km conseillés.` };
+  if (o.type !== 'muscu') return { part: Math.min(1, longue / pic), texte: longue ? `Plus longue sortie validée : ${nombre(longue, 1)} km sur ${nombre(pic, 1)} km conseillés.` : `Aucune sortie validée depuis 30 jours. À atteindre : ${nombre(pic, 1)} km.` };
+  if (actuel === null) return { part: 0, texte: 'Valide une séance pour mesurer tes progrès.' };
   const total = maxVise(o) - o.departKg, fait = actuel - o.departKg;
   return { part: total <= 0 ? 1 : Math.min(1, Math.max(0, fait / total)), texte: `Gagné : ${nombre(Math.max(0, fait), 1)} kg sur ${nombre(Math.max(0, total), 1)} kg.` };
 }
@@ -7650,7 +7700,7 @@ function afficherAccueil() {
   const actifs = etat.objectifs.filter((o) => joursEntre(o.date, aujourdhui) <= 14), anciens = etat.objectifs.filter((o) => !actifs.includes(o));
   const ligne = (o) => {
     const atteint = reussite(o), passe = o.date < aujourdhui, bilan = atteint || passe ? null : evaluerObjectif(o, plansObjectifs().plans.get(o.id));
-    const prevision = !bilan ? '' : o.type === 'muscu' ? `prévu ≈ ${nombre(chargePour(bilan.prevu, o.reps), 1)} kg` : o.type === 'course' && bilan.prevu !== null ? `prévu ≈ ${tempsEstime(bilan.prevu)}` : '';
+    const prevision = !bilan ? '' : o.type === 'muscu' ? (bilan.prevu === null ? '' : `prévu ≈ ${nombre(chargePour(bilan.prevu, o.reps), 1)} kg`) : o.type === 'course' && bilan.prevu !== null ? `prévu ≈ ${tempsEstime(bilan.prevu)}` : '';
     return { nom: o.nom, droite: compteARebours(o.date), leger: true, detail: atteint ? `✓ Atteint : ${resultatObjectif(o, atteint)}` : passe ? 'Date passée' : [VERDICTS[bilan.verdict], prevision].filter(Boolean).join(' · '), faire: () => ouvrirSuivi(o.id) };
   };
   const objectifs = [creerTete('Objectifs'), ...(actifs.length ? [creerListe(actifs.map(ligne))] : [creer('p', 'Course, charge ou randonnée : fixe une date, le plan se construit.')]), creerBouton('Fixer un objectif', () => ouvrirObjectif(), 'bouton second large')];
@@ -7661,13 +7711,13 @@ function afficherAccueil() {
   const force = predictionsForce(), suivies = force.filter((x) => x.fin), connus = force.some((x) => x.max !== null), kg = (v) => `${nombre(v)} kg`;
   const fin = suivies.length ? jourMois(suivies[0].fin.date).replace(/ \d{4}$/, '') : '';
   $('accueil-force').replaceChildren(creerTete('Force', 'max estimé', creerBouton('Courbes', () => montrerEcran('bilan'), 'bouton second petit')), ...(connus
-    ? [creerTableau(['Exercice', "Aujourd'hui", ...(suivies.length ? [`Le ${fin}`] : [])], force.map((x) => [x.nom, x.max === null ? 'À noter' : `≈ ${kg(x.max)}`, ...(suivies.length ? [x.fin ? `≈ ${kg(x.fin.max)}` : '–'] : [])]), 'predictions')]
+    ? [creerTableau(['Exercice', "Aujourd'hui", ...(suivies.length ? [`Le ${fin}`] : [])], force.map((x) => [x.nom, x.max === null ? 'À noter' : `≈ ${kg(x.max)}`, ...(suivies.length ? [x.fin ? `≈ ${kg(x.fin.max)}` : '–'] : [])]), 'predictions'), discret('Séances validées uniquement.')]
     : [creer('p', 'Note une séance de développé couché à la barre, squat ou soulevé de terre.')]));
-  const { base, temps } = predictionsCourse(), course = etat.objectifs.find((o) => o.type === 'course' && o.date > aujourdhui), gain = course ? 1 - gainCourse(joursEntre(aujourdhui, course.date) / 7) : null;
+  const { base, temps } = predictionsCourse(), course = etat.objectifs.find((o) => o.type === 'course' && o.date > aujourdhui), rythme = course ? regulariteSortie(course) : { part: null }, gain = rythme.part === null ? null : 1 - gainCourse(joursEntre(aujourdhui, course.date) / 7) * rythme.part;
   const cellule = (km, min, precis) => enDeux(`≈ ${tempsEstime(min)}`, km === 42.195 && base.km < KM_AFFUTAGE_LONG && precis ? `${chrono(Math.round(min - 6.5) * 60).slice(0, -3)} à ${chrono(Math.round(min + 10) * 60).slice(0, -3)}` : `${chrono(Math.round(min * 60 / km / 5) * 5)} /km`);
   $('accueil-courses').replaceChildren(creerTete('Courses', 'temps estimés'), ...(temps.length
-    ? [creerTableau(['Distance', "Aujourd'hui", ...(course ? [`Le ${jourMois(course.date).replace(/ \d{4}$/, '')}`] : [])], temps.map((x) => [x.nom, cellule(x.km, x.temps, true), ...(course ? [cellule(x.km, x.temps * gain, false)] : [])]), 'predictions'),
-      discret(`D'après ${texteCourse({ km: base.seance.course.distanceKm, dplus: base.seance.course.deniveleM })} en ${chrono(base.dureeMin * 60)} le ${jourMois(base.seance.date)}${course ? ', plan suivi jusqu\'au jour J' : ''}`)]
+    ? [creerTableau(['Distance', "Aujourd'hui", ...(gain ? [`Le ${jourMois(course.date).replace(/ \d{4}$/, '')}`] : [])], temps.map((x) => [x.nom, cellule(x.km, x.temps, true), ...(gain ? [cellule(x.km, x.temps * gain, false)] : [])]), 'predictions'),
+      discret(`D'après ${texteCourse({ km: base.seance.course.distanceKm, dplus: base.seance.course.deniveleM })} en ${chrono(base.dureeMin * 60)} le ${jourMois(base.seance.date)}${gain ? `, et ${compter(rythme.validees, 'séance validée', 'séances validées')} sur ${rythme.prevues}` : ''}`)]
     : [creer('p', `Note une course de ${KM_BASE_MIN} km ou plus.`)]));
   for (const id of ['accueil-force', 'accueil-courses']) { const v = $(id).querySelector('.tete-bloc > span'); if (v) v.className = 'leger'; }
 

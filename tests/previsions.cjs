@@ -1,4 +1,4 @@
-/* Tests des prévisions quand rien n'est enregistré : séances et semaines manquées, saisie en attente, « Faite comme prévu », distances proposées.
+/* Tests des prévisions quand rien n'est enregistré : séances et semaines manquées, saisie jamais validée, « Faite comme prévu », distances proposées.
    Lancer : node tests/previsions.cjs. Programme inventé. Aujourd'hui : mardi 22 décembre 2026. */
 const { chromium, court, verifier, terminer, ouvrirPage } = require('./commun.cjs');
 const captures = process.env.CAPTURES;
@@ -93,18 +93,16 @@ const saisie = (date, nom, ...exercices) => ({ date, nom, duree: '', intensite: 
   await tard.fill('#course-m', '50'); await tard.click('#form-course button[type=submit]');
   verifier('... puis enregistrée à sa date', ['2026-12-07', 8.4], await etatDe(tard).then((e) => { const s = e.seances.at(-1); return [s.date, s.course.distanceKm]; }));
 
-  /* ---------- 4. Séance commencée, jamais enregistrée ---------- */
+  /* ---------- 4. Séance commencée, jamais validée : elle ne compte pas ---------- */
   const [direct, oubliee, autre] = await Promise.all([
     ouvrir(etat(plan(0)), saisie('2026-12-22', 'Force', ['Squat', '90', '8', '8', '8', '8'], ['Crunch', '15', '15', '', ''])),
     ouvrir(etat(plan(1)), saisie('2026-12-15', 'Force', ['Squat', '77,5', '8', '8', '8', '8'], ['Crunch', '15', '15', '15', ''])),
     ouvrir(etat(plan(1)), saisie('2026-12-22', 'Haut', ['Rowing barre', '50', '8', '', '']))
   ]);
-  /* 90 × 8 → 114. Semaine 1 : 114 ÷ 1,4 = 81,4 → 82,5 kg ; semaine 2 : 83,4 → 82,5 kg aussi, donc une répétition de plus */
-  verifier('Séance en cours : un exercice terminé ajuste déjà la semaine suivante', '4 × 9 à 82,5 kg', await vise(direct, 'Squat', 1));
-  verifier('... un exercice inachevé attend', '3 × 11 à 15 kg', await vise(direct, 'Crunch', 1));
+  verifier('Séance en cours, pas validée : la semaine suivante ne bouge pas', [TEXTES[1], '3 × 11 à 15 kg'], [await vise(direct, 'Squat', 1), await vise(direct, 'Crunch', 1)]);
   verifier('... l\'objectif du jour ne bouge pas', TEXTES[0], await vise(direct, 'Squat'));
-  verifier('Séance de la semaine passée jamais enregistrée : elle compte', ['1', '2', TEXTES[1]], [...(await numeros(oubliee, -1, 0)), await vise(oubliee, 'Squat')]);
-  verifier('... série manquante : même objectif', '3 × 10 à 15 kg', await vise(oubliee, 'Crunch'));
+  verifier('Séance de la semaine passée jamais validée : semaine vide, même étape', ['1 vide', '1', TEXTES[0]], [...(await numeros(oubliee, -1, 0)), await vise(oubliee, 'Squat')]);
+  verifier('... même objectif pour l\'autre exercice', '3 × 10 à 15 kg', await vise(oubliee, 'Crunch'));
   await autre.click('#seances-avant'); await jour(autre, 2); await bouton(autre, 'Faite comme prévu');
   verifier('Une autre séance attend : « Faite comme prévu » ne l\'écrase pas', ['Haut', '1/3 séries', '« Haut » n\'est pas encore enregistrée.'], [await texte(autre, 'muscu-titre'), await texte(autre, 'muscu-avance'), await texte(autre, 'muscu-repris')]);
   await autre.click('#fen-muscu [data-fermer]');

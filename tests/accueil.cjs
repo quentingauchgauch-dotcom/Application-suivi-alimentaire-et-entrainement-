@@ -39,9 +39,10 @@ const etat = (seances = [], programme = null, autres = {}) => ({ application: 's
   verifier('Séance du jour, avec le premier exercice : 8 répétitions, 4 en réserve : 101,3 ÷ (1 + 12 ÷ 30) = 72,4 → 72,5 kg', true, (await texte(p, 'accueil-jour')).includes('Force ASquat 4 × 8 à 72,5 kg'));
   verifier('Un seul bouton rouge : commencer', ['Commencer Force A'], await p.locator('#ecran-accueil .bouton:not(.second):visible').allTextContents());
   const force = await tableau(p, 'accueil-force');
-  verifier('Force aujourd\'hui : 80 × (1 + 8 ÷ 30) = 101 kg ; 60 × 1,267 = 76 ; 100 × (1 + 5 ÷ 30) = 117', [['Développé couché barre', '≈ 76 kg'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', '≈ 117 kg']], force.map((l) => l.slice(0, 2)));
-  verifier('Prévision en fin de cycle, 10 semaines après le 28 décembre : 7 mars', ['Exercice', "Aujourd'hui", 'Le 7 mars'], await p.locator('#accueil-force th').allTextContents().then((l) => l.map(court)));
-  verifier('... plus haute qu\'aujourd\'hui pour les exercices du programme, absente pour les autres', [true, true, '–'], [parseInt(force[0][2].slice(2), 10) > 76, parseInt(force[1][2].slice(2), 10) > 101, force[2][2]]);
+  verifier('Force aujourd\'hui : 80 × (1 + 8 ÷ 30) = 101 kg ; 100 × (1 + 5 ÷ 30) = 117 ; développé couché au programme mais jamais validé', [['Développé couché barre', 'À noter'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', '≈ 117 kg']], force.map((l) => l.slice(0, 2)));
+  verifier('Aucune séance validée dans ce plan : pas de prévision', ['Exercice', "Aujourd'hui"], await p.locator('#accueil-force th').allTextContents().then((l) => l.map(court)));
+  const debute = await ouvrir(etat([muscu('a', jour(0), 'Force A', [['Squat', 72.5, 8, 8, 8, 8]])], PLAN));
+  verifier('Première séance du plan validée, 72,5 × (1 + 12 ÷ 30) = 101 kg : prévision de fin de cycle, 101 + 5 = 106 kg le 7 mars', [['Exercice', "Aujourd'hui", 'Le 7 mars'], ['Développé couché barre', 'À noter', '–'], ['Squat', '≈ 101 kg', '≈ 106 kg'], ['Soulevé de terre', 'À noter', '–']], [(await debute.locator('#accueil-force th').allTextContents()).map(court), ...(await tableau(debute, 'accueil-force'))]);
   verifier('Courses, d\'après 10 km en 50 min', [['5 km', '≈ 23:504:45 /km'], ['10 km', '≈ 50:005:00 /km'], ['Semi', '≈ 1 h 515:15 /km']], (await tableau(p, 'accueil-courses')).slice(0, 3));
   verifier('Marathon : la fourchette d\'un coureur sur deux', true, /^≈ 4 h \d\d4:\d\d à 4:\d\d$/.test((await tableau(p, 'accueil-courses'))[3][1]));
   verifier('Course de référence citée', 'D\'après 10 km en 50:00 le 20 déc.', (await p.locator('#accueil-courses .discret').allTextContents()).map(court)[0].replace(/ 2026$/, ''));
@@ -59,8 +60,7 @@ const etat = (seances = [], programme = null, autres = {}) => ({ application: 's
   verifier('Développé couché sans donnée : la ligne reste, « À noter »', [['Développé couché barre', 'À noter'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', 'À noter']], await lignesForce([muscu('a', jour(-7), 'A', [['Squat', 80, 8]])]));
   verifier('Autres écritures reconnues : 60 kg × 8 = 76 kg', Array(8).fill('≈ 76 kg'), await Promise.all(['Développé couché à la barre', 'Développer coucher', 'DC barre', 'développé couché (barre)', 'Développé couché barre plat', 'Developpe couche barre libre', 'Bench press', 'Développé couché barre'].map(async (n) => (await lignesForce([muscu('a', jour(-7), 'A', [[n, 60, 8]])]))[0][1])));
   verifier('Haltères, incliné et machine : comptés à part', Array(3).fill('À noter'), await Promise.all(['Développé couché haltères', 'Développé incliné', 'Chest press'].map(async (n) => (await lignesForce([muscu('a', jour(-7), 'A', [[n, 60, 8], ['Squat', 80, 8]])]))[0][1])));
-  verifier('Rien de noté, 75 kg écrits au programme, 6 répétitions supposées : 75 × 1,2 = 90 kg', ['Développé couché barre', '≈ 90 kg'], (await lignesForce([], 'Mardi : Haut\nDéveloppé couché barre : 75 kg'))[0]);
-  verifier('Double progression choisie, 3 × 8-12 à 60 kg : 60 × (1 + 8 ÷ 30) = 76 kg', '≈ 76 kg', (await lignesForce([], 'Mardi : Haut\nDéveloppé couché barre : 3 × 8-12 à 60 kg, double progression'))[0][1]);
+  verifier('Charge écrite au programme, rien de validé : aucune performance affichée', [], await lignesForce([], 'Mardi : Haut\nDéveloppé couché barre : 75 kg'));
 
   /* ---------- 3. Conseils du jour ---------- */
   const conseil = async (e, h) => { const x = await ouvrir(e, h); return (await x.locator('#accueil-jour .discret').allTextContents()).map(court); };

@@ -76,7 +76,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
           if (x.date >= dateLocale()) faits.push({ date: x.date, km: x.fixe.km });
         }
       }
-      if (t < 60) { const e = evaluerObjectif(o), d = e.verdict === 'realiste' ? null : dateRealiste(o); if (d && evaluerObjectif({ ...o, date: d }).verdict !== 'realiste') r.date++; }
+      if (t < 60) { const e = evaluerObjectif(o), d = e.possible === 'realiste' ? null : dateRealiste(o); if (d && evaluerObjectif({ ...o, date: d }).possible !== 'realiste') r.date++; }
     }
     return r;
   });
@@ -84,7 +84,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   verifier('... séances aux jours choisis, rien la veille ni le jour J, 3 km au moins', [0, 0, 0], [bilan.jour, bilan.veille, bilan.court]);
   verifier('... le jour J y est toujours, noms et dates uniques, notes complètes', [0, 0, 0], [bilan.sansJourJ, bilan.noms, bilan.note]);
   verifier('... une semaine légère au moins toutes les 5, volume réduit avant le jour J', [0, 0], [bilan.sansLegere, bilan.affutage]);
-  verifier('... la date proposée est toujours réaliste', 0, bilan.date);
+  verifier('... la date proposée est toujours réaliste, si le plan est suivi', 0, bilan.date);
 
   /* ---------- 3. Course : saisie, plan, calendrier ---------- */
   const p = await ouvrir(etat(COURSES, PLAN));
@@ -104,7 +104,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   verifier('Un seul jour : refusé', 'Choisis au moins 2 jours.', await texte(p, 'err-objectif-jours'));
   for (const n of [3, 4, 6]) await p.click(`#objectif-jours label:nth-child(${n})`);
   await attendreAvis(p); await p.waitForTimeout(300);
-  verifier('Aperçu : réaliste. Aujourd\'hui 1 h 51, puis −5,4 % en 15,7 semaines : 1 h 45', 'RéalisteAujourd\'hui ≈ 1 h 51, le jour J ≈ 1 h 45, pour 1 h 50 visé.', await texte(p, 'objectif-avis'));
+  verifier('Aperçu : réaliste. Aujourd\'hui 1 h 51, puis −5,4 % en 15,7 semaines : 1 h 45', 'RéalisteAujourd\'hui ≈ 1 h 51. Si tu valides tout le plan : ≈ 1 h 45, pour 1 h 50 visé.', await texte(p, 'objectif-avis'));
   verifier('Rien n\'est enregistré avant la validation', undefined, (await etatDe(p)).objectifs);
   await p.click('#objectif-apercu summary');
   verifier('Aperçu du plan : du 28 décembre au 12 avril, 16 semaines', [16, 'Jour J'], [await p.locator('#objectif-apercu tbody tr').count(), court(await p.textContent('#objectif-apercu tbody tr:last-child td:last-child'))]);
@@ -113,7 +113,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   const [o] = (await etatDe(p)).objectifs;
   verifier('Objectif enregistré', ['course', '2027-04-18', '2026-12-29', 21.0975, 110, [0, 2, 3, 5], 'Semi'], [o.type, o.date, o.debut, o.distanceKm, o.tempsMin, o.jours, o.nom]);
   verifier('Suivi ouvert : date et compte à rebours', ['Semi', 'Dimanche 18 avril · J−110'], [await texte(p, 'suivi-titre'), await texte(p, 'suivi-date')]);
-  verifier('... avancement : 12 km sur 19', 'Plus longue sortie : 12 km sur 19 km conseillés.', await texte(p, 'suivi-semaine'));
+  verifier('... avancement : 12 km sur 19', 'Plus longue sortie validée : 12 km sur 19 km conseillés.', await texte(p, 'suivi-semaine'));
   await p.click('#suivi-plan li:last-child button');
   verifier('Séance du plan ouverte dans le calendrier', ['Samedi 2 janvier', 'Sortie longue'], [court(await p.textContent('#seances-tete h2')), court(await p.textContent('#seances-contenu h2'))]);
   const longue = Number(court(await p.textContent('#seances-contenu .distance')).replace(',', '.').match(/[\d.]+/)[0]);
@@ -174,7 +174,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   await m.fill('#objectif-charge', '105'); await m.fill('#objectif-reps', '15'); await m.click('#objectif-valider');
   verifier('15 répétitions : refusé', '12 au plus : au-delà, l\'estimation n\'est plus fiable.', await texte(m, 'err-objectif-reps'));
   await m.fill('#objectif-reps', '1'); await attendreAvis(m); await m.waitForTimeout(300);
-  verifier('Squat 80 kg × 8 = 101,3 kg estimés ; 105 kg en 9,6 semaines : +3,6 %, réaliste', true, (await texte(m, 'objectif-avis')).startsWith('RéalisteAujourd\'hui ≈ 101,3 kg, le jour J ≈ 10'));
+  verifier('Rien de validé, 80 kg × 8 au programme = 101,3 kg : point de départ ; 105 kg en 9,6 semaines : +3,6 %, réaliste', true, (await texte(m, 'objectif-avis')).startsWith('RéalisteNiveau déclaré, à confirmer par une séance validée. Si tu valides tout le plan : ≈ 10'));
   await m.fill('#objectif-charge', '150'); await m.waitForTimeout(350);
   const trop = await texte(m, 'objectif-avis');
   verifier('150 kg : trop court, avec une date réaliste à la place', [true, true, true], [trop.startsWith('Trop court'), trop.includes('+48 %'), /Viser le \d+ \p{L}+ 202[78]/u.test(trop)]);

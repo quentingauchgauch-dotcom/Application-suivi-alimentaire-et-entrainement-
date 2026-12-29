@@ -83,7 +83,7 @@ Dimanche : Sortie longue 12 km, 300 m D+
 
 ## Calendrier et page d'exercice
 
-Écran Séances : une semaine à la fois, sept jours en haut, vue « Jour » ou « Semaine ». Tout se déduit du programme, des changements du jour (`jours`), des séances notées et de la saisie en cours.
+Écran Séances : une semaine à la fois, sept jours en haut, vue « Jour » ou « Semaine ». Tout se déduit du programme, des changements du jour (`jours`), des séances validées et de la saisie en cours.
 
 | Séance prévue | Affichage |
 |---|---|
@@ -109,7 +109,7 @@ Dimanche : Sortie longue 12 km, 300 m D+
 - « Rétablir le programme de ce jour » annule les retraits et les modifications d'une date, sans toucher aux séances ajoutées. Chaque changement s'annule aussi depuis le message affiché.
 - Un champ laissé vide suit l'objectif du plan. Un chiffre tapé devient l'objectif de ce jour, et l'exercice est noté avec `adapte: true`.
 - **Progression d'un exercice adapté** : plus léger que le plan, il ne compte ni comme un échec ni comme une réussite. Aussi lourd ou plus lourd et réussi, il compte normalement.
-- La progression suit le nom : une séance déplacée la garde. Une séance renommée part des objectifs de l'originale, puis a sa propre progression.
+- La progression suit le nom : une séance déplacée la garde. Une séance renommée pour un jour suit les objectifs de l'originale, et compte pour elle une fois validée.
 - Une séance ajoutée remplace le repos du jour. Deux séances du même nom sont refusées à la même date.
 - **Nom obligatoire** pour valider une séance, en musculation comme en course. Sans nom, la saisie reste en cours et n'est pas perdue. Une séance dont toutes les séries sont faites affiche « À valider » : elle ne compte dans les dépenses et l'historique qu'une fois validée.
 
@@ -125,7 +125,7 @@ Une ligne par exercice, une colonne par série : ✓, charge, répétitions. Il 
 
 ## Plan sur 10 semaines
 
-Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et des séances notées : corriger une séance passée change la suite. Chaque exercice est suivi par nom de séance, donc le même exercice peut progresser différemment dans deux séances.
+Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et des séances validées : valider, corriger ou supprimer une séance change la suite. Chaque exercice est suivi par nom de séance, donc le même exercice peut progresser différemment dans deux séances.
 
 **Quand rien n'est enregistré**
 
@@ -135,7 +135,10 @@ Aucun objectif n'est enregistré. Ils sont recalculés à partir du programme et
 | Semaine sans aucune séance notée | Le plan se décale d'une semaine : elle se rejoue, décharge et dernière semaine comprises |
 | Semaine de décharge vide | Elle compte : c'était du repos |
 | 4 semaines vides de suite | Nouveau cycle, semaine 1 |
-| Séance commencée, pas enregistrée | Ses séries notées comptent pour les semaines suivantes. Le jour même : seulement les exercices terminés |
+| Séance commencée, pas validée | Rien ne change : elle ne compte qu'une fois validée |
+| Séance renommée pour ce jour, puis validée | Elle compte pour la séance d'origine |
+| Séance validée hors programme | Elle relève le maximum ou l'objectif d'un exercice si elle fait mieux que le plan. Plus légère, elle ne change rien |
+| Exercice nouveau dans une séance | Il part du meilleur maximum validé des 12 semaines précédentes, s'il dépasse la charge écrite |
 | Course sans distance ni sortie de ce nom | Distance proposée : la plus longue des 30 derniers jours pour une sortie longue, celle du milieu pour les autres. Sans aucune course : 8 km et 5 km, des choix prudents. Signalée, jamais enregistrée d'office, remplacée par la première sortie |
 | Charge inconnue | Répétitions prévues, charge « ? ». Aucune charge proposée : elle dépend trop de la machine |
 
@@ -188,7 +191,7 @@ Charge = maximum estimé ÷ (1 + (répétitions + réserve) ÷ 30), arrondie à 
 
 ## Objectifs et plans
 
-Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à partir de l'objectif et des séances notées. Les séances d'un plan de course remplacent les courses du programme pendant sa durée, celles d'un plan de randonnée ses randonnées. La musculation du programme reste.
+Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à partir de l'objectif et des séances validées. Les séances d'un plan de course remplacent les courses du programme pendant sa durée, celles d'un plan de randonnée ses randonnées. La musculation du programme reste.
 
 **Course et randonnée.** Les plans du même type s'enchaînent : le second commence le lendemain du premier jour J.
 
@@ -214,10 +217,29 @@ La sortie longue va de préférence au week-end, la séance intense à 2 jours d
 
 ## Prédictions
 
+**Séances validées seulement.** Une séance validée est une séance enregistrée avec un nom. Une saisie en cours, une charge écrite au programme ou un niveau déclaré ne produit jamais une performance.
+
+| Valeur | Calcul |
+|---|---|
+| Aujourd'hui, force | Maximum tenu à jour par les séances validées. Avant la première : « À noter ». Une séance tenue confirme le maximum en supposant la réserve demandée |
+| Prévision, force | Aujourd'hui + hausses à venir du plan × régularité |
+| Aujourd'hui, course | Meilleure course validée des 12 dernières semaines |
+| Prévision, course | Temps d'aujourd'hui × (1 − gain du plan × régularité) |
+| Régularité | Séances validées ÷ séances prévues, depuis le début du plan, sur 4 semaines au plus. 100 % au maximum |
+| Aucune séance du plan validée ni prévue avant aujourd'hui | Pas de prévision, seulement « Si tu valides tout le plan » |
+| Objectif manqué au rythme actuel, ou moins de 70 % des sorties validées ; dès 3 séances prévues | Verdict « Ambitieux », avec le compte des séances |
+
+Les charges affichées pour les semaines à venir supposent, elles, que chaque semaine est validée : c'est ce qu'il faudra soulever si le plan est suivi. La régularité comme multiplicateur est un choix de l'application, aucune étude trouvée ne le chiffre.
+
+Le niveau déclaré d'un objectif de course (`depart`) lance le plan. Après deux semaines terminées avec au moins une sortie validée, seules les sorties validées comptent.
+
+`references.valide` (facultatif) : maximum gardé issu d'une séance validée.
+
+
 - **Course** : meilleure performance des 12 dernières semaines sur 3 km ou plus. Temps = temps connu × (distance ÷ distance connue)^1,07. 100 m de montée comptent comme 1 km ([km-effort](https://itra.run/About/DiscoverTrailRunning)). Rien au-delà de 4,5 fois la distance courue.
 - **Marathon** : modèle de [Vickers et Vertosick, 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/), 2 303 coureurs de loisir, qui ajoute les kilomètres par semaine. Un coureur sur deux finit entre 6 min 30 plus vite et 10 min plus lentement que prévu.
 - **Jour J** : 0,43 % de temps gagné par semaine jusqu'à la 10e, puis 0,2 % jusqu'à la 30e. Muñoz mesure 3,6 à 5 % en 10 semaines sur 10 km. Confiance moyenne : ce gain varie beaucoup d'une personne à l'autre.
-- **Force** : maximum estimé (Epley), puis maximum attendu à la fin du cycle si les séances sont faites. Développé couché barre, squat et soulevé de terre restent toujours dans le résumé : d'après les séances, sinon d'après la charge du programme, sinon « À noter ».
+- **Force** : maximum estimé (Epley), puis maximum attendu à la fin du cycle. Développé couché barre, squat et soulevé de terre restent toujours dans le résumé, avec « À noter » tant qu'aucune séance validée n'en contient.
 - **Randonnée** : 4 km/h, 300 m de montée et 500 m de descente par heure ; la plus grande des deux durées, plus la moitié de l'autre (norme DIN 33466).
 
 ## Dépense des séances
