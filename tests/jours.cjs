@@ -106,7 +106,7 @@ const etat = (seances = SEMAINE_1, programme = PLAN, autres = {}) => ({ applicat
     await jour(p, 4);
     verifier('... et celle du jeudi reste prévue', ['Force B'], await noms(p));
     await jour(p, 5); await p.click('#seance-preparer'); await p.fill('#seance-nom', 'Gainage (court)'); await p.check('#seance-repeter'); await valider(p);
-    verifier('Chaque semaine : une parenthèse dans le nom est refusée', true, (await texte(p, 'err-seance-nom')).startsWith('Pour une séance de chaque semaine'));
+    verifier('Chaque semaine : une parenthèse dans le nom est refusée', 'Écris le nom sans virgule, sans parenthèse et sans distance.', await texte(p, 'err-seance-nom'));
     await p.fill('#seance-nom', 'Gainage'); await choisir(p, '#seance-ajouter', 'Planche', 'Crunch machine'); await champ(p, 2, 'series').fill('3'); await champ(p, 2, 'reps').fill('15'); await champ(p, 2, 'charge').fill('30'); await valider(p);
     verifier('Répétée chaque semaine : écrite dans le programme', 'Vendredi : Gainage\nPlanche : PDC\nCrunch machine : 3 × 15 à 30 kg', (await etatDe(p)).programme.texte.split('\n\n').at(-1));
     await p.click('#seances-apres'); await jour(p, 5);

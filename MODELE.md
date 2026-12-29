@@ -20,6 +20,7 @@
 | `objectifs[]`, facultatif, triés par date | `id`, `type` (`course`, `muscu`, `rando`), `nom`, `debut` (jour de création), `date` (jour J, 104 semaines au plus). Course et randonnée : `distanceKm`, `deniveleM`, `tempsMin` (ou `null`), `jours[]` (0 = lundi), `depart` { `km` par semaine, `longue` }. Musculation : `exercice`, `chargeKg`, `reps`, `departKg` (maximum estimé au départ) | Objectifs |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
 | `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée ; `plan\|<id>` pour une séance créée par un objectif), `note` (consigne, facultatif), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
+| `mesSeances[]`, facultatif | Séances créées une fois, à placer ensuite. { `id`, `nom`, `type`, puis `exercices[]` { `nom`, `series[]` (départ écrit, facultatif), `depuis` (date de ce départ) }, ou `distanceKm` et `deniveleM` }. Une séance placée un jour en est une copie dans `jours`, où `series` devient `depart` |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -112,6 +113,25 @@ Dimanche : Sortie longue 12 km, 300 m D+
 - La progression suit le nom : une séance déplacée la garde. Une séance renommée pour un jour suit les objectifs de l'originale, et compte pour elle une fois validée.
 - Une séance ajoutée remplace le repos du jour. Deux séances du même nom sont refusées à la même date.
 - **Nom obligatoire** pour valider une séance, en musculation comme en course. Sans nom, la saisie reste en cours et n'est pas perdue. Une séance dont toutes les séries sont faites affiche « À valider » : elle ne compte dans les dépenses et l'historique qu'une fois validée.
+
+### Mes séances : créer, enregistrer, placer
+
+| Geste | Effet |
+|---|---|
+| Créer une séance | Enregistrée dans `mesSeances`. Rien au calendrier. Le nom doit pouvoir se relire dans le programme : ni virgule, ni parenthèse, ni distance |
+| Placer un jour | Copie dans `jours`. Refusée si la même séance est déjà prévue ce jour-là |
+| Placer dans le plan | Lignes ajoutées au programme, chaque semaine le jour choisi |
+| Modifier, supprimer | Les copies déjà placées et l'historique ne changent pas |
+| « Garder dans mes séances » | Depuis la fenêtre d'une séance d'un jour. Même nom et même type : mise à jour |
+
+Chiffres d'une séance placée un jour :
+
+1. Rien de validé sous ce nom depuis `depuis` : les chiffres écrits, tels quels.
+2. Ensuite : la progression habituelle, cycle de force ou double progression, en partant de ce départ. Sans programme, tous les exercices suivent la double progression.
+3. Une date plus lointaine garde le même objectif tant que rien de nouveau n'est validé : aucune semaine type ne garantit les séances entre les deux.
+4. Champ laissé vide : objectif calculé comme pour toute séance ajoutée.
+
+Placée dans le plan, la séance part de la charge actuelle si elle dépasse le départ écrit. Placée un jour et chaque semaine, elle ne compte qu'une fois ce jour-là.
 
 ## Tableau de la séance
 
@@ -289,7 +309,7 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité et unité, saisie d'une étiquette | 2 |
 | Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
-| Séances | Calendrier par jour, par semaine et par mois, programme, historique, saisie musculation, course et randonnée. L'import CSV est dans Données | 3 |
+| Séances | Calendrier par jour, par semaine et par mois, mes séances, programme, historique, saisie musculation, course et randonnée. L'import CSV est dans Données | 3 |
 | Exercice en cours (fenêtre de Séances) | Charge et répétitions en grand, validation série par série, exécution | Calendrier |
 | Plan (fenêtre de Séances) | Une semaine par page, ou les 10 semaines d'un cycle côte à côte : objectifs, réalisé, prévision ; réglages du cycle et de chaque exercice | Plan |
 | Programme (fenêtre de Séances) | Une carte par séance : jour, exercices illustrés, ordre, ajout depuis la bibliothèque, texte brut | 3, bibliothèque |
