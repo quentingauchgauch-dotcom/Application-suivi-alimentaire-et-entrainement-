@@ -219,6 +219,7 @@ const [S1, S4, S5, S6, S7] = ['2026-11-30', '2026-12-21', '2026-12-28', '2027-01
     await x.click('#plan-apres'); await x.click('#plan-seances button:has-text("Élévations")'); releve.push(await deborde());
     if (captures) await x.screenshot({ path: `${captures}/54-reglage-${largeur}-${theme}.png` });
     await x.click('#fen-exercice [data-fermer]'); await x.click('#fen-plan [data-fermer]'); await x.click('#seances-contenu [data-ouvre=tableau]'); releve.push(await deborde());
+    await x.evaluate(() => Promise.all(document.getAnimations().map((n) => n.finished.catch(() => {})))); /* pendant le glissement d'ouverture, 44 px se lisent 43,99997 */
     const cotes = await x.evaluate(() => {
       const b = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect());
       const colonnes = [...document.querySelectorAll('#muscu-exercices .exo')].map((e) => Math.round(e.querySelector('.serie:nth-child(2)').getBoundingClientRect().left));

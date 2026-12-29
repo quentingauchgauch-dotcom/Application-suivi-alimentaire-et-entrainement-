@@ -118,7 +118,11 @@ const etat = (seances = SEMAINE_1, programme = PLAN, autres = {}) => ({ applicat
   /* ---------- 3. Déplacer et supprimer ---------- */
   (async () => {
     const p = await ouvrir();
-    await jour(p, 4); await gerer(p, 'Modifier'); await p.fill('#seance-date', '2027-01-01'); await valider(p);
+    await jour(p, 4); const avant = (await cartes(p))[0].includes('mêmes objectifs');
+    await gerer(p, 'Modifier'); await champ(p, 1, 'charge').fill('80'); await valider(p);
+    verifier('Séance modifiée : la carte n\'annonce plus « mêmes objectifs »', [true, false, true], [avant, (await cartes(p))[0].includes('mêmes objectifs'), (await cartes(p))[0].includes('Modifiée pour ce jour.')]);
+    await annuler(p);
+    await gerer(p, 'Modifier'); await p.fill('#seance-date', '2027-01-01'); await valider(p);
     verifier('Force B déplacée de jeudi à vendredi', ['Vendredi 1 janvier', ['Force B']], [(await texte(p, 'seances-tete')).replace(/Aujourd.*/, ''), await noms(p)]);
     await jour(p, 4);
     verifier('Jeudi : plus rien, retour au programme possible', ['Rien de prévu.', true], [await texte(p, 'seances-contenu'), await p.isVisible('#jour-retablir')]);

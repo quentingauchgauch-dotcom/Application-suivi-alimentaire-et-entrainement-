@@ -4943,7 +4943,7 @@ function creerCarte({ genre, x, s }, date) {
   const gestion = { prevue: [modifier, retirer], avenir: [modifier, retirer], manquee: [modifier, retirer], ailleurs: [retirer], cours: [['Supprimer la saisie', effacerSaisie]], faite: [['Modifier', () => ligneSeance(s).faire()], ['Supprimer', () => supprimerSeance(s)]] }[genre];
   if (x && x.note && genre !== 'faite') remarque(x.note);
   if (x && x.remplace && ['prevue', 'avenir'].includes(genre)) remarque('Modifiée pour ce jour.');
-  if (genre === 'prevue' && plan && !x.ajoutee && lundi === lundiDe(aujourdhui) && connue(x, date) && reprise(plan, x, lundi)) remarque(`Rien de noté la semaine dernière : ${x.type === 'course' ? 'même objectif' : 'mêmes objectifs'}.`);
+  if (genre === 'prevue' && plan && !x.id && lundi === lundiDe(aujourdhui) && connue(x, date) && reprise(plan, x, lundi)) remarque(`Rien de noté la semaine dernière : ${x.type === 'course' ? 'même objectif' : 'mêmes objectifs'}.`);
 
   if (genre === 'repos') return creer('section', '', creerTete(nom), ...corps);
   if (genre === 'ailleurs') {
