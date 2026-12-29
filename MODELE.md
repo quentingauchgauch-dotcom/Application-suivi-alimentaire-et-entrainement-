@@ -16,8 +16,8 @@
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` }, `mesures` (facultatif : poids d'une unité corrigés ou pesés par toi, par exemple { `soupe`: 12 }) | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite` (toujours en g ou en ml), `saisie` (facultatif : { `nombre`, `unite` } quand la quantité n'est pas saisie en g ou en ml), copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
-| `seances[]` | `id`, `date`, `type` (`muscu`, `course` ou `rando`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou, pour une course et une randonnée, `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
-| `objectifs[]`, facultatif, triés par date | `id`, `type` (`course`, `muscu`, `rando`), `nom`, `debut` (jour de création), `date` (jour J, 104 semaines au plus). Course et randonnée : `distanceKm`, `deniveleM`, `tempsMin` (ou `null`), `jours[]` (0 = lundi), `depart` { `km` par semaine, `longue` }. Musculation : `exercice`, `chargeKg`, `reps`, `departKg` (maximum estimé au départ) | Objectifs |
+| `seances[]` | `id`, `date`, `type` (`muscu`, `course`, `trail` ou `rando`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou, pour une course, un trail et une randonnée, `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
+| `objectifs[]`, facultatif, triés par date | `id`, `type` (`course`, `trail`, `muscu`, `rando`), `nom`, `debut` (jour de création), `date` (jour J, 104 semaines au plus). Course, trail et randonnée : `distanceKm`, `deniveleM`, `tempsMin` (ou `null`), `jours[]` (0 = lundi), `depart` { `km` par semaine, `longue`, `dplus` (trail : plus gros dénivelé du mois, facultatif) }. Musculation : `exercice`, `chargeKg`, `reps`, `departKg` (maximum estimé au départ) | Objectifs |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
 | `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée ; `plan\|<id>` pour une séance créée par un objectif), `note` (consigne, facultatif), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
 | `mesSeances[]`, facultatif | Séances créées une fois, à placer ensuite. { `id`, `nom`, `type`, puis `exercices[]` { `nom`, `series[]` (départ écrit, facultatif), `depuis` (date de ce départ) }, ou `distanceKm` et `deniveleM` }. Une séance placée un jour en est une copie dans `jours`, où `series` devient `depart` |
@@ -79,7 +79,9 @@ Dimanche : Sortie longue 12 km, 300 m D+
 - `cycle de force` ou `double progression` sur la ligne choisit la méthode. Sans rien, les grands exercices suivent le cycle.
 - L'éditeur visuel (jour, ordre, ajout depuis la bibliothèque, réglage) réécrit ces mêmes lignes.
 - La première lettre de chaque nom et de chaque note passe en majuscule à la lecture. La progression ignore la casse.
-- Une séance sans exercice est une course si elle porte une distance, ou si son nom contient EF, fractionné, sortie, footing, trail, seuil, tempo ou VMA.
+- Une séance sans exercice est une randonnée si son nom contient randonnée, marche ou trek, un trail s'il contient « trail », une course si elle porte une distance ou si son nom contient EF, fractionné, sortie, footing, seuil, tempo ou VMA.
+- La même règle vaut partout : une séance ou un objectif de course dont le nom contient « trail » devient un trail, y compris dans une ancienne sauvegarde.
+- Trail du programme : si moins de 80 % de la montée prévue est faite, l'objectif est refait. Montée pas notée : supposée faite.
 - Une séance prévue est faite quand une séance du même nom est notée dans la semaine.
 
 ## Calendrier et page d'exercice
@@ -211,14 +213,14 @@ Charge = maximum estimé ÷ (1 + (répétitions + réserve) ÷ 30), arrondie à 
 
 ## Objectifs et plans
 
-Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à partir de l'objectif et des séances validées. Les séances d'un plan de course remplacent les courses du programme pendant sa durée, celles d'un plan de randonnée ses randonnées. La musculation du programme reste.
+Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à partir de l'objectif et des séances validées. Les séances d'un plan de course ou de trail remplacent les courses et les trails du programme pendant sa durée, celles d'un plan de randonnée ses randonnées. La musculation du programme reste.
 
-**Course et randonnée.** Les plans du même type s'enchaînent : le second commence le lendemain du premier jour J.
+**Course, trail et randonnée.** Les plans du même type s'enchaînent : le second commence le lendemain du premier jour J. Course et trail comptent comme un seul type : deux plans superposés doubleraient les kilomètres. Une sortie de l'un compte pour l'autre.
 
 | Règle | Valeur | Origine |
 |---|---|---|
 | Hausse d'une sortie | 10 % au plus au-delà de la plus longue des 30 derniers jours | [Frandsen, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110/) |
-| Volume par semaine | + 10 % au plus d'une semaine de charge à l'autre, 3 sorties de 3 km au départ | choix de l'application |
+| Volume par semaine | + 10 % au plus d'une semaine de charge à l'autre, 3 sorties de 3 km au départ ; au moins une sortie de 3 km en plus de la longue | choix de l'application |
 | Semaine légère | une sur 4 : 70 % de la sortie longue, 75 % du volume | usage des entraîneurs |
 | Sortie longue et volume au plus fort | semi 19 km et 34 km, marathon 30 km et 50 km | [Fokkema, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/), [Knopp, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/) |
 | ... autres distances | 5 km : 8 et 20 ; 10 km : 14 et 28 ; 100 km : 45 et 70 ; interpolé entre deux | usage des entraîneurs, confiance moyenne |
@@ -227,12 +229,23 @@ Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à 
 | Avant le jour J | 3 semaines à 75, 55 et 35 % du volume dès 30 km-effort, sinon 2 à 70 et 45 % ; randonnée, 1 à 50 % | [Bosquet, 2007](https://pubmed.ncbi.nlm.nih.gov/17762369/), [Wang, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/) |
 | Randonnée | sortie la plus longue : 75 % de l'objectif ; marche en côte ou rapide | choix de l'application : aucun plan validé trouvé |
 
+**Trail.** Les règles de la course s'appliquent, avec ces différences :
+
+| Règle | Valeur | Origine |
+|---|---|---|
+| Unité | km-effort = km + montée ÷ 100. La table des sorties longues et des volumes se lit en km-effort, puis se partage entre distance et montée comme le jour J. Exemple : 25 km et 1 500 m, 40 km-effort, sortie la plus grosse de 18 km et 1 080 m | [ITRA](https://itra.run/About/DiscoverTrailRunning) ; rapport proche de celui des courses de montagne, 1 m monté pour 8 à 10 m à plat ([Scarf, 2007](https://salford-repository.worktribe.com/output/1445738/route-choice-in-mountain-navigation-naismiths-rule-and-the-equivalence-of-distance-and-climb)) |
+| Montée d'une sortie | au plus + 20 % ou + 100 m sur la plus grosse des 30 derniers jours | choix de l'application |
+| Séance intense | côtes de 1 min, puis montées soutenues de 6 min, puis blocs de 10 min en terrain vallonné | côtes : gain sur 5 km en 6 semaines, 20 coureurs ([2013](https://pubmed.ncbi.nlm.nih.gov/23538293/)) ; enchaînement et durées : choix de l'application |
+| Descentes | courues en début et milieu de plan, marchées pendant l'affûtage | qui s'entraîne en descente semble mieux protéger ses muscles : étude exploratoire, 36 coureurs ([2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12846201/)). Dosage : choix de l'application, confiance faible |
+| Temps prévu | meilleure course ou meilleur trail des 12 dernières semaines, en km-effort | aucune correction pour le terrain technique, la chaleur ou l'altitude |
+| Durée d'une sortie longue | km-effort × 1,3 fois l'allure au seuil | choix de l'application |
+
 La sortie longue va de préférence au week-end, la séance intense à 2 jours de là, et loin des séances de jambes du programme.
 
 **Musculation.** L'exercice suit le cycle de force. Les étapes se comptent à rebours pour finir sur les charges lourdes. Le maximum monte au rythme demandé par l'objectif, 1 % par semaine au plus, et jamais moins vite que le cycle normal. Les deux dernières semaines gardent les charges et divisent les séries par deux ([Travis, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/)). Le jour J est une montée progressive, plafonnée au maximum prévu.
 
 **Verdict.** « Réaliste », « Ambitieux » ou « Trop court », avec la première date réaliste si elle existe avant 2 ans.
-- Course et randonnée : part de la sortie longue conseillée atteinte par le plan (93 %, 70 %), puis temps visé face au temps prévu.
+- Course, trail et randonnée : part de la sortie longue conseillée atteinte par le plan (93 %, 70 %), en km-effort pour le trail, puis temps visé face au temps prévu.
 - Musculation : gain demandé par tranche de 10 semaines (5 %, 10 %). Les programmes étudiés gagnent 2 à 11 % en 6 à 10 semaines.
 
 ## Prédictions
@@ -309,7 +322,7 @@ Simulation avec le code de l'application (2 000 périodes de 28 jours par cas, p
 | Journal | Repas du jour, totaux face à la cible | 2 |
 | Ajout d'aliment (fenêtres du journal) | Recherche par nom, scan de code-barres, quantité et unité, saisie d'une étiquette | 2 |
 | Idées (fenêtre du journal) | Repas et encas calculés pour la part du repas, repas déjà notés proches, exclusions | Idées |
-| Séances | Calendrier par jour, par semaine et par mois, mes séances, programme, historique, saisie musculation, course et randonnée. L'import CSV est dans Données | 3 |
+| Séances | Calendrier par jour, par semaine et par mois, mes séances, programme, historique, saisie musculation, course, trail et randonnée. L'import CSV est dans Données | 3 |
 | Exercice en cours (fenêtre de Séances) | Charge et répétitions en grand, validation série par série, exécution | Calendrier |
 | Plan (fenêtre de Séances) | Une semaine par page, ou les 10 semaines d'un cycle côte à côte : objectifs, réalisé, prévision ; réglages du cycle et de chaque exercice | Plan |
 | Programme (fenêtre de Séances) | Une carte par séance : jour, exercices illustrés, ordre, ajout depuis la bibliothèque, texte brut | 3, bibliothèque |
@@ -367,7 +380,7 @@ Tous les jetons sont dans le module « STYLES - COULEURS » d'`index.html`. `tes
 
 UTF-8 ou Windows-1252, séparateur `;` (`,` et tabulation acceptés), décimales avec virgule ou point, dates `AAAA-MM-JJ` ou `JJ/MM/AAAA`, première ligne = en-têtes. Colonnes obligatoires : `date`, `type`, `duree_min`. Une seule erreur fait refuser tout le fichier. Une séance déjà notée à l'identique est ignorée, comme les séances dont le nom commence par « Exemple ».
 
-**`seances.csv`** : une ligne par série de musculation, ou une ligne par course ou randonnée. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance qui les porte. `type` vaut `muscu`, `course` ou `randonnee` (`musculation`, `trail`, `running`, `rando` et `marche` sont acceptés). Sans `met`, l'application prend ceux du tableau plus haut.
+**`seances.csv`** : une ligne par série de musculation, ou une ligne par course, trail ou randonnée. Les lignes de même `date`, `type` et `seance` forment une séance. `duree_min` et `met` se lisent sur la première ligne de la séance qui les porte. `type` vaut `muscu`, `course`, `trail` ou `randonnee` (`musculation`, `running`, `rando` et `marche` sont acceptés). Sans `met`, l'application prend ceux du tableau plus haut.
 
 ```csv
 date;type;seance;exercice;serie;reps;charge_kg;distance_km;denivele_m;duree_min;met

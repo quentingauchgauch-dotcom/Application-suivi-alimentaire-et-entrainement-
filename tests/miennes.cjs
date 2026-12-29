@@ -203,7 +203,7 @@ const etat = (mesSeances = [], autres = {}) => ({ application: 'suivi', version:
   /* ---------- 6. Course, randonnée, sauvegarde ---------- */
   (async () => {
     const p = await ouvrir();
-    await p.click('#mienne-creer'); await p.click('#seance-type label:nth-child(2)'); await p.fill('#seance-nom', 'Tour du lac'); await enregistrer(p);
+    await p.click('#mienne-creer'); await p.click('#seance-type label:has([value=course])'); await p.fill('#seance-nom', 'Tour du lac'); await enregistrer(p);
     verifier('Course sans distance et sans mot de course : refus', 'Note la distance de départ.', await texte(p, 'err-seance-distance'));
     await p.fill('#seance-distance', '6,5'); await p.fill('#seance-denivele', '80'); await enregistrer(p);
     verifier('Course enregistrée', ['Tour du lac', 'course', 6.5, 80], await etatDe(p).then(({ mesSeances: [m] }) => [m.nom, m.type, m.distanceKm, m.deniveleM]));
@@ -211,7 +211,7 @@ const etat = (mesSeances = [], autres = {}) => ({ application: 'suivi', version:
     verifier('Jeudi : 6,5 km', ['Tour du lac', true], [(await noms(p))[0], (await texte(p, 'seances-contenu')).includes('6,5km · 80 m D+')]);
     await voir(p, 'Tour du lac'); await dansLePlan(p, 5); await placer(p);
     verifier('Chaque samedi', true, (await etatDe(p)).programme.texte.endsWith('Samedi : Tour du lac 6,5 km 80 m D+'));
-    await p.click('#mienne-creer'); await p.click('#seance-type label:nth-child(3)'); await p.fill('#seance-nom', 'Sommet'); await p.fill('#seance-distance', '12'); await enregistrer(p);
+    await p.click('#mienne-creer'); await p.click('#seance-type label:has([value=rando])'); await p.fill('#seance-nom', 'Sommet'); await p.fill('#seance-distance', '12'); await enregistrer(p);
     verifier('Randonnée : le nom doit la désigner', 'Le nom doit contenir « randonnée », « marche » ou « trek ».', await texte(p, 'err-seance-nom'));
     await p.fill('#seance-nom', 'Randonnée du sommet'); await enregistrer(p); await p.click('#fen-mienne [data-fermer]');
     await p.click('#seance-preparer'); await p.selectOption('#seance-modele', { label: 'Tour du lac' });

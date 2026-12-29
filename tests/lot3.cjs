@@ -156,14 +156,14 @@ const copie = (x) => JSON.parse(JSON.stringify(x));
   await importer(await c.evaluate(() => MODELE_CSV));
   verifier('Modèle non modifié', 'Import refusé, rien n\'a été ajouté.Ce fichier ne contient que les lignes « Exemple » du modèle.', await texte(c, 'csv-erreur'));
   await importer(ENTETE + '2026-12-10;muscu;Jambes;Squat;1;-5;100;;;60;\n32/12/2026;muscu;Jambes;Squat;1;5;100;;;60;\n2026-12-11;velo;;;;;;20;;60;\n2026-12-12;course;;;;;;10;;;\n');
-  verifier('4 lignes fautives : chacune citée, rien d\'importé', ['Import refusé, rien n\'a été ajouté.', 'Ligne 2 : Le nombre de répétitions doit dépasser 0.', 'Ligne 3 : date « 32/12/2026 » refusée. Cette date est incomplète.', 'Ligne 4 : type « velo » inconnu, écris muscu, course ou randonnée.', 'Ligne 5 : La durée est à renseigner.'],
+  verifier('4 lignes fautives : chacune citée, rien d\'importé', ['Import refusé, rien n\'a été ajouté.', 'Ligne 2 : Le nombre de répétitions doit dépasser 0.', 'Ligne 3 : date « 32/12/2026 » refusée. Cette date est incomplète.', 'Ligne 4 : type « velo » inconnu, écris muscu, course, trail ou randonnée.', 'Ligne 5 : La durée est à renseigner.'],
     (await c.locator('#csv-erreur p').allTextContents()).map(court));
   verifier('... séances inchangées', 1, (await etatDe(c)).seances.length);
   await importer('nom;kcal\nriz;155\n');
   verifier('Autre fichier CSV', 'Import refusé, rien n\'a été ajouté.Colonnes absentes de la première ligne : date, type, duree_min. Pars du modèle.', await texte(c, 'csv-erreur'));
   const bon = ENTETE + '10/12/2026;musculation;Épaules;Développé militaire;1;10;40;;;50;\r\n10/12/2026;musculation;Épaules;Développé militaire;2;8;42,5;;;;\r\n10/12/2026;musculation;Épaules;Dips;1;12;;;;;\r\n2026-12-13;trail;"Sortie ; boue";;;;;12.4;350;82,5;\r\n';
   await importer(Buffer.from(bon, 'latin1'));
-  verifier('Fichier d\'un Excel français (Windows-1252, JJ/MM/AAAA)', '2 nouvelles séances : 1 de musculation et 1 course, du 10 décembre 2026 au 13 décembre 2026.', await texte(c, 'csv-resume'));
+  verifier('Fichier d\'un Excel français (Windows-1252, JJ/MM/AAAA)', '2 nouvelles séances : 1 de musculation et 1 trail, du 10 décembre 2026 au 13 décembre 2026.', await texte(c, 'csv-resume'));
   if (captures) await c.screenshot({ path: captures + '/35-csv.png', fullPage: true });
   await c.click('#csv-valider');
   const { seances } = await etatDe(c);

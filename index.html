@@ -146,6 +146,7 @@ main > section:not([hidden]), dialog[open] { animation: arrivee 250ms cubic-bezi
 .choix:not(.barre) label:has(input:checked) { border-color: var(--vermillon); box-shadow: inset 0 0 0 1px var(--vermillon); }
 .choix input { width: 20px; height: 20px; margin: 0; accent-color: var(--vermillon); }
 .choix small { grid-column: 2; font-size: 14px; font-weight: 400; color: var(--encre-2); }
+.choix.barre.carre { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .choix.barre label { position: relative; display: grid; }
 .choix.barre input:focus-visible + span { outline: 3px solid var(--nuit); outline-offset: 2px; }
 .choix.barre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
@@ -814,6 +815,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
           <div class="actions">
             <button type="button" class="bouton second" id="nouvelle-muscu">Musculation</button>
             <button type="button" class="bouton second" id="nouvelle-course">Course</button>
+            <button type="button" class="bouton second" id="nouvelle-trail">Trail</button>
             <button type="button" class="bouton second" id="nouvelle-rando">Randonnée</button>
           </div>
         </div>
@@ -1065,6 +1067,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
         <dt>Évaluation et prévisions</dt><dd>Séances validées seulement. Prévision : la hausse du plan, multipliée par la part de séances validées sur les 4 dernières semaines, même avant le début du plan. Choix de l'application. La charge écrite au programme et le niveau déclaré servent uniquement de départ au plan. Charge maximale : elle suppose que tu gardes en réserve les répétitions demandées.</dd>
         <dt>Temps de course</dt><dd>Meilleure course des 12 dernières semaines, ramenée à chaque distance (Riegel, exposant 1,07). Marathon : kilomètres par semaine compris (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/" target="_blank" rel="noopener">Vickers, 2016</a>). 100&nbsp;m de montée comptent comme 1&nbsp;km.</dd>
         <dt>Plan de course</dt><dd>Une seule séance intense par semaine, le reste facile (<a href="https://pubmed.ncbi.nlm.nih.gov/23752040/" target="_blank" rel="noopener">Muñoz, 2014</a>). Une semaine légère sur 4. Sorties longues d'après <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/" target="_blank" rel="noopener">Fokkema, 2020</a> et <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/" target="_blank" rel="noopener">Knopp, 2024</a> pour le semi et le marathon, choix de l'application pour les autres distances. Volume réduit de 41 à 60&nbsp;% avant le jour J (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/" target="_blank" rel="noopener">Wang, 2023</a>).</dd>
+        <dt>Plan de trail</dt><dd>Mêmes règles que la course, comptées en km-effort : 100&nbsp;m de montée valent 1&nbsp;km, une équivalence proche de celle mesurée sur des courses de montagne (<a href="https://salford-repository.worktribe.com/output/1445738/route-choice-in-mountain-navigation-naismiths-rule-and-the-equivalence-of-distance-and-climb" target="_blank" rel="noopener">Scarf, 2007</a>). Côtes : gain mesuré sur 5&nbsp;km après 6 semaines (<a href="https://pubmed.ncbi.nlm.nih.gov/23538293/" target="_blank" rel="noopener">étude de 2013, 20 coureurs</a>). Descentes courues : elles semblent préparer les muscles (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12846201/" target="_blank" rel="noopener">étude exploratoire de 2026</a>). Montée d'une sortie : au plus 20&nbsp;% ou 100&nbsp;m de plus que la plus grosse des 30 derniers jours, choix de l'application. Terrain technique, chaleur et altitude ne sont pas comptés.</dd>
         <dt>Plan de force</dt><dd>Maximum relevé de 10&nbsp;% au plus en 10 semaines, puis moitié des séries les 2 dernières semaines, charges tenues (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/" target="_blank" rel="noopener">Travis, 2020</a>).</dd>
         <dt>Plan de randonnée</dt><dd>Durée : 4&nbsp;km, 300&nbsp;m de montée ou 500&nbsp;m de descente par heure (norme DIN 33466). Sortie la plus longue : 75&nbsp;% de l'objectif, choix de l'application, faute de plan validé par une étude.</dd>
         <dt>Avis médical</dt><dd>Ces plans s'appuient sur des études publiées. Aucun médecin ne les a relus pour toi.</dd>
@@ -1384,6 +1387,11 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
 <dialog class="plein" id="fen-course" aria-labelledby="course-titre">
   <div class="tete"><div class="tete-ligne"><h2 id="course-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div><p class="sous-tete" id="course-objectif"></p></div>
   <form class="corps pile" id="form-course" novalidate>
+    <div class="choix barre" id="course-type" role="group" aria-label="Sport">
+      <label><input type="radio" name="course-type" value="course"><span>Course</span></label>
+      <label><input type="radio" name="course-type" value="trail"><span>Trail</span></label>
+      <label><input type="radio" name="course-type" value="rando"><span>Randonnée</span></label>
+    </div>
     <div class="grille-2">
       <div class="champ"><label for="course-date">Date</label><input type="date" id="course-date" aria-describedby="err-course-date"><p class="erreur" id="err-course-date"></p></div>
       <div class="champ"><label for="course-nom">Nom</label><input id="course-nom" list="noms-seances" autocapitalize="sentences" autocomplete="off" maxlength="80" required aria-describedby="err-course-nom"><p class="erreur" id="err-course-nom"></p></div>
@@ -1399,7 +1407,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       </div>
       <p class="erreur" id="err-course-duree"></p>
     </fieldset>
-    <dl class="valeurs" id="course-bilan"></dl>
+    <dl class="valeurs trois" id="course-bilan"></dl>
     <button type="submit" class="bouton large" id="course-valider"></button>
     <button type="button" class="bouton second large" id="course-supprimer">Supprimer</button>
   </form>
@@ -1410,9 +1418,10 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
 <dialog class="plein" id="fen-seance" aria-labelledby="seance-titre">
   <div class="tete"><div class="tete-ligne"><h2 id="seance-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div><p class="sous-tete" id="seance-portee"></p></div>
   <form class="corps pile" id="form-seance" novalidate>
-    <div class="choix barre" id="seance-type" role="group" aria-label="Type de séance">
+    <div class="choix barre carre" id="seance-type" role="group" aria-label="Type de séance">
       <label><input type="radio" name="seance-type" value="muscu"><span>Musculation</span></label>
       <label><input type="radio" name="seance-type" value="course"><span>Course</span></label>
+      <label><input type="radio" name="seance-type" value="trail"><span>Trail</span></label>
       <label><input type="radio" name="seance-type" value="rando"><span>Randonnée</span></label>
     </div>
     <div class="champ" id="bloc-seance-modele">
@@ -1493,8 +1502,9 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
 <dialog class="plein" id="fen-objectif" aria-labelledby="objectif-titre">
   <div class="tete"><div class="tete-ligne"><h2 id="objectif-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
   <form class="corps pile" id="form-plan-objectif" novalidate>
-    <div class="choix barre" id="objectif-type" role="group" aria-label="Type d'objectif">
+    <div class="choix barre carre" id="objectif-type" role="group" aria-label="Type d'objectif">
       <label><input type="radio" name="objectif-type" value="course"><span>Course</span></label>
+      <label><input type="radio" name="objectif-type" value="trail"><span>Trail</span></label>
       <label><input type="radio" name="objectif-type" value="muscu"><span>Musculation</span></label>
       <label><input type="radio" name="objectif-type" value="rando"><span>Randonnée</span></label>
     </div>
@@ -1512,12 +1522,12 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <p class="erreur" id="err-objectif-serie"></p>
     </fieldset>
     <div class="champ" id="bloc-objectif-place"><label for="objectif-place">Séance</label><select id="objectif-place"></select></div>
-    <div class="grille-2" data-objectif="course rando">
+    <div class="grille-2" data-objectif="course trail rando">
       <div class="champ" id="bloc-objectif-distance"><label for="objectif-distance">Distance</label><select id="objectif-distance"></select></div>
       <div class="champ" id="bloc-objectif-km"><label for="objectif-km">Distance (km)</label><input id="objectif-km" inputmode="decimal" autocomplete="off" aria-describedby="err-objectif-km"><p class="erreur" id="err-objectif-km"></p></div>
       <div class="champ"><label for="objectif-denivele">Dénivelé + (m)</label><input id="objectif-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-objectif-denivele"><p class="erreur" id="err-objectif-denivele"></p></div>
     </div>
-    <fieldset class="champ" data-objectif="course">
+    <fieldset class="champ" data-objectif="course trail">
       <legend class="legende">Temps visé, facultatif</legend>
       <div class="duree">
         <div><input id="objectif-h" inputmode="numeric" autocomplete="off" aria-label="Heures" aria-describedby="err-objectif-temps"><small aria-hidden="true">h</small></div>
@@ -1530,14 +1540,15 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <div class="champ"><label for="objectif-date">Date</label><input type="date" id="objectif-date" aria-describedby="err-objectif-date"><p class="erreur" id="err-objectif-date"></p></div>
       <div class="champ"><label for="objectif-nom">Nom</label><input id="objectif-nom" autocapitalize="sentences" autocomplete="off" maxlength="60"></div>
     </div>
-    <fieldset class="champ" data-objectif="course rando">
+    <fieldset class="champ" data-objectif="course trail rando">
       <legend class="legende">Jours d'entraînement</legend>
       <div class="choix barre" id="objectif-jours"></div>
       <p class="erreur" id="err-objectif-jours"></p>
     </fieldset>
-    <div class="grille-2" data-objectif="course rando">
+    <div class="grille-2" data-objectif="course trail rando">
       <div class="champ"><label for="objectif-semaine">Km par semaine, en ce moment</label><input id="objectif-semaine" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="err-objectif-semaine"><p class="erreur" id="err-objectif-semaine"></p></div>
       <div class="champ"><label for="objectif-longue">Plus longue sortie du mois (km)</label><input id="objectif-longue" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="err-objectif-longue"><p class="erreur" id="err-objectif-longue"></p></div>
+      <div class="champ" data-objectif="trail"><label for="objectif-dplus">Plus gros dénivelé du mois (m)</label><input id="objectif-dplus" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="err-objectif-dplus"><p class="erreur" id="err-objectif-dplus"></p></div>
     </div>
     <div class="message avis" id="objectif-avis" role="status"></div>
     <details id="objectif-apercu"><summary></summary><div></div></details>
@@ -1686,7 +1697,7 @@ const SAUT_POIDS_KG = 5;           /* au-delà, la pesée demande une confirmati
 const PERTE_RAPIDE = 0.01;         /* part du poids perdue par semaine */
 const CLE_BROUILLON = 'suivi.brouillon';
 const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-const MOTS_COURSE = /\b(fraction\p{L}*|ef|endurance|footing|course|trail|sortie|run|running|vma|seuil|tempo)(?![\p{L}\d])/iu;
+const MOTS_COURSE = /\b(fraction\p{L}*|ef|endurance|footing|course|sortie|run|running|vma|seuil|tempo)(?![\p{L}\d])/iu;
 /* Plan sur plusieurs semaines */
 const SEMAINES_CYCLE = 10;
 const CYCLES = [4, 5, 6, 8, SEMAINES_CYCLE]; /* durées des anciennes sauvegardes, converties à la lecture */
@@ -1718,7 +1729,7 @@ const PART_COURSE_ALLEGEE = 0.6;
 const PART_COURSE_REPRISE = 0.7;
 const MOTS_VITESSE = /fraction|vma|seuil|tempo/i;
 /* Course sans distance ni sortie notée : départ proposé, en km, remplacé par la première sortie */
-const DISTANCES_PROPOSEES = [[/longue|long run|rando|trek/i, 8], [/^/, 5]]; /* le second vaut pour tous, même sans nom */
+const DISTANCES_PROPOSEES = [[/longue|long run|trail long|rando|trek/i, 8], [/^/, 5]]; /* le second vaut pour tous, même sans nom */
 /* Plages de répétitions proposées quand le programme n'en donne pas. Premier motif reconnu, sur le nom sans accents. */
 const PLAGES = [
   [/halter|guide|machine|hack|presse|\bpress\b|tirage|fente/, 8, 12],
@@ -1729,11 +1740,18 @@ const PLAGES = [
 ];
 const BAS_DU_CORPS = /squat|souleve|presse|mollet|hip thrust|\bleg\b|fente/;
 const PAS_SECONDES = 5;
-/* Sorties : course et randonnée partagent la saisie (distance, dénivelé, durée). */
+/* Sorties : course, trail et randonnée partagent la saisie (distance, dénivelé, durée). */
 const SORTIES = {
   course: { nom: 'Course', titre: 'la course', vitesseMaxKmh: 25 },
+  trail: { nom: 'Trail', titre: 'le trail', masculin: true, vitesseMaxKmh: 25 },
   rando: { nom: 'Randonnée', titre: 'la randonnée', vitesseMaxKmh: 10 }
 };
+/* Course et trail entretiennent la même forme : volume, plus longue sortie et niveau se partagent. */
+const COURUES = ['course', 'trail'];
+const memeSport = (a, b) => a === b || (COURUES.includes(a) && COURUES.includes(b));
+/* Un nom qui contient « trail » désigne ce sport, dans le programme comme dans les séances et les objectifs. */
+const MOTS_TRAIL = /trail/i;
+const typeSelonNom = (type, nom) => (type === 'course' && MOTS_TRAIL.test(nom) ? 'trail' : type);
 const MOTS_RANDO = /\b(rando\p{L}*|marche|trek\p{L}*)(?![\p{L}\d])/iu;
 const ML_PAR_METRE_MARCHE = 0.1;       /* équation de marche de l'ACSM : par mètre parcouru, puis par mètre monté */
 const ML_PAR_METRE_MONTE_MARCHE = 1.8;
@@ -1743,7 +1761,7 @@ const M_PAR_KM_EFFORT = 100;           /* 100 m de montée comptés comme 1 km :
 const FENETRE_REGULARITE = 28;         /* séances validées et prévues : comparées sur 4 semaines */
 const SEMAINES_MESUREES = 2;           /* semaines du plan avec une sortie validée avant d'oublier le niveau déclaré */
 const REGULARITE_MIN = 3;              /* séances prévues avant de juger la régularité */
-const PART_REGULIERE = 0.7;            /* course et randonnée : part de séances validées sous laquelle le plan n'est plus suivi */
+const PART_REGULIERE = 0.7;            /* course, trail et randonnée : part de séances validées sous laquelle le plan n'est plus suivi */
 const FENETRE_BASE = 84;               /* une course sert de base pendant 12 semaines */
 const KM_BASE_MIN = 3;
 const RAPPORT_MAX = 4.5;               /* pas de prédiction au-delà de 4,5 fois la distance courue */
@@ -1751,7 +1769,6 @@ const DISTANCES_PREDITES = [[5, '5 km'], [10, '10 km'], [21.0975, 'Semi'], [42.1
 const GAIN_COURSE = [[10, 0.0043], [30, 0.002]]; /* part de temps gagnée par semaine, jusqu'à la semaine 10 puis 30. 3,6 à 5 % en 10 semaines (Muñoz et coll., 2014) */
 const RANDO = { kmh: 4, monteeMh: 300, descenteMh: 500 }; /* norme DIN 33466 */
 /* Objectifs datés et plans */
-const TYPES_OBJECTIF = { course: 'Course', muscu: 'Musculation', rando: 'Randonnée' };
 const SEMAINES_OBJECTIF_MAX = 104;
 /* Distance visée, sortie la plus longue et volume par semaine conseillés au plus fort du plan, en km.
    Semi et marathon : Fokkema 2020, Knopp 2024. Les autres lignes : usage des entraîneurs. */
@@ -1763,11 +1780,13 @@ const PART_LEGERE = { longue: 0.7, volume: 0.75 };
 /* Affûtage : part du volume, de la semaine du jour J à la première semaine réduite. Total de -41 à -60 % (Bosquet 2007, Wang 2023). */
 const AFFUTAGE = { long: [0.35, 0.55, 0.75], court: [0.45, 0.7], rando: [0.5] };
 const KM_AFFUTAGE_LONG = 30;
-const KM_MIN = { course: 3, rando: 5 };
+const KM_MIN = { course: 3, trail: 3, rando: 5 };
+const NOMS_LONGUE = { course: 'Sortie longue', trail: 'Trail long', rando: 'Randonnée' };
+const PART_DPLUS = 0.8;                /* montée faite, en part de la montée prévue, pour qu'un trail soit réussi */
 const KM_FACILE = 5;                    /* une sortie facile, dès 20 km par semaine */
 const POUR_FINIR = { longue: 0.85, volume: 0.8 };
 const SORTIES_DEBUT = 3;
-const HAUSSE_DPLUS = { part: 1.2, metres: 100 };
+const HAUSSE_DPLUS = { part: 1.2, metres: 100 }; /* montée d'une sortie : + 20 % ou + 100 m au plus sur la plus grosse des 30 derniers jours */
 const VOLUME_MIN_QUALITE = 12;
 const SEUILS_FORCE = { realiste: 0.05, plafond: 0.1 }; /* gain du maximum en 10 semaines : études de +2 à +11 % */
 const AFFUTAGE_FORCE = 2;              /* semaines à la moitié des séries avant le test (Travis et coll., 2020) */
@@ -1882,7 +1901,7 @@ function metCourse({ distanceKm, deniveleM, dureeMin }) {
 function metMarche({ distanceKm, deniveleM, dureeMin }) {
   return 1 + (ML_PAR_METRE_MARCHE * distanceKm * 1000 + ML_PAR_METRE_MONTE_MARCHE * (deniveleM || 0)) / dureeMin / ML_PAR_MET;
 }
-const estSortie = (s) => s.type === 'course' || s.type === 'rando';
+const estSortie = (s) => Object.hasOwn(SORTIES, s.type);
 /* « met » n'est renseigné que s'il vient d'un fichier : il l'emporte alors sur la table. */
 function metSeance(s) {
   if (s.met !== null) return s.met;
@@ -1947,7 +1966,7 @@ function dureeRando(km, dplus) {
 }
 /* Sortie la plus longue et volume conseillés, entre deux lignes de la table */
 function picCourse(km) {
-  const i = Math.max(1, PICS_COURSE.findIndex((l) => l[0] >= km)), [a, b] = [PICS_COURSE[i - 1], PICS_COURSE[i]], part = Math.min(1, Math.max(0, (km - a[0]) / (b[0] - a[0])));
+  const rang = PICS_COURSE.findIndex((l) => l[0] >= km), i = rang < 0 ? PICS_COURSE.length - 1 : Math.max(1, rang), [a, b] = [PICS_COURSE[i - 1], PICS_COURSE[i]], part = Math.min(1, Math.max(0, (km - a[0]) / (b[0] - a[0])));
   return { longue: a[1] + (b[1] - a[1]) * part, volume: a[2] + (b[2] - a[2]) * part };
 }
 /* ===== FIN MODULE : CALCUL DES PREDICTIONS ===== */
@@ -3186,7 +3205,7 @@ function lireProgramme(texte) {
     if (m) erreurs.push(`Ligne ${i + 1} : ${m}`);
     seances.at(-1).exercices.push({ ...x, ligne: i });
   });
-  for (const s of seances) s.type = s.exercices.length ? 'muscu' : /^repos/i.test(s.nom) ? 'repos' : MOTS_RANDO.test(s.nom) ? 'rando' : s.distanceKm !== null || s.deniveleM !== null || MOTS_COURSE.test(s.nom) ? 'course' : 'muscu';
+  for (const s of seances) s.type = s.exercices.length ? 'muscu' : /^repos/i.test(s.nom) ? 'repos' : MOTS_RANDO.test(s.nom) ? 'rando' : MOTS_TRAIL.test(s.nom) ? 'trail' : s.distanceKm !== null || s.deniveleM !== null || MOTS_COURSE.test(s.nom) ? 'course' : 'muscu';
   if (!seances.length && !erreurs.length) erreurs.push('Aucun jour trouvé. Commence par exemple par « Mardi : Haut du corps ».');
   return { seances: seances.map((s, rang) => ({ ...s, rang })).sort((a, b) => a.jour - b.jour || a.rang - b.rang), erreurs };
 }
@@ -3490,6 +3509,10 @@ function normaliser(e) {
   propre.objectifs = [...propre.objectifs].sort((a, b) => a.date.localeCompare(b.date));
   propre.mesSeances = [...propre.mesSeances].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   if (!['jour', 'semaine', 'mois'].includes(propre.reglages.vueSeances)) propre.reglages.vueSeances = 'mois';
+  /* Trail noté comme une course dans une version précédente : même règle que pour le programme */
+  const typer = (x) => { const type = typeSelonNom(x.type, x.nom); return type === x.type ? x : { ...x, type }; }, retyper = (cle) => (/^course\|/.test(cle || '') && MOTS_TRAIL.test(cle) ? cle.replace('course', 'trail') : cle);
+  for (const liste of ['seances', 'objectifs', 'mesSeances']) propre[liste] = propre[liste].map(typer);
+  propre.jours = Object.fromEntries(Object.entries(propre.jours).map(([date, { sans, avec }]) => [date, { sans: sans.map(retyper), avec: avec.map((x) => ({ ...typer(x), ...(x.remplace ? { remplace: retyper(x.remplace) } : {}), ...(x.suit ? { suit: retyper(x.suit) } : {}) })) }]));
   delete propre.exporteLe;
   return propre;
 }
@@ -4075,6 +4098,11 @@ const arrondirKm = (km) => (km < 10 ? Math.round(km * 10) / 10 : Math.round(km *
 function suiteCourse(plan, s, objectif, fait) {
   if (MOTS_VITESSE.test(s.nom)) return { verdict: 'vitesse', objectif: fait };
   if (objectif && fait.km < objectif.km * 0.95) return { verdict: 'reporte', objectif };
+  /* Trail : la montée compte autant que la distance. Pas notée, elle est supposée faite. */
+  if (s.type === 'trail' && objectif && objectif.dplus) {
+    if (fait.dplus === null) fait = { ...fait, dplus: objectif.dplus };
+    else if (fait.dplus < objectif.dplus * PART_DPLUS) return { verdict: 'reporte', objectif };
+  }
   const km = arrondirKm(fait.km * (1 + plan.margeCoursePct / 100));
   return { verdict: plan.margeCoursePct ? 'distance' : 'plafond', objectif: { km, dplus: fait.dplus ? Math.round(fait.dplus * km / fait.km / 10) * 10 : fait.dplus } };
 }
@@ -4096,7 +4124,7 @@ function suivreCourse(plan, s) {
 }
 /* Distance de départ quand rien n'est écrit ni noté : tirée des autres courses des 30 derniers jours, sinon une valeur prudente */
 function distanceProposee(s) {
-  const kms = etat.seances.filter((x) => x.type === s.type && x.date <= dateLocale() && joursEntre(x.date, dateLocale()) <= FENETRE_SORTIE).map((x) => x.course.distanceKm).sort((a, b) => a - b);
+  const kms = etat.seances.filter((x) => memeSport(x.type, s.type) && x.date <= dateLocale() && joursEntre(x.date, dateLocale()) <= FENETRE_SORTIE).map((x) => x.course.distanceKm).sort((a, b) => a - b);
   const [longue] = DISTANCES_PROPOSEES;
   const km = !kms.length ? DISTANCES_PROPOSEES.find(([motif]) => motif.test(s.nom))[1] : longue[0].test(s.nom) ? kms.at(-1) : kms[Math.floor((kms.length - 1) / 2)];
   return { km: arrondirKm(km), dplus: null };
@@ -4110,7 +4138,7 @@ const reduireCourse = (o, part) => ({ km: arrondirKm(o.km * part), dplus: o.dplu
 /* Garde-fous de la prochaine sortie : jamais plus de 10 % au-delà de la plus longue course des 30 derniers jours, et reprise douce */
 function limiterCourse(objectif, passages, date, type) {
   if (!objectif || !passages.length) return { objectif, limite: '' };
-  const recentes = etat.seances.filter((x) => x.type === type && x.date < date && joursEntre(x.date, date) <= FENETRE_SORTIE).map((x) => x.course.distanceKm);
+  const recentes = etat.seances.filter((x) => memeSport(x.type, type) && x.date < date && joursEntre(x.date, date) <= FENETRE_SORTIE).map((x) => x.course.distanceKm);
   if (!recentes.length) return { objectif: reduireCourse(objectif, PART_COURSE_REPRISE), limite: 'reprise' };
   const max = Math.max(...recentes) * (1 + HAUSSE_MAX_SORTIE);
   if (objectif.km <= max + 1e-9) return { objectif, limite: '' };
@@ -4203,14 +4231,16 @@ function suivisPossibles() {
       format: (v) => (tenu ? `${nombre(v)} s` : sansCharge ? compter(v, 'rép.', 'rép.') : nombre(v, 1) + ' kg'), axe: (v) => nombre(v, 1), mesure: tenu ? 'Durée' : sansCharge ? 'Répétitions' : 'Max estimé',
       note: sansCharge || tenu ? '' : `Charge maximale estimée sur 1 répétition${auCorps ? ', poids du corps compris' : ''}.${points.some((x) => x.reps > REPS_1RM_FIABLE) ? ` Peu fiable au-delà de ${REPS_1RM_FIABLE} répétitions.` : ''}` });
   }
-  const courses = chronologie.filter((x) => x.type === 'course');
-  const suivreAllure = (cle, nom, liste) => suivis.push({ cle, groupe: 'Course et trail', nom, genre: 'courbe', inverse: true, mesure: 'Allure',
-    points: liste.map((x) => ({ date: x.date, valeur: x.dureeMin * 60 / x.course.distanceKm, detail: `${nombre(x.course.distanceKm, 1)} km${x.course.deniveleM ? `, ${nombre(x.course.deniveleM)} m D+` : ''}` })),
-    format: (v) => chrono(v) + ' /km', axe: chrono, note: 'Plus la courbe monte, plus tu cours vite.' });
-  const parNom = new Map();
-  for (const c of courses) parNom.set(c.nom.toLowerCase(), [...(parNom.get(c.nom.toLowerCase()) || []), c]);
-  for (const [nom, liste] of parNom) if (nom && liste.length > 1) suivreAllure('a:' + nom, `${liste.at(-1).nom} : allure`, liste);
-  if (courses.length) suivreAllure('a:', 'Toutes les courses : allure', courses);
+  /* Trail : allure par km-effort, sinon une sortie plus raide passerait pour une baisse de forme */
+  const suivreAllure = (cle, nom, liste, effort) => suivis.push({ cle, groupe: 'Course et trail', nom, genre: 'courbe', inverse: true, mesure: effort ? "Allure à l'effort" : 'Allure',
+    points: liste.map((x) => ({ date: x.date, valeur: x.dureeMin * 60 / (effort ? kmEffort(x.course.distanceKm, x.course.deniveleM) : x.course.distanceKm), detail: `${nombre(x.course.distanceKm, 1)} km${x.course.deniveleM ? `, ${nombre(x.course.deniveleM)} m D+` : ''}` })),
+    format: (v) => chrono(v) + (effort ? ' /km-effort' : ' /km'), axe: chrono, note: `${effort ? '100 m de montée comptent comme 1 km. ' : ''}Plus la courbe monte, plus tu cours vite.` });
+  for (const [type, prefixe, tous] of [['course', 'a:', 'Toutes les courses : allure'], ['trail', 't:', "Tous les trails : allure à l'effort"]]) {
+    const parNom = new Map(), sorties = chronologie.filter((x) => x.type === type);
+    for (const c of sorties) parNom.set(c.nom.toLowerCase(), [...(parNom.get(c.nom.toLowerCase()) || []), c]);
+    for (const [nom, liste] of parNom) if (nom && liste.length > 1) suivreAllure(prefixe + nom, `${liste.at(-1).nom} : allure`, liste, type === 'trail');
+    if (sorties.length) suivreAllure(prefixe, tous, sorties, type === 'trail');
+  }
 
   const cumuler = (cle, nom, valeurDe, unite, note = '') => {
     const concernees = chronologie.filter((x) => valeurDe(x) > 0);
@@ -4225,7 +4255,7 @@ function suivisPossibles() {
     }
     suivis.push({ cle, groupe: 'Par semaine', nom, genre: 'colonnes', points, format: (v) => `${nombre(v, unite === 'km' ? 1 : 0)} ${unite}`, axe: (v) => nombre(v), mesure: 'Total', note });
   };
-  cumuler('s:km', 'Kilomètres courus', (x) => (x.type === 'course' ? x.course.distanceKm : 0), 'km');
+  cumuler('s:km', 'Kilomètres courus', (x) => (COURUES.includes(x.type) ? x.course.distanceKm : 0), 'km');
   cumuler('s:rando', 'Kilomètres de randonnée', (x) => (x.type === 'rando' ? x.course.distanceKm : 0), 'km');
   cumuler('s:dplus', 'Dénivelé positif', (x) => (estSortie(x) ? x.course.deniveleM || 0 : 0), 'm');
   cumuler('s:volume', 'Charge soulevée', volumeSeance, 'kg', 'Hors poids du corps.');
@@ -4306,25 +4336,29 @@ function seanceTest(o) {
   };
 }
 
-/* ---------- Course et randonnée ---------- */
+/* ---------- Course, trail et randonnée ---------- */
 /* Une randonnée se prépare aussi en courant. L'inverse ne compte pas. */
-const compteVers = (type, s) => s.type === type || (type === 'rando' && s.type === 'course');
+const compteVers = (type, s) => memeSport(type, s.type) || (type === 'rando' && COURUES.includes(s.type));
 /* Sortie la plus longue et volume à atteindre. Sans temps visé, il suffit de pouvoir finir : 85 % de la distance, 80 % du volume. */
 function picObjectif(o) {
   const n = o.jours.length;
   if (o.type === 'rando') { const longue = Math.max(KM_MIN.rando, o.distanceKm * PART_RANDO); return { longue, volume: longue + KM_FACILE * (n - 1) }; }
+  if (o.type === 'trail') { /* table lue en km-effort, puis partagée entre distance et montée comme le jour J */
+    const effort = kmEffort(o.distanceKm, o.deniveleM), pic = picCourse(effort), longue = Math.max(KM_MIN.trail, (o.tempsMin ? pic.longue : Math.min(pic.longue, effort * POUR_FINIR.longue)) * o.distanceKm / effort), dplus = (o.deniveleM || 0) * longue / o.distanceKm;
+    return { longue, dplus, volume: Math.max(pic.volume * (o.tempsMin ? 1 : POUR_FINIR.volume) - dplus / M_PAR_KM_EFFORT, o.distanceKm < 8 || n < 3 ? 0 : longue + 8 + KM_FACILE * (n - 2)) };
+  }
   const pic = picCourse(o.distanceKm), longue = o.tempsMin ? pic.longue : Math.max(KM_MIN.course, Math.min(pic.longue, o.distanceKm * POUR_FINIR.longue));
   return { longue, volume: Math.max(pic.volume * (o.tempsMin ? 1 : POUR_FINIR.volume), o.distanceKm < 8 || n < 3 ? 0 : longue + 8 + KM_FACILE * (n - 2)) };
 }
 const arrondirBas = (km) => (km < 10 ? Math.floor(km * 10 + 1e-9) / 10 : Math.floor(km * 2 + 1e-9) / 2);
 /* Meilleure course récente, ramenée à 10 km. « km » : distance plate équivalente. null si rien d'exploitable. */
 function baseCourse(date = dateLocale()) {
-  const candidates = etat.seances.filter((s) => s.type === 'course' && s.date <= date && joursEntre(s.date, date) <= FENETRE_BASE && s.course.distanceKm >= KM_BASE_MIN)
+  const candidates = etat.seances.filter((s) => COURUES.includes(s.type) && s.date <= date && joursEntre(s.date, date) <= FENETRE_BASE && s.course.distanceKm >= KM_BASE_MIN)
     .map((s) => ({ seance: s, dureeMin: s.dureeMin, km: kmEffort(s.course.distanceKm, s.course.deniveleM) }));
   return candidates.reduce((a, b) => (!a || riegel(b.dureeMin, b.km, 10) < riegel(a.dureeMin, a.km, 10) ? b : a), null);
 }
 /* Kilomètres courus par semaine, en moyenne sur 4 semaines */
-const kmParSemaine = (date = dateLocale()) => etat.seances.filter((s) => s.type === 'course' && s.date <= date && joursEntre(s.date, date) < 28).reduce((t, s) => t + s.course.distanceKm, 0) / 4;
+const kmParSemaine = (date = dateLocale()) => etat.seances.filter((s) => COURUES.includes(s.type) && s.date <= date && joursEntre(s.date, date) < 28).reduce((t, s) => t + s.course.distanceKm, 0) / 4;
 function tempsPrevu(o, base = baseCourse()) {
   const km = kmEffort(o.distanceKm, o.deniveleM);
   return base && km <= base.km * RAPPORT_MAX ? predireTemps(base, km, kmParSemaine()) : null;
@@ -4339,7 +4373,7 @@ function joursMuscu() {
 }
 /* Jours proposés pour un nouveau plan : ceux des courses du programme, complétés au besoin par les jours les plus libres */
 function joursProposes(type) {
-  const { muscu, jambes } = joursMuscu(), gardes = etat.programme ? [...new Set(lireProgramme(etat.programme.texte).seances.filter((s) => s.type === type).map((s) => s.jour))] : [];
+  const { muscu, jambes } = joursMuscu(), gardes = etat.programme ? [...new Set(lireProgramme(etat.programme.texte).seances.filter((s) => memeSport(s.type, type)).map((s) => s.jour))] : [];
   const defaut = type === 'rando' ? [2, 6] : [1, 3, 6];
   if (gardes.length >= 2 && gardes.length <= 6) return gardes;
   const note = (l) => (l.some((j) => j >= 5) ? 3 : 0) + 2 * Math.min(2, ...l.map((j, i) => (l[(i + 1) % l.length] - j + 7) % 7)) - l.reduce((t, j) => t + (jambes.has(j) ? 2 : muscu.has(j) ? 1 : 0) + (jambes.has((j + 6) % 7) ? 0.5 : 0), 0);
@@ -4367,8 +4401,8 @@ function niveauAu(lundi, sorties, o, premier) {
     const l = ajouterJours(lundi, -7 * i), km = avant.filter((x) => x.date >= l && x.date <= ajouterJours(l, 6)).reduce((t, x) => t + x.km, 0);
     return l >= premier ? km : mesure ? km || null : Math.max(km, o.depart.km);
   }).filter((km) => km !== null).sort((a, b) => b - a);
-  const declare = !mesure && joursEntre(premier, lundi) < FENETRE_SORTIE ? o.depart.longue : 0, recentes = dans(FENETRE_SORTIE);
-  const longue = Math.max(declare, ...recentes.map((x) => x.km)), dplus = Math.max(0, ...recentes.map((x) => x.dplus || 0));
+  const declare = !mesure && joursEntre(premier, lundi) < FENETRE_SORTIE ? o.depart : { longue: 0 }, recentes = dans(FENETRE_SORTIE);
+  const longue = Math.max(declare.longue, ...recentes.map((x) => x.km)), dplus = Math.max(declare.dplus || 0, ...recentes.map((x) => x.dplus || 0));
   if (longue) return { longue, dplus, volume: Math.max(longue, semaines.length > 1 ? (semaines[0] + semaines[1]) / 2 : semaines[0]) };
   const ancienne = PART_COURSE_REPRISE * Math.max(0, ...dans(FENETRE_BASE).map((x) => x.km)); /* rien depuis 30 jours : reprise douce */
   return { longue: ancienne, dplus, volume: 1.5 * ancienne };
@@ -4376,11 +4410,11 @@ function niveauAu(lundi, sorties, o, premier) {
 
 /* Allures tirées de la meilleure course récente. null sans course. */
 function alluresDe(o, base) {
-  if (!base || o.type !== 'course') return null;
+  if (!base || !COURUES.includes(o.type)) return null;
   const parKm = (min) => `${chrono(min * 60)} /km`, seuil = 60 / kmEnUneHeure(base), prevu = tempsPrevu(o, base);
   /* L'allure visée ne devance pas le niveau de plus de 5 %. */
   const course = prevu === null ? null : o.tempsMin ? Math.max(o.tempsMin, prevu * 0.95) : prevu;
-  return { facile: `${chrono(seuil * 72)} à ${parKm(seuil * 1.35)}`, vite: parKm(riegel(base.dureeMin, base.km, 5) / 5), seuil: parKm(seuil), course: course === null || o.deniveleM ? null : parKm(course / o.distanceKm) };
+  return { facile: `${chrono(seuil * 72)} à ${parKm(seuil * 1.35)}`, vite: parKm(riegel(base.dureeMin, base.km, 5) / 5), seuil: parKm(seuil), course: course === null || o.deniveleM ? null : parKm(course / o.distanceKm), duree: (km, dplus) => seuil * 1.3 * kmEffort(km, dplus) };
 }
 /* Séance de qualité, environ un cinquième du volume : { nom, km, note }. « part » : avancement du plan, de 0 à 1. */
 function seanceQualite(o, { part, genre, volume, allures }) {
@@ -4389,6 +4423,14 @@ function seanceQualite(o, { part, genre, volume, allures }) {
   if (o.type === 'rando') {
     const n = reduite ? 4 : entre(6 + 4 * part, 6, 10);
     return trail ? { nom: 'Marche en côte', km: 4, note: `${n} × 3 min en montée soutenue, descente lente. Un escalier convient.` } : { nom: 'Marche rapide', km: 5, note: `15 min faciles, puis ${n} × 3 min rapides, 1 min lente entre chaque.` };
+  }
+  if (o.type === 'trail') { /* côtes courtes, puis montées longues, puis terrain du jour J. Descentes courues tant que le jour J est loin. */
+    const cotes = (n, fin) => ({ nom: 'Trail en côtes', km: 3 + 0.4 * n, note: `15 min faciles, puis ${n} × 1 min en montée, ${fin}.` });
+    if (reduite) return cotes(4, 'descente en marchant');
+    if (part < 1 / 3) return cotes(entre((0.12 * volume) / 0.25, 6, 12), 'descente en petits pas');
+    if (part < 2 / 3) { const n = entre((0.2 * volume) / 1.2, 3, 6); return { nom: 'Trail au seuil', km: 3 + 1.2 * n, note: `15 min faciles, puis ${n} × 6 min soutenues en montée, marche rapide si c'est raide, descente lente. Un tapis incliné convient.` }; }
+    const n = entre((0.2 * volume) / 1.8, 2, 4);
+    return { nom: 'Trail vallonné', km: 3 + 1.8 * n, note: `15 min faciles, puis ${n} × 10 min de sentier vallonné à l'effort du jour J, descentes courues, 3 min lentes entre chaque.` };
   }
   if (reduite || part >= 2 / 3) {
     if (trail) { const n = reduite ? 4 : entre(volume / 5, 5, 10); return { nom: 'Côtes', km: 3 + 0.5 * n, note: `15 min faciles, puis ${n} × 2 min en montée, descente en trottinant.` }; }
@@ -4414,6 +4456,8 @@ function composerSemaine(o, lundi, sorties, { debut, roles, allures, apresCourse
   if (genre === 'charge') {
     longue = Math.max(kmMin, monter(niveau.longue || kmMin, pic.longue, HAUSSE_MAX_SORTIE));
     volume = Math.max(monter(niveau.volume || 1.5 * longue, Math.max(pic.volume, niveau.volume), HAUSSE_MAX_VOLUME), kmMin * Math.min(o.jours.length, SORTIES_DEBUT));
+    /* Sans cela, qui ne fait qu'une sortie par semaine n'en aurait jamais une deuxième */
+    if (COURUES.includes(o.type) && o.jours.length > 1) volume = Math.max(volume, longue + KM_MIN.course);
   } else {
     const p = genre === 'legere' ? PART_LEGERE : { longue: table[avantJ], volume: table[avantJ] };
     longue = Math.max(kmMin, p.longue * Math.min(niveau.longue, pic.longue));
@@ -4424,8 +4468,8 @@ function composerSemaine(o, lundi, sorties, { debut, roles, allures, apresCourse
   const dplusDe = (km) => (o.deniveleM ? Math.floor(Math.min((o.deniveleM / o.distanceKm) * km, Math.max(niveau.dplus * HAUSSE_DPLUS.part, niveau.dplus + HAUSSE_DPLUS.metres)) / 10) * 10 : null);
 
   const jourDe = (j) => ajouterJours(lundi, j), seances = [];
-  const poser = (jour, { nom, km, dplus = null, note }) => seances.push({ objectif: o.id, date: jourDe(jour), jour, nom, type: o.type, note, distanceKm: arrondirBas(km), deniveleM: dplus, exercices: [], fixe: { km: arrondirBas(km), dplus } });
-  const facile = o.type === 'rando' ? { nom: 'Marche active', note: 'Rythme soutenu, tu peux encore parler. Un footing convient aussi.' } : { nom: 'Endurance', note: `Facile : tu peux parler.${niveau.longue < 5 ? ' Alterne course et marche si besoin.' : allures ? ` ≈ ${allures.facile}.` : ''}` };
+  const poser = (jour, { nom, km, dplus = null, note, type = o.type }) => seances.push({ objectif: o.id, date: jourDe(jour), jour, nom, type, note, distanceKm: arrondirBas(km), deniveleM: dplus, exercices: [], fixe: { km: arrondirBas(km), dplus } });
+  const facile = o.type === 'rando' ? { nom: 'Marche active', note: 'Rythme soutenu, tu peux encore parler. Un footing convient aussi.' } : { nom: 'Endurance', type: 'course', note: `Facile : tu peux parler.${niveau.longue < 5 ? ' Alterne course et marche si besoin.' : allures ? ` ≈ ${allures.facile}.` : ''}` };
   const derniere = avantJ === 0;
   const jours = o.jours.filter((j) => jourDe(j) >= debut && jourDe(j) < ajouterJours(o.date, -1)); /* rien la veille du jour J */
   volume *= derniere ? 1 : jours.length / o.jours.length; /* première semaine déjà entamée */
@@ -4435,8 +4479,9 @@ function composerSemaine(o, lundi, sorties, { debut, roles, allures, apresCourse
   let libre = volume;
   if (!derniere && jours.includes(roles.longue)) {
     const allureFin = o.type === 'course' && o.distanceKm >= 15 && genre === 'charge' && part >= 2 / 3 && longue >= 10 ? ` Finis par ${nombre(Math.round(longue / 4))} km à l'allure visée${allures && allures.course ? ` (${allures.course})` : ''}.` : '';
-    const boire = longue >= 15 || (o.type === 'rando' && longue >= 10) ? ' Bois et mange en route.' : '', materiel = o.type === 'rando' && part >= 0.5 ? ' Prends le sac et les chaussures du jour J.' : '';
-    poser(roles.longue, { nom: o.type === 'rando' ? 'Randonnée' : 'Sortie longue', km: longue, dplus: dplusDe(longue), note: (o.type === 'rando' ? 'Rythme régulier, tu peux parler.' : facile.note) + allureFin + materiel + boire });
+    const dplus = dplusDe(longue), boire = (o.type === 'trail' ? kmEffort(longue, dplus) : longue) >= 15 || (o.type === 'rando' && longue >= 10) ? ' Bois et mange en route.' : '', materiel = o.type !== 'course' && part >= 0.5 ? ' Prends le sac et les chaussures du jour J.' : '';
+    const effort = o.type === 'rando' ? 'Rythme régulier, tu peux parler.' : o.type === 'trail' ? `Facile : tu peux parler. Marche dans les montées raides.${allures ? ` Compte ≈ ${heures(allures.duree(longue, dplus))}.` : ''}` : facile.note;
+    poser(roles.longue, { nom: NOMS_LONGUE[o.type], km: longue, dplus, note: effort + allureFin + materiel + boire });
     libre -= longue;
   }
   if (qualite) { const km = derniere ? Math.min(qualite.km, Math.max(kmMin, volume)) : qualite.km; poser(jourQualite, { ...qualite, km }); libre -= km; }
@@ -4447,7 +4492,8 @@ function composerSemaine(o, lundi, sorties, { debut, roles, allures, apresCourse
   if (derniere) {
     seances.push({ objectif: o.id, jourJ: true, date: o.date, jour: joursEntre(lundi, o.date), nom: o.nom, type: o.type, note: 'Jour J. Pars doucement, rien de nouveau aujourd\'hui.', distanceKm: o.distanceKm, deniveleM: o.deniveleM ?? null, exercices: [], fixe: { km: o.distanceKm, dplus: o.deniveleM ?? null } });
   }
-  return { lundi, genre, part, longue: derniere || !jours.includes(roles.longue) ? 0 : longue, qualite: qualite ? qualite.nom : '', seances: seances.sort((a, b) => a.date.localeCompare(b.date)) };
+  const faite = !derniere && jours.includes(roles.longue);
+  return { lundi, genre, part, longue: faite ? longue : 0, dplus: faite ? dplusDe(longue) || 0 : 0, qualite: qualite ? qualite.nom : '', seances: seances.sort((a, b) => a.date.localeCompare(b.date)) };
 }
 /* Plan complet : { debut, semaines }. Les semaines passées partent du niveau d'alors, les suivantes supposent le plan suivi. */
 function simulerPlan(o, precedent = null, simulees = []) {
@@ -4463,15 +4509,16 @@ function simulerPlan(o, precedent = null, simulees = []) {
   }
   return { debut, semaines };
 }
-/* Tous les plans, gardés tant que rien ne change. Deux objectifs du même type se suivent : le second commence après le premier. */
+/* Tous les plans, gardés tant que rien ne change. Deux objectifs du même sport se suivent : le second commence après le premier.
+   Course et trail forment un seul sport, sinon deux plans superposés doubleraient les kilomètres. */
 let plansGardes = null;
 function plansObjectifs() {
   const cle = [etat.seances, etat.objectifs, etat.programme, dateLocale()];
   if (plansGardes && cle.every((v, i) => v === plansGardes.cle[i])) return plansGardes;
   const plans = new Map(), parDate = new Map(), simulees = [];
-  for (const type of Object.keys(SORTIES)) {
+  for (const types of [COURUES, ['rando']]) {
     let precedent = null;
-    for (const o of etat.objectifs.filter((x) => x.type === type)) {
+    for (const o of etat.objectifs.filter((x) => types.includes(x.type))) {
       const plan = simulerPlan(o, precedent, simulees);
       plans.set(o.id, { o, ...plan });
       for (const x of plan.semaines.flatMap((w) => w.seances)) { if (x.date >= dateLocale()) simulees.push(x); parDate.set(x.date, [...(parDate.get(x.date) || []), x]); }
@@ -4483,7 +4530,7 @@ function plansObjectifs() {
 }
 const seancesObjectifs = (date) => (!etat.objectifs.length ? [] : [...(plansObjectifs().parDate.get(date) || []), ...etat.objectifs.filter((o) => o.type === 'muscu' && o.date === date).map(seanceTest)]);
 /* Types de sortie dont un plan couvre cette date : celles du programme laissent la place. */
-const typesCouverts = (date) => new Set(!etat.objectifs.length ? [] : [...plansObjectifs().plans.values()].filter(({ o, debut }) => date >= debut && date <= o.date).map(({ o }) => o.type));
+const typesCouverts = (date) => new Set(!etat.objectifs.length ? [] : [...plansObjectifs().plans.values()].filter(({ o, debut }) => date >= debut && date <= o.date).flatMap(({ o }) => (COURUES.includes(o.type) ? COURUES : [o.type])));
 
 /* ---------- Bilan d'un objectif ---------- */
 const VERDICTS = { realiste: 'Réaliste', ambitieux: 'Ambitieux', court: 'Trop court' };
@@ -4491,8 +4538,8 @@ const pire = (a, b) => (Object.keys(VERDICTS).indexOf(b) > Object.keys(VERDICTS)
 /* Séance qui atteint l'objectif, ou null. Sans temps visé, seule une sortie du jour J, à deux jours près, compte. */
 function reussite(o) {
   if (o.type === 'muscu') return etat.seances.find((s) => s.type === 'muscu' && s.date >= o.debut && s.exercices.some((e) => memeExercice(e.nom, o.exercice) && e.series.some((v) => v.chargeKg >= o.chargeKg && v.reps >= o.reps))) || null;
-  return etat.seances.find((s) => s.type === o.type && s.date >= (o.tempsMin ? o.debut : ajouterJours(o.date, -2)) && s.date <= ajouterJours(o.date, 2) && s.course.distanceKm >= 0.98 * o.distanceKm
-    && (s.course.deniveleM || 0) >= 0.8 * (o.deniveleM || 0) && (!o.tempsMin || (s.dureeMin * o.distanceKm) / Math.max(o.distanceKm, s.course.distanceKm) <= o.tempsMin)) || null;
+  return etat.seances.find((s) => memeSport(s.type, o.type) && s.date >= (o.tempsMin ? o.debut : ajouterJours(o.date, -2)) && s.date <= ajouterJours(o.date, 2) && s.course.distanceKm >= 0.98 * o.distanceKm
+    && (s.course.deniveleM || 0) >= PART_DPLUS * (o.deniveleM || 0) && (!o.tempsMin || (s.dureeMin * o.distanceKm) / Math.max(o.distanceKm, s.course.distanceKm) <= o.tempsMin)) || null;
 }
 /* « actuel » : niveau évalué. « prevu » : au jour J, au rythme des séances validées. Minutes, ou kg de maximum estimé ; null sans séance validée.
    « siPlan » : au jour J si tout le plan est validé. « possible » : verdict sans la régularité, pour chercher une autre date. */
@@ -4506,19 +4553,22 @@ function evaluerObjectif(o, plan = null) {
     const siPlan = suivi ? maxPlan(o.exercice, o.date, f) ?? depart : Math.min(vise, depart * (1 + (SEUILS_FORCE.plafond * semaines) / 10)), prevu = maxPrevu(o.exercice, o.date, f, rythmeValide.part);
     return { verdict: jugerRythme(possible, rythmeValide, prevu !== null && prevu < vise * 0.99 && siPlan >= vise * 0.99, raisons), possible, raisons, actuel, prevu, siPlan };
   }
-  const { semaines: suite } = plan || simulerPlan(o), courante = lundiDe(dateLocale()), pic = picObjectif(o).longue;
+  const { semaines: suite } = plan || simulerPlan(o), courante = lundiDe(dateLocale()), { longue: pic, dplus: picDplus = 0 } = picObjectif(o);
+  /* Trail : distance et montée ensemble, en km-effort. Ce qui dépasse le conseil d'un côté ne rattrape pas l'autre. */
+  const poids = (x) => (o.type === 'trail' ? kmEffort(Math.min(x.km, pic), Math.min(x.dplus || 0, picDplus)) : x.km), meilleure = (liste) => liste.reduce((a, b) => (poids(b) > poids(a) ? b : a), { km: 0, dplus: 0 }), total = poids({ km: pic, dplus: picDplus });
   /* « longue » : plus longue sortie validée. Le niveau déclaré sert seulement à juger si le plan est faisable. */
-  const recente = Math.max(0, ...etat.seances.filter((s) => compteVers(o.type, s) && joursEntre(s.date, dateLocale()) <= FENETRE_SORTIE).map((s) => s.course.distanceKm)), declaree = joursEntre(o.debut, dateLocale()) < 7 ? o.depart.longue : 0;
-  const longue = Math.max(recente, declaree, ...suite.filter((w) => w.lundi >= courante).map((w) => w.longue)), part = longue / pic;
+  const recente = meilleure(etat.seances.filter((s) => compteVers(o.type, s) && joursEntre(s.date, dateLocale()) <= FENETRE_SORTIE).map((s) => ({ km: s.course.distanceKm, dplus: s.course.deniveleM || 0 }))), declaree = joursEntre(o.debut, dateLocale()) < 7 ? [{ km: o.depart.longue, dplus: o.depart.dplus || 0 }] : [];
+  const longue = meilleure([recente, ...declaree, ...suite.filter((w) => w.lundi >= courante).map((w) => ({ km: w.longue, dplus: w.dplus }))]), part = poids(longue) / total;
+  const mesure = { longue: recente.km, dplus: recente.dplus, pic, picDplus, acquis: Math.min(1, poids(recente) / total) };
   let possible = part >= 0.93 ? 'realiste' : part >= 0.7 ? 'ambitieux' : 'court';
-  if (possible !== 'realiste') raisons.push(`Ta plus longue sortie atteindrait ${nombre(longue, 1)} km, contre ${nombre(pic)} km conseillés.`);
+  if (possible !== 'realiste') raisons.push(o.type === 'trail' ? `Ta plus grosse sortie atteindrait ${texteCourse(longue)}, contre ${texteCourse({ km: pic, dplus: Math.round(picDplus / 10) * 10 })} conseillés.` : `Ta plus longue sortie atteindrait ${nombre(longue.km, 1)} km, contre ${nombre(pic)} km conseillés.`);
   const rythme = regulariteSortie(o), irregulier = rythme.plan.validees < PART_REGULIERE * rythme.plan.prevues;
-  if (o.type === 'rando') { const t = dureeRando(o.distanceKm, o.deniveleM); return { verdict: jugerRythme(possible, rythme, irregulier, raisons), possible, raisons, actuel: null, prevu: t, siPlan: t, longue: recente, pic }; }
+  if (o.type === 'rando') { const t = dureeRando(o.distanceKm, o.deniveleM); return { verdict: jugerRythme(possible, rythme, irregulier, raisons), possible, raisons, actuel: null, prevu: t, siPlan: t, ...mesure }; }
   const actuel = tempsPrevu(o), gain = gainCourse(semaines);
   const siPlan = actuel === null ? null : actuel * (1 - gain), prevu = actuel === null || rythme.part === null ? null : actuel * (1 - gain * rythme.part);
   if (o.tempsMin && siPlan !== null && o.tempsMin < siPlan * 0.99) possible = pire(possible, o.tempsMin >= actuel * (1 - 1.5 * gain) ? 'ambitieux' : 'court');
   if (o.tempsMin && actuel === null) raisons.push('Note une course récente pour estimer ton temps.');
-  return { verdict: jugerRythme(possible, rythme, irregulier || (Boolean(o.tempsMin) && prevu !== null && o.tempsMin < prevu * 0.99 && o.tempsMin >= siPlan * 0.99), raisons), possible, raisons, actuel, prevu, siPlan, longue: recente, pic };
+  return { verdict: jugerRythme(possible, rythme, irregulier || (Boolean(o.tempsMin) && prevu !== null && o.tempsMin < prevu * 0.99 && o.tempsMin >= siPlan * 0.99), raisons), possible, raisons, actuel, prevu, siPlan, ...mesure };
 }
 /* Trop de séances manquées pour tenir la date, alors que le plan entier suffirait */
 function jugerRythme(possible, { plan: { validees, prevues } = {} }, manque, raisons) {
@@ -6902,7 +6952,7 @@ function afficherCycle(plan, seances, lundis) {
   });
   const couverts = typesCouverts(reference), courses = seances.filter((s) => estSortie(s) && !couverts.has(s.type));
   if (courses.length) {
-    const bloc = creer('section', '', creerTete(courses.some((s) => s.type === 'rando') ? 'Sorties' : 'Courses'), ...tableauxCycle(plan, lundis, courses.map((s) => ({ nom: s.nom, lire: (lundi) => {
+    const bloc = creer('section', '', creerTete(courses.some((s) => s.type !== 'course') ? 'Sorties' : 'Courses'), ...tableauxCycle(plan, lundis, courses.map((s) => ({ nom: s.nom, lire: (lundi) => {
       const w = semaineCourse(plan, s, lundi), o = w.etat === 'fait' ? w.fait : w.objectif;
       return w.etat === 'manque' ? null : [`${w.etat === 'fait' ? '✓ ' : ''}${nombre(o.km, 1)} km`, o.dplus ? `${nombre(o.dplus)} m D+` : '', w.etat === 'fait'];
     } }))));
@@ -7112,7 +7162,7 @@ $('form-exercice').addEventListener('submit', (evt) => {
 
 /* ===== DEBUT MODULE : VUE COURSE ===== */
 let courseOuverte = null;
-let typeSortie = 'course'; /* course ou rando */
+let typeSortie = 'course'; /* course, trail ou rando */
 let courseTentee = false; /* après un refus, les messages suivent la correction en direct */
 
 /* Trois champs -> { dureeMin, erreur }. 75 minutes sans heure est accepté. */
@@ -7136,7 +7186,7 @@ function validerCourse() {
     denivele: deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM), duree: erreur
   };
   if (!erreurs.distance && !erreurs.denivele && !erreurs.duree) Object.assign(erreurs, erreursCourse({ distanceKm, deniveleM, dureeMin, type: typeSortie }));
-  const seance = { id: courseOuverte ? courseOuverte.id : nouvelId(), date, type: typeSortie, nom: majuscule($('course-nom').value.trim()), dureeMin, met: null, course: { distanceKm, deniveleM } };
+  const seance = { id: courseOuverte ? courseOuverte.id : nouvelId(), date, type: typeSelonNom(typeSortie, $('course-nom').value), nom: majuscule($('course-nom').value.trim()), dureeMin, met: null, course: { distanceKm, deniveleM } };
   /* Un MET venu d'un fichier reste valable tant que la distance, la durée et le dénivelé ne changent pas. */
   if (courseOuverte && courseOuverte.met !== null && Math.abs(courseOuverte.dureeMin - dureeMin) < 0.01
     && courseOuverte.course.distanceKm === distanceKm && courseOuverte.course.deniveleM === deniveleM) seance.met = courseOuverte.met;
@@ -7151,6 +7201,7 @@ function actualiserCourse() {
   const { poidsKg } = poidsAu(erreurs.date ? dateLocale() : seance.date);
   afficherBilan('course-bilan', [
     typeSortie === 'rando' ? ['Vitesse', pret ? `${nombre(kmh, 1)} km/h` : '–'] : ['Allure', pret ? `${chrono(seance.dureeMin * 60 / distanceKm)} /km` : '–'],
+    ...(seance.type === 'trail' ? [['Km-effort', pret ? nombre(kmEffort(distanceKm, seance.course.deniveleM), 1) : '–', '100 m D+ = 1 km']] : []),
     ['Dépense', pret ? `≈ ${nombre(depenseNetteSeance({ met: metSeance(seance), poidsKg, dureeMin: seance.dureeMin }))} kcal` : '–', pret && typeSortie === 'course' && kmh < MET_COURSE[0].kmh ? 'moins si tu as marché' : '']
   ]);
 }
@@ -7162,8 +7213,11 @@ function montrerErreursCourse(erreurs) {
 function ouvrirCourse(seance = null, prevue = null, date = dateLocale(), type = 'course') {
   courseOuverte = seance;
   typeSortie = (seance || prevue || { type }).type;
+  $('course-type').hidden = Boolean(prevue);
+  for (const c of $('course-type').querySelectorAll('input')) c.checked = c.value === typeSortie;
   courseTentee = false;
-  ecrire('course-titre', seance ? `Modifier ${SORTIES[typeSortie].titre}` : prevue ? prevue.nom : SORTIES[typeSortie].nom);
+  ecrire('course-titre', prevue ? prevue.nom : '');
+  if (!prevue) nommerSortie();
   ecrire('course-valider', seance ? 'Enregistrer' : 'Valider la séance');
   proposerNoms(typeSortie);
   $('course-supprimer').hidden = !seance;
@@ -7187,6 +7241,8 @@ function ouvrirCourse(seance = null, prevue = null, date = dateLocale(), type = 
   actualiserCourse();
   ouvrirFenetre('fen-course');
 }
+const nommerSortie = () => ecrire('course-titre', courseOuverte ? `Modifier ${SORTIES[typeSortie].titre}` : SORTIES[typeSortie].nom);
+$('course-type').addEventListener('change', ({ target }) => { typeSortie = target.value; nommerSortie(); proposerNoms(typeSortie); actualiserCourse(); });
 $('form-course').addEventListener('input', actualiserCourse);
 $('form-course').addEventListener('submit', (evt) => {
   evt.preventDefault();
@@ -7196,7 +7252,8 @@ $('form-course').addEventListener('submit', (evt) => {
   if (!valide) { $('course-' + ({ duree: 'm' }[Object.keys(erreurs).find((c) => erreurs[c])] || Object.keys(erreurs).find((c) => erreurs[c]))).focus(); return; }
   const nouvelle = !courseOuverte;
   $('fen-course').close();
-  if (!enregistrerSeance(seance, `${SORTIES[seance.type].nom} ${nouvelle ? `enregistrée : ${nombre(kcalSeance(seance))} kcal` : 'modifiée'}`)) return;
+  const { nom, masculin } = SORTIES[seance.type], accord = masculin ? '' : 'e';
+  if (!enregistrerSeance(seance, `${nom} ${nouvelle ? `enregistré${accord} : ${nombre(kcalSeance(seance))} kcal` : `modifié${accord}`}`)) return;
   const suite = resumeSuite(seance);
   if (suite) completerAnnonce(suite);
 });
@@ -7213,7 +7270,7 @@ const origineReglee = () => { const { x } = prevueReglee; return !x ? null : x.i
 /* La séance telle qu'elle serait sans réglage du jour : elle donne les objectifs affichés en gris. */
 function prevueSansReglage(exercices = prevueReglee.exercices) {
   const date = dateValide($('seance-date').value) ? $('seance-date').value : prevueReglee.date;
-  return { lundi: lundiDe(date), prevue: composerPrevue({ id: 'x', suit: origineReglee(), nom: majuscule($('seance-nom').value.trim()) || (prevueReglee.x ? prevueReglee.x.nom : ''), type: typePrevue(), exercices: exercices.map(({ nom, depart, depuis }) => ({ nom, depart, depuis })) }, date, planActif()) };
+  return { lundi: lundiDe(date), prevue: composerPrevue({ id: 'x', suit: origineReglee(), nom: majuscule($('seance-nom').value.trim()) || (prevueReglee.x ? prevueReglee.x.nom : ''), type: typeSelonNom(typePrevue(), $('seance-nom').value), exercices: exercices.map(({ nom, depart, depuis }) => ({ nom, depart, depuis })) }, date, planActif()) };
 }
 function objectifSansReglage(i) {
   const { prevue, lundi } = prevueSansReglage(), w = semainePrevue(prevue, prevue.exercices[i], lundi);
@@ -7327,7 +7384,7 @@ const erreurDatePrevue = (date) => (!dateValide(date) ? 'Cette date est incompl�
 
 /* Saisie -> { seance, erreurs, valide }. « seance » a la forme gardée dans « jours ». */
 function lirePrevue() {
-  const nom = majuscule($('seance-nom').value.trim()), date = $('seance-date').value, type = typePrevue(), { x, mienne } = prevueReglee, enregistree = mienne !== undefined;
+  const nom = majuscule($('seance-nom').value.trim()), date = $('seance-date').value, type = typeSelonNom(typePrevue(), nom), { x, mienne } = prevueReglee, enregistree = mienne !== undefined;
   const repeter = !x && !enregistree && $('seance-repeter').checked, garder = !enregistree && $('seance-garder').checked;
   const erreurs = { nom: erreurNomSeance(nom), exercices: [] };
   erreurs.date = enregistree ? '' : erreurDatePrevue(date);
@@ -7354,6 +7411,7 @@ function lirePrevue() {
       if (type === 'muscu') erreurs.tout = 'Ajoute au moins un exercice.';
       else if (type === 'rando') erreurs.nom = 'Le nom doit contenir « randonnée », « marche » ou « trek ».';
       else if (lue.type === 'rando') erreurs.nom = 'Ce nom désigne une randonnée : change de type ou de nom.';
+      else if (type === 'trail') erreurs.nom = 'Le nom doit contenir « trail ».';
       else erreurs.distance = 'Note la distance de départ.';
     }
   }
@@ -7435,7 +7493,7 @@ $('form-seance').addEventListener('change', ({ target }) => {
   actualiserPrevue();
   if (prevueReglee.tentee) controlerPrevue();
 });
-const nommerGarder = () => ecrire('seance-garder-nom', etat.mesSeances.some((m) => memeSeance(m, { type: typePrevue(), nom: $('seance-nom').value.trim() })) ? 'Mettre à jour dans mes séances' : 'Garder dans mes séances');
+const nommerGarder = () => ecrire('seance-garder-nom', etat.mesSeances.some((m) => memeSeance(m, { type: typeSelonNom(typePrevue(), $('seance-nom').value), nom: $('seance-nom').value.trim() })) ? 'Mettre à jour dans mes séances' : 'Garder dans mes séances');
 $('form-seance').addEventListener('input', () => { prevueReglee.touchee = true; nommerGarder(); if (prevueReglee.tentee) controlerPrevue(); });
 $('form-seance').addEventListener('keydown', (evt) => { if (evt.key === 'Enter' && evt.target.tagName === 'INPUT') { evt.preventDefault(); evt.target.blur(); } });
 $('seance-ajouter').addEventListener('click', () => ouvrirBibliotheque({
@@ -7617,8 +7675,7 @@ function compteARebours(date) {
 function nomObjectif(o) {
   if (o.type === 'muscu') return `${o.exercice} ${nombre(o.chargeKg, 2)} kg${o.reps > 1 ? ` × ${o.reps}` : ''}`.slice(0, 60);
   const connue = DISTANCES_OBJECTIF.find(([km]) => km === o.distanceKm);
-  if (o.type === 'rando') return `Randonnée ${nombre(o.distanceKm, 1)} km`;
-  return (o.deniveleM || 0) / o.distanceKm >= 20 ? `Trail ${nombre(o.distanceKm, 1)} km` : connue ? connue[1] : `Course ${nombre(o.distanceKm, 1)} km`;
+  return o.type === 'course' && connue ? connue[1] : `${SORTIES[o.type].nom} ${nombre(o.distanceKm, 1)} km`;
 }
 /* Résultat de « faire » comme si cet objectif, et le programme qui va avec, étaient enregistrés */
 function essayerObjectif(o, programme, faire) {
@@ -7696,32 +7753,34 @@ function lireObjectif() {
     }
     o = { ...o, exercice, chargeKg, reps, departKg: departKg === null ? null : arrondir(departKg) };
   } else {
-    const choix = type === 'course' ? $('objectif-distance').value : '', distanceKm = choix ? Number(choix) : lire('km', 'objectifKm'), deniveleM = lire('denivele', 'deniveleM', null);
+    const choix = type === 'course' ? $('objectif-distance').value : '', distanceKm = choix ? Number(choix) : lire('km', 'objectifKm'), deniveleM = lire('denivele', 'deniveleM', type === 'trail' ? undefined : null);
     let tempsMin = null;
-    if (type === 'course' && ['h', 'm', 's'].some((c) => $('objectif-' + c).value.trim())) ({ dureeMin: tempsMin, erreur: erreurs.temps } = lireDuree($('objectif-h').value, $('objectif-m').value, $('objectif-s').value));
+    if (type !== 'rando' && ['h', 'm', 's'].some((c) => $('objectif-' + c).value.trim())) ({ dureeMin: tempsMin, erreur: erreurs.temps } = lireDuree($('objectif-h').value, $('objectif-m').value, $('objectif-s').value));
     if (!erreurs.km && !erreurs.denivele && !erreurs.temps) {
       const pente = erreursCourse({ distanceKm, deniveleM, dureeMin: tempsMin || 60 * distanceKm / RANDO.kmh, type });
       erreurs.denivele = pente.denivele;
       if (tempsMin) erreurs.temps = pente.distance;
     }
     const jours = [...$('objectif-jours').querySelectorAll('input:checked')].map((c) => Number(c.value));
-    erreurs.jours = jours.length < (type === 'course' ? 2 : 1) ? `Choisis au moins ${type === 'course' ? '2 jours' : 'un jour'}.` : jours.length > 6 ? 'Garde au moins un jour de repos.' : '';
-    o = { ...o, distanceKm, deniveleM: deniveleM || null, tempsMin, jours, depart: { km: lire('semaine', 'kmSemaine', 0), longue: lire('longue', 'kmLongue', 0) } };
+    erreurs.jours = jours.length < (type === 'rando' ? 1 : 2) ? `Choisis au moins ${type === 'rando' ? 'un jour' : '2 jours'}.` : jours.length > 6 ? 'Garde au moins un jour de repos.' : '';
+    o = { ...o, distanceKm, deniveleM: deniveleM || null, tempsMin, jours, depart: { km: lire('semaine', 'kmSemaine', 0), longue: lire('longue', 'kmLongue', 0), ...(type === 'trail' ? { dplus: lire('dplus', 'deniveleM', 0) } : {}) } };
   }
   const chiffres = !Object.entries(erreurs).some(([c, e]) => e && c !== 'date' && c !== 'jours');
   o.nom = majuscule($('objectif-nom').value.trim()) || (chiffres ? nomObjectif(o) : '');
-  if (!erreurs.date && etat.objectifs.some((x) => x.id !== o.id && x.type === type && x.date === date && (type !== 'muscu' || memeExercice(x.exercice, o.exercice)))) erreurs.date = 'Un objectif est déjà fixé ce jour-là.';
+  o.type = typeSelonNom(type, o.nom);
+  if (!erreurs.date && etat.objectifs.some((x) => x.id !== o.id && memeSport(x.type, type) && x.date === date && (type !== 'muscu' || memeExercice(x.exercice, o.exercice)))) erreurs.date = 'Un objectif est déjà fixé ce jour-là.';
   return { o, serie, erreurs, valide: !Object.values(erreurs).some(Boolean) };
 }
 function montrerErreursObjectif(erreurs) {
-  for (const c of ['charge', 'reps', 'km', 'denivele', 'date', 'semaine', 'longue']) signalerErreur('objectif-' + c, erreurs[c] || '');
+  for (const c of ['charge', 'reps', 'km', 'denivele', 'date', 'semaine', 'longue', 'dplus']) signalerErreur('objectif-' + c, erreurs[c] || '');
   for (const c of ['serie', 'temps', 'jours']) ecrire('err-objectif-' + c, erreurs[c] || '');
 }
 /* Champs visibles selon le type et les choix */
 function disposerObjectif() {
   const type = typeObjectif(), exercice = $('objectif-exercice').value;
   for (const c of $('form-plan-objectif').querySelectorAll('[data-objectif]')) c.hidden = !c.dataset.objectif.split(' ').includes(type);
-  $('bloc-objectif-distance').hidden = type === 'rando';
+  $('bloc-objectif-distance').hidden = type !== 'course';
+  $('objectif-denivele').placeholder = type === 'trail' ? '' : 'Facultatif';
   $('bloc-objectif-km').hidden = type === 'course' && $('objectif-distance').value !== '';
   const { o } = objectifRegle, garde = o && o.type === 'muscu' && memeExercice(o.exercice, exercice);
   $('bloc-objectif-serie').hidden = type !== 'muscu' || garde || departForce(exercice) !== null;
@@ -7754,6 +7813,8 @@ function creerAvis(o, bilan, changerDate) {
     const ecrit = o.type === 'muscu' ? (v) => `≈ ${nombre(chargePour(v, o.reps), 1)} kg${o.reps > 1 ? ` × ${o.reps}` : ''}` : (v) => `≈ ${tempsEstime(v)}`, memes = prevu !== null && ecrit(prevu) === ecrit(siPlan);
     lignes.push(creer('p', `${actuel === null ? "Niveau déclaré, à confirmer par une séance validée." : `Aujourd'hui ${ecrit(actuel)}.`}${prevu === null || memes ? '' : ` Le jour J ${ecrit(prevu)} à ton rythme actuel.`} ${memes ? 'Le jour J' : 'Si tu valides tout le plan :'} ${ecrit(siPlan)}${o.tempsMin ? `, pour ${tempsVise(o.tempsMin)} visé` : ''}.`));
   }
+  const base = o.type === 'trail' && siPlan !== null ? baseCourse() : null;
+  if (base && base.seance.type === 'course') lignes.push(creer('p', "Estimé d'après une course : un sentier technique prend plus de temps."));
   lignes.push(...raisons.map((r) => creer('p', r)));
   if (possible !== 'realiste') {
     const date = dateRealiste(o);
@@ -7765,15 +7826,15 @@ function creerAvis(o, bilan, changerDate) {
 function tableauSemaines(o, { semaines }) {
   const courante = lundiDe(dateLocale());
   const t = creerTableau(['Sem.', 'Longue', 'Total', ''], semaines.map((w, i) => {
-    const jourJ = w.seances.find((x) => x.jourJ), longue = w.seances.find((x) => !x.jourJ && ['Sortie longue', 'Randonnée'].includes(x.nom));
+    const jourJ = w.seances.find((x) => x.jourJ), longue = w.seances.find((x) => !x.jourJ && x.nom === NOMS_LONGUE[o.type]);
     const debut = enDeux(creer('strong', String(i + 1)), jourMois(w.lundi).replace(/ \d{4}$/, ''));
     if (w.lundi < courante) {
-      const faites = etat.seances.filter((s) => s.type === o.type && lundiDe(s.date) === w.lundi).map((s) => s.course.distanceKm), km = faites.reduce((a, b) => a + b, 0);
+      const faites = etat.seances.filter((s) => memeSport(s.type, o.type) && lundiDe(s.date) === w.lundi).map((s) => s.course.distanceKm), km = faites.reduce((a, b) => a + b, 0);
       const total = creer('div', faites.length ? `✓ ${nombre(km, 1)} km` : 'Rien');
       if (faites.length) total.className = 'fait';
       return [debut, faites.length ? `${nombre(Math.max(...faites), 1)} km` : '–', total, `sur ${nombre(w.km, 1)}`];
     }
-    return [debut, longue ? enDeux(`${nombre(longue.fixe.km, 1)} km`, longue.fixe.dplus ? `${nombre(longue.fixe.dplus)} m D+` : '') : '–', `${nombre(w.km, 1)} km`, jourJ ? 'Jour J' : GENRES_SEMAINE[w.genre] || w.qualite];
+    return [debut, longue ? enDeux(`${nombre(longue.fixe.km, 1)} km`, longue.fixe.dplus ? `${nombre(longue.fixe.dplus)} m D+` : '') : '–', `${nombre(w.km, 1)} km`, jourJ ? 'Jour J' : GENRES_SEMAINE[w.genre] || majuscule(w.qualite.replace(/^Trail /, ''))];
   }), 'semaines');
   semaines.forEach((w, i) => { if (w.lundi === courante) t.tBodies[0].rows[i].className = 'actuelle'; });
   return t;
@@ -7811,7 +7872,7 @@ function ouvrirObjectif(o = null, type = o ? o.type : 'course') {
   $('objectif-serie-charge').value = $('objectif-serie-reps').value = '';
   const connue = sortie && DISTANCES_OBJECTIF.some(([km]) => km === sortie.distanceKm);
   options('objectif-distance', [...DISTANCES_OBJECTIF, ['', 'Autre']], sortie && !connue ? '' : sortie ? String(sortie.distanceKm) : '10');
-  $('objectif-km').value = sortie && (!connue || sortie.type === 'rando') ? enSaisie(sortie.distanceKm) : '';
+  $('objectif-km').value = sortie && (!connue || sortie.type !== 'course') ? enSaisie(sortie.distanceKm) : '';
   $('objectif-denivele').value = sortie && sortie.deniveleM ? enSaisie(sortie.deniveleM) : '';
   const s = sortie && sortie.tempsMin ? Math.round(sortie.tempsMin * 60) : null;
   $('objectif-h').value = s ? Math.floor(s / 3600) || '' : '';
@@ -7841,6 +7902,7 @@ function preremplirSorties(sortie = null) {
   const champ = (id, v) => { $(id).value = v ? enSaisie(Math.round(v * 10) / 10) : ''; };
   champ('objectif-semaine', sortie ? sortie.depart.km : semaine);
   champ('objectif-longue', sortie ? sortie.depart.longue : Math.max(0, ...longues));
+  champ('objectif-dplus', sortie ? sortie.depart.dplus : Math.max(0, ...notees.filter((s) => joursEntre(s.date, aujourdhui) <= FENETRE_SORTIE).map((s) => s.course.deniveleM || 0)));
 }
 $('objectif-jours').append(...JOURS_SEMAINE.map((j, i) => { const c = creer('input'); c.type = 'checkbox'; c.value = i; c.setAttribute('aria-label', majuscule(j)); return creer('label', '', c, creer('span', j.charAt(0).toUpperCase())); }));
 $('objectif-type').addEventListener('change', () => preremplirSorties());
@@ -7882,7 +7944,8 @@ function valeursObjectif(o, { actuel, prevu }) {
   return [...(o.tempsMin ? [['Visé', tempsVise(o.tempsMin), `${nombre(o.distanceKm, 1)} km`]] : [distance]), ["Aujourd'hui", temps(actuel), actuel === null ? 'note une course' : 'estimé'], ['Prévu', temps(prevu), prevu === null ? 'après 1 séance' : 'au jour J']];
 }
 /* { part de 0 à 1, texte } */
-function avancementObjectif(o, { actuel, longue, pic }) {
+function avancementObjectif(o, { actuel, longue, dplus, pic, picDplus, acquis }) {
+  if (o.type === 'trail') { const vise = texteCourse({ km: pic, dplus: Math.round(picDplus / 10) * 10 }); return { part: acquis, texte: longue ? `Plus grosse sortie validée : ${texteCourse({ km: longue, dplus })}. À atteindre : ${vise}.` : `Aucune sortie validée depuis 30 jours. À atteindre : ${vise}.` }; }
   if (o.type !== 'muscu') return { part: Math.min(1, longue / pic), texte: longue ? `Plus longue sortie validée : ${nombre(longue, 1)} km sur ${nombre(pic, 1)} km conseillés.` : `Aucune sortie validée depuis 30 jours. À atteindre : ${nombre(pic, 1)} km.` };
   if (actuel === null) return { part: 0, texte: 'Valide une séance pour mesurer tes progrès.' };
   const total = maxVise(o) - o.departKg, fait = actuel - o.departKg;
@@ -7974,10 +8037,10 @@ function afficherAccueil() {
   const actifs = etat.objectifs.filter((o) => joursEntre(o.date, aujourdhui) <= 14), anciens = etat.objectifs.filter((o) => !actifs.includes(o));
   const ligne = (o) => {
     const atteint = reussite(o), passe = o.date < aujourdhui, bilan = atteint || passe ? null : evaluerObjectif(o, plansObjectifs().plans.get(o.id));
-    const prevision = !bilan ? '' : o.type === 'muscu' ? (bilan.prevu === null ? '' : `prévu ≈ ${nombre(chargePour(bilan.prevu, o.reps), 1)} kg`) : o.type === 'course' && bilan.prevu !== null ? `prévu ≈ ${tempsEstime(bilan.prevu)}` : '';
+    const prevision = !bilan ? '' : o.type === 'muscu' ? (bilan.prevu === null ? '' : `prévu ≈ ${nombre(chargePour(bilan.prevu, o.reps), 1)} kg`) : o.type !== 'rando' && bilan.prevu !== null ? `prévu ≈ ${tempsEstime(bilan.prevu)}` : '';
     return { nom: o.nom, droite: compteARebours(o.date), leger: true, detail: atteint ? `✓ Atteint : ${resultatObjectif(o, atteint)}` : passe ? 'Date passée' : [VERDICTS[bilan.verdict], prevision].filter(Boolean).join(' · '), faire: () => ouvrirSuivi(o.id) };
   };
-  const objectifs = [creerTete('Objectifs'), ...(actifs.length ? [creerListe(actifs.map(ligne))] : [creer('p', 'Course, charge ou randonnée : fixe une date, le plan se construit.')]), creerBouton('Fixer un objectif', () => ouvrirObjectif(), 'bouton second large')];
+  const objectifs = [creerTete('Objectifs'), ...(actifs.length ? [creerListe(actifs.map(ligne))] : [creer('p', 'Course, trail, charge ou randonnée : fixe une date, le plan se construit.')]), creerBouton('Fixer un objectif', () => ouvrirObjectif(), 'bouton second large')];
   if (anciens.length) objectifs.push(creer('details', '', creer('summary', `Passés (${anciens.length})`), creerListe([...anciens].reverse().map(ligne))));
   $('accueil-objectifs').replaceChildren(...objectifs);
 
@@ -7987,12 +8050,13 @@ function afficherAccueil() {
   $('accueil-force').replaceChildren(creerTete('Force', 'max estimé', creerBouton('Courbes', () => montrerEcran('bilan'), 'bouton second petit')), ...(connus
     ? [creerTableau(['Exercice', "Aujourd'hui", ...(suivies.length ? [`Le ${fin}`] : [])], force.map((x) => [x.nom, x.max === null ? 'À noter' : `≈ ${kg(x.max)}`, ...(suivies.length ? [x.fin ? `≈ ${kg(x.fin.max)}` : '–'] : [])]), 'predictions'), discret('Séances validées uniquement.')]
     : [creer('p', 'Note une séance de développé couché à la barre, squat ou soulevé de terre.')]));
-  const { base, temps } = predictionsCourse(), course = etat.objectifs.find((o) => o.type === 'course' && o.date > aujourdhui), rythme = course ? regulariteSortie(course) : { part: null }, gain = rythme.part === null ? null : 1 - gainCourse(joursEntre(aujourdhui, course.date) / 7) * rythme.part;
-  const cellule = (km, min, precis) => enDeux(`≈ ${tempsEstime(min)}`, km === 42.195 && base.km < KM_AFFUTAGE_LONG && precis ? `${chrono(Math.round(min - 6.5) * 60).slice(0, -3)} à ${chrono(Math.round(min + 10) * 60).slice(0, -3)}` : `${chrono(Math.round(min * 60 / km / 5) * 5)} /km`);
+  const { base, temps } = predictionsCourse(), course = etat.objectifs.find((o) => COURUES.includes(o.type) && o.date > aujourdhui), rythme = course ? regulariteSortie(course) : { part: null }, gain = rythme.part === null ? null : 1 - gainCourse(joursEntre(aujourdhui, course.date) / 7) * rythme.part;
+  if (course && course.type === 'trail') { const prevu = tempsPrevu(course, base); if (prevu !== null) temps.push({ km: course.distanceKm, nom: course.nom, temps: prevu }); }
+  const cellule = (km, min, precis) => enDeux(`≈ ${tempsEstime(min)}`, km === 42.195 && base.km < KM_AFFUTAGE_LONG && precis === 'route' ? `${chrono(Math.round(min - 6.5) * 60).slice(0, -3)} à ${chrono(Math.round(min + 10) * 60).slice(0, -3)}` : `${chrono(Math.round(min * 60 / km / 5) * 5)} /km`);
   $('accueil-courses').replaceChildren(creerTete('Courses', 'temps estimés'), ...(temps.length
-    ? [creerTableau(['Distance', "Aujourd'hui", ...(gain ? [`Le ${jourMois(course.date).replace(/ \d{4}$/, '')}`] : [])], temps.map((x) => [x.nom, cellule(x.km, x.temps, true), ...(gain ? [cellule(x.km, x.temps * gain, false)] : [])]), 'predictions'),
+    ? [creerTableau(['Distance', "Aujourd'hui", ...(gain ? [`Le ${jourMois(course.date).replace(/ \d{4}$/, '')}`] : [])], temps.map((x) => [x.nom, cellule(x.km, x.temps, DISTANCES_PREDITES.some(([, nom]) => nom === x.nom) ? 'route' : ''), ...(gain ? [cellule(x.km, x.temps * gain)] : [])]), 'predictions'),
       discret(`D'après ${texteCourse({ km: base.seance.course.distanceKm, dplus: base.seance.course.deniveleM })} en ${chrono(base.dureeMin * 60)} le ${jourMois(base.seance.date)}${gain ? `, régularité : ${compter(rythme.validees, 'séance', 'séances')} sur ${rythme.prevues}` : ''}`)]
-    : [creer('p', `Note une course de ${KM_BASE_MIN} km ou plus.`)]));
+    : [creer('p', `Note une course ou un trail de ${KM_BASE_MIN} km ou plus.`)]));
   for (const id of ['accueil-force', 'accueil-courses']) { const v = $(id).querySelector('.tete-bloc > span'); if (v) v.className = 'leger'; }
 
   /* Semaine */
@@ -8004,13 +8068,13 @@ function afficherAccueil() {
 
 /* ===== DEBUT MODULE : IMPORT CSV DES SEANCES ===== */
 const COLONNES_CSV = ['date', 'type', 'seance', 'exercice', 'serie', 'reps', 'charge_kg', 'distance_km', 'denivele_m', 'duree_min', 'met'];
-const TYPES_CSV = { muscu: 'muscu', musculation: 'muscu', course: 'course', trail: 'course', running: 'course', randonnee: 'rando', rando: 'rando', marche: 'rando' };
+const TYPES_CSV = { muscu: 'muscu', musculation: 'muscu', course: 'course', trail: 'trail', running: 'course', randonnee: 'rando', rando: 'rando', marche: 'rando' };
 const MODELE_CSV = [
   COLONNES_CSV.join(';'),
   '2026-01-05;muscu;Exemple haut du corps;Développé couché;1;10;60;;;55;',
   '2026-01-05;muscu;Exemple haut du corps;Développé couché;2;8;62,5;;;;',
   '2026-01-05;muscu;Exemple haut du corps;Tractions;1;8;0;;;;',
-  '2026-01-07;course;Exemple sortie trail;;;;;12,4;350;82,5;'
+  '2026-01-07;trail;Exemple sortie trail;;;;;12,4;350;82,5;'
 ].join('\r\n');
 
 /* Texte -> lignes de cellules. Gère les guillemets, et le séparateur ; , ou tabulation selon la ligne d'en-têtes. */
@@ -8052,8 +8116,8 @@ function convertirCsv(texte) {
     const ligne = i + 2;
     const v = Object.fromEntries(COLONNES_CSV.map((c) => [c, colonnes.includes(c) ? cellules[colonnes.indexOf(c)] || '' : '']));
     if (/^exemple\b/i.test(v.seance)) { exemples++; return; }
-    const date = lireDateCsv(v.date), type = TYPES_CSV[sansAccents(v.type)];
-    if (!type) { erreurs.push(`Ligne ${ligne} : type « ${v.type} » inconnu, écris muscu, course ou randonnée.`); return; }
+    const date = lireDateCsv(v.date), type = typeSelonNom(TYPES_CSV[sansAccents(v.type)], v.seance);
+    if (!type) { erreurs.push(`Ligne ${ligne} : type « ${v.type} » inconnu, écris muscu, course, trail ou randonnée.`); return; }
     const e = erreurDateSeance(date);
     if (e) { erreurs.push(`Ligne ${ligne} : date « ${v.date} » refusée. ${e}`); return; }
     /* Musculation : les lignes de même date et même nom forment une séance. Course : une ligne, une séance. */
@@ -8089,7 +8153,7 @@ function fermerCsv() {
 function preparerCsv(texte) {
   fermerCsv();
   const { seances, erreurs, exemples } = convertirCsv(texte);
-  const empreinte = (s) => JSON.stringify([s.date, s.type, s.nom.toLowerCase(), s.dureeMin, s.exercices || s.course]);
+  const empreinte = (s) => JSON.stringify([s.date, COURUES.includes(s.type) ? 'course' : s.type, s.nom.toLowerCase(), s.dureeMin, s.exercices || s.course]);
   const deja = new Set(etat.seances.map(empreinte));
   const nouvelles = seances.filter((s) => !deja.has(empreinte(s)));
   if (!erreurs.length && !nouvelles.length) erreurs.push(seances.length ? 'Toutes les séances de ce fichier sont déjà notées.' : exemples ? 'Ce fichier ne contient que les lignes « Exemple » du modèle.' : 'Ce fichier ne contient aucune séance.');
@@ -8102,7 +8166,8 @@ function preparerCsv(texte) {
   const dates = nouvelles.map((s) => s.date).sort();
   const parType = (type) => nouvelles.filter((s) => s.type === type).length;
   const doublons = seances.length - nouvelles.length;
-  ecrire('csv-resume', `${compter(nouvelles.length, 'nouvelle séance', 'nouvelles séances')} : ${nombre(parType('muscu'))} de musculation${parType('rando') ? ', ' : ' et '}${compter(parType('course'), 'course', 'courses')}${parType('rando') ? ` et ${compter(parType('rando'), 'randonnée', 'randonnées')}` : ''}, du ${dateLisible(dates[0])} au ${dateLisible(dates.at(-1))}.${doublons ? ` ${compter(doublons, 'séance déjà notée sera ignorée', 'séances déjà notées seront ignorées')}.` : ''}`);
+  const sortes = [['muscu', 'de musculation', 'de musculation'], ['course', 'course', 'courses'], ['trail', 'trail', 'trails'], ['rando', 'randonnée', 'randonnées']].filter(([type]) => parType(type)).map(([type, un, plusieurs]) => compter(parType(type), un, plusieurs));
+  ecrire('csv-resume', `${compter(nouvelles.length, 'nouvelle séance', 'nouvelles séances')} : ${sortes.join(', ').replace(/, ([^,]*)$/, ' et $1')}, du ${dateLisible(dates[0])} au ${dateLisible(dates.at(-1))}.${doublons ? ` ${compter(doublons, 'séance déjà notée sera ignorée', 'séances déjà notées seront ignorées')}.` : ''}`);
   $('csv-confirmation').hidden = false;
   $('csv-valider').focus();
 }
