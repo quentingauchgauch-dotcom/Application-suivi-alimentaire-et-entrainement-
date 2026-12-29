@@ -217,7 +217,7 @@ La sortie longue va de préférence au week-end, la séance intense à 2 jours d
 - **Course** : meilleure performance des 12 dernières semaines sur 3 km ou plus. Temps = temps connu × (distance ÷ distance connue)^1,07. 100 m de montée comptent comme 1 km ([km-effort](https://itra.run/About/DiscoverTrailRunning)). Rien au-delà de 4,5 fois la distance courue.
 - **Marathon** : modèle de [Vickers et Vertosick, 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/), 2 303 coureurs de loisir, qui ajoute les kilomètres par semaine. Un coureur sur deux finit entre 6 min 30 plus vite et 10 min plus lentement que prévu.
 - **Jour J** : 0,43 % de temps gagné par semaine jusqu'à la 10e, puis 0,2 % jusqu'à la 30e. Muñoz mesure 3,6 à 5 % en 10 semaines sur 10 km. Confiance moyenne : ce gain varie beaucoup d'une personne à l'autre.
-- **Force** : maximum estimé (Epley), puis maximum attendu à la fin du cycle si les séances sont faites.
+- **Force** : maximum estimé (Epley), puis maximum attendu à la fin du cycle si les séances sont faites. Développé couché barre, squat et soulevé de terre restent toujours dans le résumé : d'après les séances, sinon d'après la charge du programme, sinon « À noter ».
 - **Randonnée** : 4 km/h, 300 m de montée et 500 m de descente par heure ; la plus grande des deux durées, plus la moitié de l'autre (norme DIN 33466).
 
 ## Dépense des séances

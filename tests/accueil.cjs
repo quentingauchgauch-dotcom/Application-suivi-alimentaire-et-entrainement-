@@ -39,7 +39,7 @@ const etat = (seances = [], programme = null, autres = {}) => ({ application: 's
   verifier('Séance du jour, avec le premier exercice : 8 répétitions, 4 en réserve : 101,3 ÷ (1 + 12 ÷ 30) = 72,4 → 72,5 kg', true, (await texte(p, 'accueil-jour')).includes('Force ASquat 4 × 8 à 72,5 kg'));
   verifier('Un seul bouton rouge : commencer', ['Commencer Force A'], await p.locator('#ecran-accueil .bouton:not(.second):visible').allTextContents());
   const force = await tableau(p, 'accueil-force');
-  verifier('Force aujourd\'hui : 80 × (1 + 8 ÷ 30) = 101 kg ; 60 × 1,267 = 76 ; 100 × (1 + 5 ÷ 30) = 117', [['Développé couché', '≈ 76 kg'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', '≈ 117 kg']], force.map((l) => l.slice(0, 2)));
+  verifier('Force aujourd\'hui : 80 × (1 + 8 ÷ 30) = 101 kg ; 60 × 1,267 = 76 ; 100 × (1 + 5 ÷ 30) = 117', [['Développé couché barre', '≈ 76 kg'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', '≈ 117 kg']], force.map((l) => l.slice(0, 2)));
   verifier('Prévision en fin de cycle, 10 semaines après le 28 décembre : 7 mars', ['Exercice', "Aujourd'hui", 'Le 7 mars'], await p.locator('#accueil-force th').allTextContents().then((l) => l.map(court)));
   verifier('... plus haute qu\'aujourd\'hui pour les exercices du programme, absente pour les autres', [true, true, '–'], [parseInt(force[0][2].slice(2), 10) > 76, parseInt(force[1][2].slice(2), 10) > 101, force[2][2]]);
   verifier('Courses, d\'après 10 km en 50 min', [['5 km', '≈ 23:504:45 /km'], ['10 km', '≈ 50:005:00 /km'], ['Semi', '≈ 1 h 515:15 /km']], (await tableau(p, 'accueil-courses')).slice(0, 3));
@@ -54,6 +54,13 @@ const etat = (seances = [], programme = null, autres = {}) => ({ application: 's
   verifier('Commencer : la page du premier exercice s\'ouvre', [true, 'Squat'], [await p.isVisible('#fen-exo'), await texte(p, 'exo-nom')]);
   await p.click('#exo-valider'); await p.click('#fen-exo [data-fermer]'); await p.click('[data-partie=accueil]');
   verifier('Séance commencée : reprendre depuis l\'accueil', ['Reprendre Force A'], await p.locator('#ecran-accueil .bouton:not(.second):visible').allTextContents());
+
+  const lignesForce = async (seances, texteProgramme) => { const x = await ouvrir(etat(seances, texteProgramme && { ...PLAN, texte: texteProgramme })); return (await tableau(x, 'accueil-force')).map((l) => l.slice(0, 2)); };
+  verifier('Développé couché sans donnée : la ligne reste, « À noter »', [['Développé couché barre', 'À noter'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', 'À noter']], await lignesForce([muscu('a', jour(-7), 'A', [['Squat', 80, 8]])]));
+  verifier('Autres écritures reconnues : 60 kg × 8 = 76 kg', Array(8).fill('≈ 76 kg'), await Promise.all(['Développé couché à la barre', 'Développer coucher', 'DC barre', 'développé couché (barre)', 'Développé couché barre plat', 'Developpe couche barre libre', 'Bench press', 'Développé couché barre'].map(async (n) => (await lignesForce([muscu('a', jour(-7), 'A', [[n, 60, 8]])]))[0][1])));
+  verifier('Haltères, incliné et machine : comptés à part', Array(3).fill('À noter'), await Promise.all(['Développé couché haltères', 'Développé incliné', 'Chest press'].map(async (n) => (await lignesForce([muscu('a', jour(-7), 'A', [[n, 60, 8], ['Squat', 80, 8]])]))[0][1])));
+  verifier('Rien de noté, 75 kg écrits au programme, 6 répétitions supposées : 75 × 1,2 = 90 kg', ['Développé couché barre', '≈ 90 kg'], (await lignesForce([], 'Mardi : Haut\nDéveloppé couché barre : 75 kg'))[0]);
+  verifier('Double progression choisie, 3 × 8-12 à 60 kg : 60 × (1 + 8 ÷ 30) = 76 kg', '≈ 76 kg', (await lignesForce([], 'Mardi : Haut\nDéveloppé couché barre : 3 × 8-12 à 60 kg, double progression'))[0][1]);
 
   /* ---------- 3. Conseils du jour ---------- */
   const conseil = async (e, h) => { const x = await ouvrir(e, h); return (await x.locator('#accueil-jour .discret').allTextContents()).map(court); };

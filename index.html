@@ -1640,6 +1640,7 @@ const CYCLE = [
   { reps: 5, reserve: 2 }, { reps: 4, reserve: 2 }, { reps: 3, reserve: 2 }, { reps: 3, reserve: 1, max: true }
 ];
 const GRANDS_EXERCICES = ['Développé couché', 'Squat', 'Soulevé de terre', 'Soulevé de terre sumo'];
+const FORCE_ACCUEIL = { 'Développé couché': 'Développé couché barre', Squat: 'Squat', 'Soulevé de terre': 'Soulevé de terre' }; /* toujours dans le résumé, avec le nom affiché */
 const RESERVE_DECHARGE = CYCLE[SEMAINE_DECHARGE - 1].reserve;
 const SERIES_CYCLE = 4;
 const REPS_SUPPOSEES = 6;          /* charge écrite sans répétitions */
@@ -2346,8 +2347,8 @@ const GROUPES_MUSCLES = {
   Quadriceps: ['quadriceps'], 'Ischio-jambiers': ['ischios'], 'Fessiers et adducteurs': ['fessiers', 'adducteurs'], Mollets: ['mollets'], Abdos: ['abdos', 'obliques'], 'Corps entier': ['corps']
 };
 const EXERCICES = `
-Développé couché|pectoraux/triceps,epaules|Barre|couche|développé couché barre, bench press, bench
-Développé couché haltères|pectoraux/triceps,epaules|Haltères|couche|dumbbell press|o=haltere
+Développé couché|pectoraux/triceps,epaules|Barre|couche|développé couché barre, développé couché barre libre, développé couché barre olympique, développé couché plat, développé couché barre plat, développé couché classique, DC, DC barre, bench press, bench press barre, bench
+Développé couché haltères|pectoraux/triceps,epaules|Haltères|couche|dumbbell press, développé couché plat haltères, DC haltères|o=haltere
 Développé couché guidé|pectoraux/triceps,epaules|Barre guidée|couche|développé couché smith, développé couché machine|g=30
 Développé incliné|pectoraux/epaules,triceps|Barre|incline|développé incliné barre, incline bench
 Développé incliné haltères|pectoraux/epaules,triceps|Haltères|incline||o=haltere
@@ -2398,7 +2399,7 @@ Seal row|dos/trapezes,biceps|Barre|sealRow|rowing planche
 Rowing machine|dos/biceps,trapezes|Machine|rowingMachine|rowing assis machine, tirage machine
 Pull-over poulie|dos|Poulie|pulloverPoulie|pull over poulie haute, tirage bras tendus
 Pull-over machine|dos|Machine|pulloverMachine|
-Soulevé de terre|lombaires,fessiers,ischios/dos,trapezes,avant-bras|Barre|deadlift|deadlift, soulevé de terre barre, sdt
+Soulevé de terre|lombaires,fessiers,ischios/dos,trapezes,avant-bras|Barre|deadlift|deadlift, soulevé de terre barre, soulevé de terre classique, soulevé de terre conventionnel, SDT
 Soulevé de terre sumo|fessiers,adducteurs/quadriceps,lombaires|Barre|sumo|sumo deadlift
 Soulevé de terre barre hexagonale|quadriceps,fessiers,lombaires/trapezes|Barre hexagonale|trapbar|trap bar deadlift
 Rack pull|lombaires,trapezes/fessiers,dos|Barre|rackpull|
@@ -2474,7 +2475,7 @@ Extension triceps machine|triceps|Machine|tricepsMachine|dips machine
 Kickback haltère|triceps|Haltères|kickback|kick back triceps
 Kickback poulie|triceps|Poulie|kickbackPoulie|
 Pompes diamant|triceps,pectoraux|Poids du corps|pompes|pompes prise serrée
-Squat|quadriceps,fessiers/ischios,lombaires|Barre|squat|squat barre, back squat
+Squat|quadriceps,fessiers/ischios,lombaires|Barre|squat|squat barre, squat barre libre, squat arrière, squat classique, back squat
 Squat avant|quadriceps/fessiers|Barre|squatAvant|front squat
 Squat guidé|quadriceps,fessiers|Barre guidée|squat|squat smith, squat cadre guidé|g=42
 Box squat|quadriceps,fessiers/ischios|Barre|boxsquat|
@@ -3523,8 +3524,9 @@ function bilanCible(date) {
   return { ...avec, gainSeancesKcal: avec.cible.kcal - calculerJour(jour).cible.kcal };
 }
 const nomRepas = (cle) => (cle === 'collation' && ['matin', 'gouter'].some((c) => etat.reglages.repas.includes(c)) ? 'Collation du soir' : REPAS[cle].nom);
-/* Même exercice malgré la casse, les accents ou un pluriel */
-const cleExercice = (nom) => decouper(nom).map((m) => m.racine).join(' ');
+/* Même exercice malgré la casse, les accents, un pluriel ou un infinitif : « Développer coucher » = « Développé couché » */
+const INFINITIFS = { developper: 'developpe', coucher: 'couche', soulever: 'souleve', incliner: 'incline', decliner: 'decline', ecarter: 'ecarte' };
+const cleExercice = (nom) => decouper(nom).map((m) => INFINITIFS[m.racine] || m.racine).join(' ');
 /* Séances de la plus récente à la plus ancienne ; à date égale, la dernière saisie d'abord */
 const seancesRecentes = () => etat.seances.map((s, i) => ({ s, i })).sort((a, b) => b.s.date.localeCompare(a.s.date) || b.i - a.i).map((x) => x.s);
 /* Dernière fois où l'exercice a été fait, à cette date ou avant, hors séance en cours de modification */
@@ -4406,14 +4408,19 @@ function predictionsCourse() {
   return { base, temps: base ? DISTANCES_PREDITES.filter(([km]) => km <= base.km * RAPPORT_MAX).map(([km, nom]) => ({ km, nom, temps: predireTemps(base, km, parSemaine) })) : [] };
 }
 /* Maximum estimé des grands exercices, aujourd'hui et à la fin du cycle : ceux du programme, puis ceux déjà notés */
+/* Maximum d'après la charge écrite dans le programme, quand rien n'est encore noté */
+function maxProgramme(nom) {
+  const valeurs = placesExercice(nom).filter(({ x }) => x.chargeKg).map(({ x }) => unRM(x.chargeKg, Math.min(x.repsMin ?? x.reps ?? REPS_SUPPOSEES, REPS_1RM_FIABLE)));
+  return valeurs.length ? Math.max(...valeurs) : null;
+}
 function predictionsForce() {
   const plan = planActif(), noms = [...GRANDS_EXERCICES, ...etat.objectifs.filter((o) => o.type === 'muscu' && o.date >= dateLocale()).map((o) => o.exercice)];
   const fin = plan ? ajouterJours(lundisDuCycle(plan, semaineDuPlan(plan, dateLocale()).cycle).at(-1), 7) : null, vus = new Set();
   return noms.flatMap((nom) => {
-    const f = suiviForce(nom), max = f?.suivi.max ?? maxNote(nom), cle = ficheExacte(nom)?.nom || nom;
-    if (max === null || vus.has(cle)) return [];
+    const f = suiviForce(nom), max = f?.suivi.max ?? maxNote(nom) ?? maxProgramme(nom), cle = ficheExacte(nom)?.nom || nom;
+    if (vus.has(cle) || (max === null && !FORCE_ACCUEIL[cle])) return [];
     vus.add(cle);
-    return [{ nom: cle, max, fin: f ? { date: ajouterJours(fin, -1), max: maxCycle(f.plan, f.suivi, fin) } : null }];
+    return [{ nom: FORCE_ACCUEIL[cle] || cle, max, fin: f && max !== null ? { date: ajouterJours(fin, -1), max: maxCycle(f.plan, f.suivi, fin) } : null }];
   });
 }
 /* ===== FIN MODULE : OBJECTIFS ET PLANS ===== */
@@ -6407,7 +6414,7 @@ function creerVignette(nom, choisir = false) {
 const nomsMuscles = (cles) => cles.map((m) => MUSCLES[m] || 'Corps entier').join(', ');
 function ouvrirFiche(f, nom, choisir) {
   ecrire('fiche-titre', nom);
-  const infos = [['Muscles', nomsMuscles(f.muscles), 'vise'], ['Aident', nomsMuscles(f.aidants)], ['Matériel', f.materiel], ['Autres noms', f.autres.map(majuscule).join(', ')]].filter((l) => l[1]);
+  const infos = [['Muscles', nomsMuscles(f.muscles), 'vise'], ['Aident', nomsMuscles(f.aidants)], ['Matériel', f.materiel], ['Autres noms', f.autres.filter((n) => !n.startsWith(f.nom.toLowerCase())).map(majuscule).join(', ')]].filter((l) => l[1]);
   const liste = creer('dl', '', ...infos.map(([titre, valeur, classe = '']) => { const v = creer('dd', valeur); v.className = classe; return creer('div', '', creer('dt', titre), v); }));
   liste.className = 'fiche-muscles';
   const contenu = [creerDuo(f), creer('p', POSES[f.pose].c), liste];
@@ -7651,11 +7658,11 @@ function afficherAccueil() {
   $('accueil-objectifs').replaceChildren(...objectifs);
 
   /* Prédictions */
-  const force = predictionsForce(), suivies = force.filter((x) => x.fin), kg = (v) => `${nombre(v)} kg`;
+  const force = predictionsForce(), suivies = force.filter((x) => x.fin), connus = force.some((x) => x.max !== null), kg = (v) => `${nombre(v)} kg`;
   const fin = suivies.length ? jourMois(suivies[0].fin.date).replace(/ \d{4}$/, '') : '';
-  $('accueil-force').replaceChildren(creerTete('Force', 'max estimé', creerBouton('Courbes', () => montrerEcran('bilan'), 'bouton second petit')), ...(force.length
-    ? [creerTableau(['Exercice', "Aujourd'hui", ...(suivies.length ? [`Le ${fin}`] : [])], force.map((x) => [x.nom, `≈ ${kg(x.max)}`, ...(suivies.length ? [x.fin ? `≈ ${kg(x.fin.max)}` : '–'] : [])]), 'predictions')]
-    : [creer('p', 'Note une séance de développé couché, squat ou soulevé de terre.')]));
+  $('accueil-force').replaceChildren(creerTete('Force', 'max estimé', creerBouton('Courbes', () => montrerEcran('bilan'), 'bouton second petit')), ...(connus
+    ? [creerTableau(['Exercice', "Aujourd'hui", ...(suivies.length ? [`Le ${fin}`] : [])], force.map((x) => [x.nom, x.max === null ? 'À noter' : `≈ ${kg(x.max)}`, ...(suivies.length ? [x.fin ? `≈ ${kg(x.fin.max)}` : '–'] : [])]), 'predictions')]
+    : [creer('p', 'Note une séance de développé couché à la barre, squat ou soulevé de terre.')]));
   const { base, temps } = predictionsCourse(), course = etat.objectifs.find((o) => o.type === 'course' && o.date > aujourdhui), gain = course ? 1 - gainCourse(joursEntre(aujourdhui, course.date) / 7) : null;
   const cellule = (km, min, precis) => enDeux(`≈ ${tempsEstime(min)}`, km === 42.195 && base.km < KM_AFFUTAGE_LONG && precis ? `${chrono(Math.round(min - 6.5) * 60).slice(0, -3)} à ${chrono(Math.round(min + 10) * 60).slice(0, -3)}` : `${chrono(Math.round(min * 60 / km / 5) * 5)} /km`);
   $('accueil-courses').replaceChildren(creerTete('Courses', 'temps estimés'), ...(temps.length
