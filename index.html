@@ -391,6 +391,25 @@ dialog::backdrop { background: rgba(22, 53, 97, .6); }
 #seances-contenu .distance small { font: 600 18px/24px var(--titres); }
 .pile > #seances-tete + #seances-contenu { margin-top: 8px; }
 #seances-ajout .actions { margin-top: 8px; }
+#seances-ajout > * + :not([hidden]) { margin-top: 24px; }
+#seances-ajout > [hidden] + :not([hidden]) { margin-top: 0; }
+/* Modifier et supprimer, au bas de chaque séance */
+.gerer { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--filet); }
+.repas > .gerer:last-child { margin-bottom: -8px; }
+.case { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.case input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--vermillon); }
+#seance-exercices { margin-top: 8px; padding-inline: 12px; border: 1px solid var(--filet); border-radius: 16px; background: var(--carte); }
+#seance-exercices:empty, #seance-aide:has(+ :empty) { display: none; }
+#seance-exercices li { grid-template-columns: 56px minmax(0, 1fr) 40px 40px; gap: 8px; padding: 12px 0; }
+#seance-exercices .vignette { width: 56px; height: 56px; }
+#seance-exercices strong { font-size: 16px; }
+.regler { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.exos .regler label { grid-template-columns: minmax(0, 1fr); gap: 4px; min-height: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--encre-2); cursor: auto; }
+.exos .regler input { width: 100%; height: auto; min-height: 44px; padding: 4px; border: 1px solid var(--contour); border-radius: 10px; background: var(--carte); color: var(--encre); font: 400 16px/20px var(--texte); text-align: center; font-variant-numeric: tabular-nums; }
+.exos .regler input:not(:placeholder-shown) { font-weight: 600; }
+#seance-exercices .erreur { grid-column: 1 / -1; }
+#seance-exercices .erreur:empty { display: none; }
+.carte-tete .nom-seance { width: 100%; min-height: 44px; padding: 4px 8px; border: 1px solid var(--contour); border-radius: 10px; background: var(--carte); color: var(--encre); font: 600 18px/24px var(--titres); }
 /* Page d'un exercice : la charge à mettre se lit à un mètre, au-delà de la plus grande taille de la charte */
 .exo-grand { margin: 16px var(--marge) 0; text-align: center; }
 .exo-grand .cible { font-size: clamp(72px, 22vw, 96px); line-height: 1; letter-spacing: -0.03em; }
@@ -517,9 +536,9 @@ dialog::backdrop { background: rgba(22, 53, 97, .6); }
 .exos .nom-exo { font-size: 16px; }
 .exos .nom-exo small { display: inline-block; font-size: 12px; line-height: 16px; font-weight: 400; }
 .exos .retirer:disabled { visibility: hidden; }
-.carte-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; }
+.carte-tete { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
 .carte-tete h2 { font-size: 18px; line-height: 24px; letter-spacing: -0.1px; overflow-wrap: anywhere; }
-.carte-tete select { width: auto; min-height: 44px; padding: 4px 8px; }
+.carte-tete select { grid-area: 2 / 1; width: auto; min-height: 44px; padding: 4px 8px; }
 .carte-tete .retirer { margin-right: -8px; }
 details.repas summary { display: flex; align-items: center; min-height: 24px; padding: 0; font: 600 18px/24px var(--titres); }
 details.repas[open] summary { margin-bottom: 16px; }
@@ -721,11 +740,15 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <div id="seances-tete"></div>
       <div id="seances-contenu"></div>
       <div id="seances-ajout">
-        <h2 class="sous-titre">Autre séance</h2>
-        <div class="actions">
-          <button type="button" class="bouton second" id="nouvelle-muscu">Musculation</button>
-          <button type="button" class="bouton second" id="nouvelle-course">Course</button>
+        <button type="button" class="bouton second large" id="seance-preparer">Ajouter une séance</button>
+        <div id="seances-noter">
+          <h2 class="sous-titre">Noter une séance libre</h2>
+          <div class="actions">
+            <button type="button" class="bouton second" id="nouvelle-muscu">Musculation</button>
+            <button type="button" class="bouton second" id="nouvelle-course">Course</button>
+          </div>
         </div>
+        <button type="button" class="lien" id="jour-retablir">Rétablir le programme de ce jour</button>
       </div>
     </div>
   </div>
@@ -1109,7 +1132,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
     <datalist id="exercices-connus"></datalist>
     <div class="grille-2">
       <div class="champ"><label for="muscu-date">Date</label><input type="date" id="muscu-date" aria-describedby="err-muscu-date"><p class="erreur" id="err-muscu-date"></p></div>
-      <div class="champ"><label for="muscu-nom">Nom</label><input id="muscu-nom" autocapitalize="sentences" autocomplete="off" maxlength="80" placeholder="Facultatif"></div>
+      <div class="champ"><label for="muscu-nom">Nom</label><input id="muscu-nom" list="noms-seances" autocapitalize="sentences" autocomplete="off" maxlength="80" required aria-describedby="err-muscu-nom"><p class="erreur" id="err-muscu-nom"></p></div>
     </div>
     <div class="champ"><label for="muscu-duree">Durée avec pauses (min)</label><input id="muscu-duree" inputmode="decimal" autocomplete="off" aria-describedby="err-muscu-duree"><p class="erreur" id="err-muscu-duree"></p></div>
     <fieldset>
@@ -1118,7 +1141,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
     </fieldset>
     <dl class="valeurs" id="muscu-bilan"></dl>
     <p class="erreur" id="err-muscu" role="alert"></p>
-    <button type="submit" class="bouton large">Enregistrer</button>
+    <button type="submit" class="bouton large" id="muscu-valider"></button>
     <button type="button" class="bouton second large" id="muscu-supprimer">Supprimer</button>
   </form>
 </dialog>
@@ -1273,7 +1296,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
   <form class="corps pile" id="form-course" novalidate>
     <div class="grille-2">
       <div class="champ"><label for="course-date">Date</label><input type="date" id="course-date" aria-describedby="err-course-date"><p class="erreur" id="err-course-date"></p></div>
-      <div class="champ"><label for="course-nom">Nom</label><input id="course-nom" autocapitalize="sentences" autocomplete="off" maxlength="80" placeholder="Facultatif"></div>
+      <div class="champ"><label for="course-nom">Nom</label><input id="course-nom" list="noms-seances" autocapitalize="sentences" autocomplete="off" maxlength="80" required aria-describedby="err-course-nom"><p class="erreur" id="err-course-nom"></p></div>
       <div class="champ"><label for="course-distance">Distance (km)</label><input id="course-distance" inputmode="decimal" autocomplete="off" aria-describedby="err-course-distance"><p class="erreur" id="err-course-distance"></p></div>
       <div class="champ"><label for="course-denivele">Dénivelé + (m)</label><input id="course-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-course-denivele"><p class="erreur" id="err-course-denivele"></p></div>
     </div>
@@ -1287,11 +1310,54 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <p class="erreur" id="err-course-duree"></p>
     </fieldset>
     <dl class="valeurs" id="course-bilan"></dl>
-    <button type="submit" class="bouton large">Enregistrer</button>
+    <button type="submit" class="bouton large" id="course-valider"></button>
     <button type="button" class="bouton second large" id="course-supprimer">Supprimer</button>
   </form>
 </dialog>
 <!-- ===== FIN MODULE : FENETRE COURSE ===== -->
+
+<!-- ===== DEBUT MODULE : FENETRE SEANCE DU JOUR ===== -->
+<dialog class="plein" id="fen-seance" aria-labelledby="seance-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="seance-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div><p class="sous-tete" id="seance-portee"></p></div>
+  <form class="corps pile" id="form-seance" novalidate>
+    <div class="choix barre" id="seance-type" role="group" aria-label="Type de séance">
+      <label><input type="radio" name="seance-type" value="muscu"><span>Musculation</span></label>
+      <label><input type="radio" name="seance-type" value="course"><span>Course</span></label>
+    </div>
+    <div class="champ" id="bloc-seance-modele">
+      <label for="seance-modele">Partir d'une séance</label>
+      <select id="seance-modele"></select>
+    </div>
+    <div class="grille-2">
+      <div class="champ"><label for="seance-nom">Nom</label><input id="seance-nom" list="noms-seances" autocapitalize="sentences" autocomplete="off" maxlength="80" required aria-describedby="err-seance-nom"><p class="erreur" id="err-seance-nom"></p></div>
+      <div class="champ"><label for="seance-date">Date</label><input type="date" id="seance-date" aria-describedby="err-seance-date"><p class="erreur" id="err-seance-date"></p></div>
+    </div>
+    <div class="pile" id="seance-muscu">
+      <p class="aide" id="seance-aide">Par défaut, l'objectif calculé. Tape un chiffre pour le changer.</p>
+      <ul class="exos" id="seance-exercices"></ul>
+      <button type="button" class="bouton second large" id="seance-ajouter">Ajouter des exercices</button>
+    </div>
+    <div class="grille-2" id="seance-course">
+      <div class="champ"><label for="seance-distance">Distance (km)</label><input id="seance-distance" inputmode="decimal" autocomplete="off" aria-describedby="err-seance-distance"><p class="erreur" id="err-seance-distance"></p></div>
+      <div class="champ"><label for="seance-denivele">Dénivelé + (m)</label><input id="seance-denivele" inputmode="numeric" autocomplete="off" placeholder="Facultatif" aria-describedby="err-seance-denivele"><p class="erreur" id="err-seance-denivele"></p></div>
+    </div>
+    <label class="case" id="bloc-seance-repeter"><input type="checkbox" id="seance-repeter"><span>Répéter chaque semaine</span></label>
+    <button type="button" class="bouton second large" id="seance-programme">Modifier toutes les semaines</button>
+    <div class="barre-fixe">
+      <p class="erreur" id="err-seance" role="alert"></p>
+      <button type="submit" class="bouton large">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="feuille" id="fen-retirer" aria-labelledby="retirer-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="retirer-titre" tabindex="-1" autofocus></h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
+  <div class="corps pile">
+    <button type="button" class="bouton large" id="retirer-jour"></button>
+    <button type="button" class="bouton second large" id="retirer-semaines">Toutes les semaines</button>
+  </div>
+</dialog>
+<datalist id="noms-seances"></datalist>
+<!-- ===== FIN MODULE : FENETRE SEANCE DU JOUR ===== -->
 <div id="annonce" role="status"></div>
 
 <script>
@@ -2991,6 +3057,7 @@ function erreurSeance(s) {
     if (!Array.isArray(s.exercices) || s.exercices.length > 60) return "liste d'exercices invalide.";
     for (const x of s.exercices) {
       if (!x || !texte(x.nom, 80) || !x.nom) return "nom d'exercice manquant ou trop long.";
+      if (x.adapte !== undefined && typeof x.adapte !== 'boolean') return `${x.nom} : valeurs invalides.`;
       if (!Array.isArray(x.series) || !x.series.length || x.series.length > 60) return `${x.nom} : séries manquantes.`;
       for (const [i, serie] of x.series.entries()) {
         const e = erreurNombre('reps', serie && serie.reps) || erreurNombre('chargeKg', serie.chargeKg);
@@ -3007,6 +3074,14 @@ function erreurSeance(s) {
   return distance || denivele;
 }
 
+/* Séance ajoutée ou modifiée pour un jour. « series » absent : l'objectif du plan. « distanceKm » nul : la distance du plan. */
+function prevueValide(s) {
+  const texte = (v, max) => typeof v === 'string' && v.length <= max, nul = (v) => v === null || v === undefined;
+  return Boolean(s) && texte(s.id, 80) && s.id !== '' && texte(s.nom, 80) && s.nom.trim() !== '' && [s.remplace, s.suit].every((v) => nul(v) || texte(v, 100))
+    && (s.type === 'course' ? (nul(s.distanceKm) || !erreurNombre('distanceKm', s.distanceKm)) && (nul(s.deniveleM) || !erreurNombre('deniveleM', s.deniveleM))
+      : s.type === 'muscu' && Array.isArray(s.exercices) && s.exercices.length <= 60 && s.exercices.every((x) => x && texte(x.nom, 80) && x.nom !== ''
+        && (x.series === undefined || (Array.isArray(x.series) && x.series.length >= 1 && x.series.length <= 20 && x.series.every((v) => v && !erreurNombre('reps', v.reps) && (v.chargeKg === null || !erreurNombre('chargeKg', v.chargeKg)))))));
+}
 /* Contrôle complet d'un état lu (stockage ou import). Lève une erreur au premier problème. */
 function verifierEtat(e) {
   const refuser = (message) => { throw new Error(message); };
@@ -3066,6 +3141,13 @@ function verifierEtat(e) {
       || !references || typeof references !== 'object' || !Object.values(references).every((v) => v && typeof v.depart === 'string' && Number.isFinite(v.max) && v.max > 0 && v.max <= 2000)) refuser('Les réglages du plan sont invalides.');
   }
   if (new Set(e.seances.map((s) => s.id)).size !== e.seances.length) refuser('Deux séances ont le même identifiant.');
+  if (e.jours !== undefined) {
+    if (!e.jours || typeof e.jours !== 'object' || Array.isArray(e.jours)) refuser('Les séances prévues par jour sont illisibles.');
+    for (const [date, j] of Object.entries(e.jours)) {
+      const ok = dateValide(date) && j && Array.isArray(j.sans) && j.sans.length <= 60 && j.sans.every((c) => typeof c === 'string' && c.length <= 100) && Array.isArray(j.avec) && j.avec.length <= 20 && j.avec.every(prevueValide);
+      if (!ok) refuser(`Séances prévues le ${dateValide(date) ? dateLisible(date) : `« ${date.slice(0, 20)} »`} : valeurs invalides.`);
+    }
+  }
   uniques(e.profils, 'depuis', 'profils');
   uniques(e.pesees, 'date', 'pesees');
   if (e.profils.length && !e.pesees.length) refuser('La sauvegarde contient un profil mais aucun poids.');
@@ -3077,7 +3159,7 @@ function verifierEtat(e) {
 function etatVide() {
   return {
     application: 'suivi', version: VERSION_SCHEMA,
-    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [], programme: null,
+    profils: [], pesees: [], aliments: [], journal: [], seances: [], calibrages: [], programme: null, jours: {},
     reglages: { dernierExport: null, exclus: [], repas: REPAS_PAR_DEFAUT, prenom: '', nom: '' }
   };
 }
@@ -3326,6 +3408,59 @@ function planActif() {
   Object.defineProperty(plan, 'calendrier', { value: calendrierDuPlan(plan) });
   return plan;
 }
+/* ---------- Séances prévues d'un jour ----------
+   Le programme donne la semaine type. « jours » garde ce qui change pour une date :
+   { sans: [séances du programme retirées], avec: [séances ajoutées, ou modifiées si « remplace » nomme celle du programme] }. */
+const cleSeance = (x) => `${x.type}|${x.nom.toLowerCase()}`;
+const memeSeance = (s, x) => cleSeance(s) === cleSeance(x);
+const lignePrevue = (nom) => { const f = ficheExacte(nom); return { ...lireExercice(nom), nom, chargeKg: f && f.materiel === 'Poids du corps' ? 0 : null }; };
+/* Même forme qu'une séance du programme. « fixe » : objectif choisi pour ce jour, à la place de celui du plan. */
+function composerPrevue(s, date, plan) {
+  const seances = plan ? lireProgramme(plan.texte).seances : [], origine = s.suit || s.remplace || null;
+  const meme = seances.find((x) => memeSeance(x, s)), modele = meme || seances.find((x) => cleSeance(x) === origine) || null;
+  return {
+    suit: origine, ...(modele && !meme ? { origine: modele } : {}), /* renommée pour ce jour : objectifs de la séance d'origine */
+    id: s.id, date, ajoutee: !s.remplace, remplace: s.remplace || null, jour: joursEntre(lundiDe(date), date), nom: s.nom, type: s.type, note: modele ? modele.note : '',
+    distanceKm: modele ? modele.distanceKm : null, deniveleM: modele ? modele.deniveleM : null, ...(s.type === 'course' && s.distanceKm ? { fixe: { km: s.distanceKm, dplus: s.deniveleM ?? null } } : {}),
+    exercices: (s.exercices || []).map((e) => ({ ...((modele && modele.exercices.find((x) => memeExercice(x.nom, e.nom))) || lignePrevue(e.nom)), nom: e.nom, ...(e.series ? { fixe: e.series } : {}) }))
+  };
+}
+function prevuesDu(date, plan = planActif()) {
+  const lundi = lundiDe(date), { sans, avec } = etat.jours[date] || { sans: [], avec: [] };
+  const modele = plan && lundi >= plan.debut ? lireProgramme(plan.texte).seances.filter((x) => ajouterJours(lundi, x.jour) === date) : [];
+  const propres = avec.map((s) => composerPrevue(s, date, plan));
+  const liste = modele.flatMap((x) => (sans.includes(cleSeance(x)) ? propres.filter((y) => y.remplace === cleSeance(x)) : [x]));
+  liste.push(...propres.filter((x) => !liste.includes(x)));
+  return propres.length ? liste.filter((x) => x.type !== 'repos') : liste; /* une séance ajoutée remplace le repos */
+}
+const prevuesSemaine = (lundi, plan = planActif()) => Array.from({ length: 7 }, (_, i) => prevuesDu(ajouterJours(lundi, i), plan)).flat();
+/* Changements d'un jour, sans toucher aux autres : renvoient un nouvel objet « jours » */
+function poserJour(jours, date, { sans, avec }) {
+  const reste = Object.fromEntries(Object.entries(jours).filter(([d]) => d !== date));
+  return sans.length || avec.length ? { ...reste, [date]: { sans, avec } } : reste;
+}
+function sansPrevue(jours, x, date) {
+  const { sans, avec } = jours[date] || { sans: [], avec: [] };
+  return poserJour(jours, date, x.id ? { sans, avec: avec.filter((s) => s.id !== x.id) } : { sans: [...new Set([...sans, cleSeance(x)])], avec });
+}
+/* Objectif d'un exercice prévu : celui fixé pour ce jour, sinon celui du plan. Sans programme : comme la dernière fois. */
+function semainePrevue(prevue, x, lundi) {
+  const plan = planActif(), simple = { r: reglageExercice({ ...x, methode: 'double' }), etat: 'prevu', premiere: false, avant: null };
+  if (x.fixe) return { ...simple, adapte: true, objectif: x.fixe };
+  if (plan) {
+    const s = prevue.origine || prevue, w = semaineExercice(plan, s, x, lundi);
+    return w.etat === 'manque' ? { ...w, objectif: objectifManque(plan, s, x, lundi) } : w;
+  }
+  const passe = derniereFois(x.nom, dateLocale(), null);
+  return { ...simple, objectif: passe ? seriesDeTravail(simple.r, simple.r.series, passe.exercice.series).map(({ reps, chargeKg }) => ({ reps, chargeKg })) : Array.from({ length: simple.r.series }, () => ({ reps: simple.r.min, chargeKg: x.chargeKg })) };
+}
+function coursePrevue(prevue, lundi) {
+  const plan = planActif(), simple = { etat: 'prevu', propose: false, limite: '', refaire: false, premiere: false, avant: null };
+  if (prevue.fixe) return { ...simple, adapte: true, objectif: prevue.fixe };
+  if (plan) return semaineCourse(plan, prevue.origine || prevue, lundi);
+  const passee = seancesNommees('course', prevue.nom).at(-1);
+  return passee ? { ...simple, objectif: { km: passee.course.distanceKm, dplus: passee.course.deniveleM } } : { ...simple, propose: true, objectif: distanceProposee(prevue) };
+}
 /* Séance commencée, pas encore enregistrée : ses séries notées comptent déjà pour les semaines suivantes.
    Le jour même, seuls les exercices terminés comptent. */
 function seanceEnAttente() {
@@ -3333,7 +3468,7 @@ function seanceEnAttente() {
   if (!b || !b.nom || !dateValide(b.date) || b.date > dateLocale()) return null;
   const passee = b.date < dateLocale();
   const exercices = b.exercices.filter((x) => x.nom && (passee || x.series.every((v) => v.reps))).map((x) => ({
-    nom: x.nom,
+    nom: x.nom, ...(x.adapte ? { adapte: true } : {}),
     series: x.series.map((v) => ({ reps: lireNombre(v.reps || ''), chargeKg: v.charge ? lireNombre(v.charge) : v.inconnue ? null : 0 }))
       .filter((v) => !erreurNombre('reps', v.reps) && !erreurNombre('chargeKg', v.chargeKg))
   })).filter((x) => x.series.length);
@@ -3420,6 +3555,12 @@ function suiteExercice(r, objectif, fait, echecs) {
   }
   return { verdict: 'reps', echecs: 0, objectif: construire((s) => ({ reps: Math.min(r.max, s.reps + (r.pasReps || 1)), chargeKg: s.chargeKg })) };
 }
+/* Objectif allégé exprès pour ce jour : la progression reste où elle en était. Fait aussi lourd ou plus lourd que le plan, il compte normalement. */
+const estAdapte = (seance, cle) => seance.exercices.some((e) => e.adapte && cleExercice(e.nom) === cle);
+function suiteAdaptee(suite, objectif, fait, echecs) {
+  const lourd = (l) => Math.max(...l.map((o) => o.chargeKg || 0));
+  return ['maintien', 'baisse', 'incomplet'].includes(suite.verdict) || lourd(fait) < lourd(objectif) ? { verdict: 'adapte', objectif, echecs } : suite;
+}
 /* Plus de séries que prévu : les plus lourdes comptent, dans l'ordre. L'échauffement noté ne fausse pas l'objectif. */
 function seriesDeTravail(r, prevues, series) {
   if (r.degressif || series.length <= prevues) return series;
@@ -3475,9 +3616,10 @@ function suivreCycle(plan, s, x, lundi) {
     if (max === null) { max = mesurer(fait, reserveEtape(plan, etape) ?? RESERVE_DECHARGE); verdict = 'depart'; } /* première charge trouvée, avec la réserve demandée */
     else if (mesure > max * 1.001) { max = mesure; verdict = 'record'; }
     else if (ou.allegee) verdict = 'allegee';
+    else if (estAdapte(seance, cle)) verdict = 'adapte';
     else if (fait.some((v) => unRM(v.chargeKg, v.reps) < unRM(avant[0].chargeKg, avant[0].reps) * TOLERANCE_CYCLE)) { max = Math.max(mesure, max * (1 - BAISSE_CYCLE)); verdict = 'baisse'; }
     faites++;
-    if (verdict !== 'allegee') reussie = verdict !== 'baisse';
+    if (!['allegee', 'adapte'].includes(verdict)) reussie = verdict !== 'baisse';
     passages.push({ date: seance.date, id: seance.id, fait, verdict, avant, max, cycle, valide: valide(), clos: ou.numero === SEMAINES_CYCLE });
   }
   if (max === null) { const passe = derniereFois(x.nom, dateLocale(), null); if (passe) max = mesurer(passe.exercice.series) || null; }
@@ -3544,7 +3686,8 @@ function suivreExercice(plan, s, x, lundi) {
     const fait = seriesDeTravail(r, r.series, seance.exercices.filter((e) => cleExercice(e.nom) === cle).flatMap((e) => e.series));
     if (!fait.length) continue;
     if (seance.date < base) { anciens.push({ date: seance.date, fait, verdict: 'ancien', objectif: fait }); continue; }
-    const suite = semaineDuPlan(plan, seance.date).allegee ? { verdict: 'allegee', objectif, echecs } : suiteExercice(r, objectif, fait, echecs);
+    const normale = semaineDuPlan(plan, seance.date).allegee ? { verdict: 'allegee', objectif, echecs } : suiteExercice(r, objectif, fait, echecs);
+    const suite = estAdapte(seance, cle) && normale.verdict !== 'allegee' ? suiteAdaptee(normale, objectif, fait, echecs) : normale;
     passages.push({ date: seance.date, id: seance.id, fait, verdict: suite.verdict, avant: objectif, objectif: suite.objectif });
     ({ objectif, echecs } = suite);
   }
@@ -3621,7 +3764,7 @@ function semaineSuivie(plan, lundi, { passages, anciens, depart, avancer, allege
 function semaineExercice(plan, s, x, lundi) {
   if (reglageExercice(x).cycle) return semaineCycle(plan, s, x, lundi);
   const { r, passages, anciens, objectif } = suivreExercice(plan, s, x, lundi);
-  const dernier = passages.at(-1), utile = passages.filter((v) => v.verdict !== 'allegee').at(-1);
+  const dernier = passages.at(-1), utile = passages.filter((v) => !['allegee', 'adapte'].includes(v.verdict)).at(-1);
   const pause = dernier && joursEntre(dernier.date, dateLocale()) > JOURS_PAUSE;
   const depart = pause ? objectif.map((o) => ({ reps: r.min, chargeKg: baisserCharge(r, o.chargeKg) })) : objectif;
   return { r, pause: Boolean(pause), refaire: !pause && Boolean(utile) && ['maintien', 'incomplet'].includes(utile.verdict), ...semaineSuivie(plan, lundi, { passages, anciens, depart, reference: utile ? utile.fait : null, avancer: (o) => suiteExercice(r, o, o, 0).objectif, alleger: (o) => allegerSeries(r, o) }) };
@@ -4129,22 +4272,23 @@ function creerListe(lignes) {
 }
 
 /* Remplace une partie de l'état (« journal », « seances », « programme », « pesees », « calibrages » ou « reglages »), enregistre, et propose d'annuler. */
-function changerListe(liste, nouveau, message) {
-  const avant = etat[liste];
+function changerListes(nouveau, message) {
+  const avant = Object.fromEntries(Object.keys(nouveau).map((c) => [c, etat[c]]));
   const rafraichir = () => {
     afficherDonnees();
     if (!etat.profils.length) return;
     afficherJournal();
     afficherSeances();
-    if (liste === 'pesees') remplirFormulaire(); /* sinon le profil garderait l'ancien poids, et l'enregistrer créerait une fausse pesée */
+    if (nouveau.pesees) remplirFormulaire(); /* sinon le profil garderait l'ancien poids, et l'enregistrer créerait une fausse pesée */
     if (!$('ecran-bilan').hidden) afficherBilanDuJour();
   };
-  etat[liste] = nouveau;
-  if (!enregistrerEtat()) { etat[liste] = avant; annoncer("Non enregistré : le stockage est plein ou bloqué"); rafraichir(); return false; }
+  Object.assign(etat, nouveau);
+  if (!enregistrerEtat()) { Object.assign(etat, avant); annoncer("Non enregistré : le stockage est plein ou bloqué"); rafraichir(); return false; }
   rafraichir();
-  annoncer(message, { nom: 'Annuler', faire: () => { etat[liste] = avant; enregistrerEtat(); rafraichir(); } });
+  annoncer(message, { nom: 'Annuler', faire: () => { Object.assign(etat, avant); enregistrerEtat(); rafraichir(); } });
   return true;
 }
+const changerListe = (liste, nouveau, message) => changerListes({ [liste]: nouveau }, message);
 const changerJournal = (nouveau, message) => changerListe('journal', nouveau, message);
 
 function allerAuJour(date) {
@@ -4733,7 +4877,6 @@ const ligneSeance = (s, datee = true) => ({
 /* ---------- Calendrier ---------- */
 let jourSeances = dateLocale(); /* jour choisi ; la semaine affichée est la sienne */
 const vueSemaine = () => $('seances-vue').querySelector(':checked').value === 'semaine';
-const memeSeance = (s, x) => s.type === x.type && s.nom.toLowerCase() === x.nom.toLowerCase();
 const ouvrirPrevue = (x, date) => (x.type === 'course' ? ouvrirCourse(null, x, date) : ouvrirMuscu(null, x, date));
 const dateEntiere = (d) => { const [a, m, j] = d.split('-').map(Number); return majuscule(new Date(a, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })); };
 
@@ -4743,21 +4886,23 @@ const nomBouton = (x, verbe = '') => `${estEnCours(x) ? 'Reprendre ' : verbe}${x
 
 /* Contenu d'une journée : [{ genre, x (prévue), s (notée) }].
    genre : faite, cours, prevue (cette semaine), avenir (semaine suivante), manquee, ailleurs (faite un autre jour), repos.
-   Une séance prévue est faite dès qu'une séance du même nom est notée dans la semaine. */
+   Une séance du programme est faite dès qu'une séance du même nom est notée dans la semaine.
+   Une séance ajoutée à ce jour ne l'est pas par celle, du même nom, prévue un autre jour. */
 function journee(date) {
   const lundi = lundiDe(date), courante = lundiDe(dateLocale()), plan = planActif(), brouillon = lireBrouillon();
   const semaine = etat.seances.filter((s) => s.date >= lundi && s.date <= ajouterJours(lundi, 6));
-  const prevues = plan && lundi >= plan.debut ? lireProgramme(plan.texte).seances.filter((x) => ajouterJours(lundi, x.jour) === date) : [];
+  const prevues = prevuesDu(date, plan);
+  const autreJour = (d, x) => d !== date && dateValide(d) && prevuesDu(d, plan).some((y) => memeSeance(y, x));
   const contenu = prevues.flatMap((x) => {
     if (x.type === 'repos') return [{ genre: 'repos', x }];
-    if (estEnCours(x, lundi)) return [{ genre: 'cours', x }];
-    const faites = semaine.filter((s) => memeSeance(s, x));
+    if (estEnCours(x, lundi) && !autreJour(brouillon.date, x)) return [{ genre: 'cours', x }];
+    const faites = semaine.filter((s) => memeSeance(s, x) && !(x.ajoutee && autreJour(s.date, x)));
     if (faites.some((s) => s.date === date)) return [];
     if (faites.length) return [{ genre: 'ailleurs', x, s: faites.at(-1) }];
     return [{ genre: lundi < courante ? 'manquee' : lundi > courante ? 'avenir' : 'prevue', x }];
   });
   const libre = brouillon && !contenu.some((c) => c.genre === 'cours') && (date === dateLocale() || brouillon.date === date)
-    && !(plan && lireProgramme(plan.texte).seances.some((x) => estEnCours(x) && lundi === courante && date !== dateLocale()));
+    && !(lundi === courante && date !== dateLocale() && prevuesSemaine(lundi, plan).some((x) => estEnCours(x)));
   return [...(libre ? [{ genre: 'cours', x: null }] : []), ...contenu, ...seancesDu(date).map((s) => ({ genre: 'faite', s, x: prevues.find((x) => memeSeance(s, x)) || null }))];
 }
 
@@ -4793,8 +4938,12 @@ function creerCarte({ genre, x, s }, date) {
   const corps = [], lignes = [], actions = [];
   let droite = '';
   const remarque = (texte) => { const p = creer('p', texte); p.className = 'discret'; corps.push(p); };
+  const gerer = (...boutons) => { const g = creer('div', '', ...boutons.map(([nomBouton_, faire]) => { const b = creerBouton(nomBouton_, faire, 'lien'); b.setAttribute('aria-label', `${nomBouton_} : ${nom}`); return b; })); g.className = 'gerer'; return g; };
+  const modifier = ['Modifier', () => preparerSeance({ date, x })], retirer = ['Supprimer', () => retirerPrevue(x, date)];
+  const gestion = { prevue: [modifier, retirer], avenir: [modifier, retirer], manquee: [modifier, retirer], ailleurs: [retirer], cours: [['Supprimer la saisie', effacerSaisie]], faite: [['Modifier', () => ligneSeance(s).faire()], ['Supprimer', () => supprimerSeance(s)]] }[genre];
   if (x && x.note && genre !== 'faite') remarque(x.note);
-  if (genre === 'prevue' && lundi === lundiDe(aujourdhui) && connue(x, date) && reprise(plan, x, lundi)) remarque(`Rien de noté la semaine dernière : ${x.type === 'course' ? 'même objectif' : 'mêmes objectifs'}.`);
+  if (x && x.remplace && ['prevue', 'avenir'].includes(genre)) remarque('Modifiée pour ce jour.');
+  if (genre === 'prevue' && plan && !x.ajoutee && lundi === lundiDe(aujourdhui) && connue(x, date) && reprise(plan, x, lundi)) remarque(`Rien de noté la semaine dernière : ${x.type === 'course' ? 'même objectif' : 'mêmes objectifs'}.`);
 
   if (genre === 'repos') return creer('section', '', creerTete(nom), ...corps);
   if (genre === 'ailleurs') {
@@ -4810,9 +4959,8 @@ function creerCarte({ genre, x, s }, date) {
     droite = 'Faite';
     remarque(`${detailSeance(s)} · ≈ ${nombre(kcalSeance(s))} kcal`);
     if (s.type === 'muscu') lignes.push(...s.exercices.map((e, i) => creerLigneExercice({ nom: e.nom, series: e.series, faire: () => lireExerciceFait(s, x, i) })));
-    actions.push(creerBouton('Modifier', () => ligneSeance(s).faire(), 'bouton second'));
   } else if (x && x.type === 'course') {
-    const { objectif, ...w } = semaineCourse(plan, x, lundi);
+    const { objectif, ...w } = coursePrevue(x, lundi);
     const d = creerPoids(objectif.km, 'km');
     d.textContent = nombre(objectif.km, 1);
     d.append(creer('small', `km${objectif.dplus ? ` · ${nombre(objectif.dplus)} m D+` : ''}`));
@@ -4831,11 +4979,11 @@ function creerCarte({ genre, x, s }, date) {
       if (brouillon.date !== date && dateValide(brouillon.date)) remarque(`Commencée ${dateEntiere(brouillon.date).toLowerCase()}.`);
       lignes.push(...exercices.map((e, i) => creerLigneExercice({ ...e, faire: () => ouvrirExercice(x, i, quand) })));
       suite = exercices.findIndex((e) => e.series.some((v) => !v.faite));
-      if (suite < 0) libelle = 'Terminer la séance';
+      if (suite < 0) { libelle = 'Valider la séance'; droite = 'À valider'; }
     } else {
       if (genre === 'avenir') droite = 'Prévision';
-      lignes.push(...x.exercices.map((e, i) => { const { objectif } = semaineExercice(plan, x, e, lundi); return creerLigneExercice({ nom: e.nom, series: objectif, faire: () => (genre === 'avenir' ? lirePrevision(x, i, lundi) : ouvrirExercice(x, i, quand)) }); }));
-      if (!lignes.length) remarque('Séance libre, sans exercice au programme.');
+      lignes.push(...x.exercices.map((e, i) => { const { objectif } = semainePrevue(x, e, lundi); return creerLigneExercice({ nom: e.nom, series: objectif, faire: () => (genre === 'avenir' ? lirePrevision(x, i, lundi) : ouvrirExercice(x, i, quand)) }); }));
+      if (!lignes.length) remarque('Séance libre, sans exercice prévu.');
     }
     if (genre !== 'avenir') {
       actions.push(creerBouton(libelle, () => (!lignes.length ? ouvrirMuscu(null, x, quand) : suite < 0 ? (preparerMuscu(null, x, quand), terminerSeance()) : ouvrirExercice(x, suite, quand))));
@@ -4846,16 +4994,18 @@ function creerCarte({ genre, x, s }, date) {
   }
   if (lignes.length) { const l = creer('ul', '', ...lignes); l.className = 'fiches'; corps.push(l); }
   if (actions.length) { const a = creer('div', '', ...actions); a.className = 'actions'; corps.push(a); }
+  if (gestion) corps.push(gerer(...gestion));
   const carte = creer('section', '', creerTete(nom, droite), ...corps);
   if (droite && genre !== 'faite') carte.querySelector('.tete-bloc > span').className = 'leger';
   return carte;
 }
 
 /* Séance faite mais oubliée : séries et charges prévues déjà remplies, il reste la durée. */
-const connue = (x, date) => (x.type === 'course' ? courseManquee(planActif(), x, lundiDe(date)) !== null : x.exercices.length > 0);
+const objectifCourse = (x, date) => { const plan = planActif(); return x.fixe || (plan ? courseManquee(plan, x, lundiDe(date)) : null); };
+const connue = (x, date) => (x.type === 'course' ? objectifCourse(x, date) !== null : x.exercices.length > 0);
 function noterCommePrevu(x, date) {
   if (x.type === 'course') {
-    const { km, dplus } = courseManquee(planActif(), x, lundiDe(date));
+    const { km, dplus } = objectifCourse(x, date);
     ouvrirCourse(null, x, date);
     $('course-distance').value = enSaisie(km);
     $('course-denivele').value = dplus ? enSaisie(dplus) : '';
@@ -4878,9 +5028,9 @@ function creerBlocAgenda({ genre, x, s }, date) {
   const etats = { faite: '✓', cours: 'En cours', manquee: 'Non faite', ailleurs: s ? `✓ ${dateCourte(s.date).split(' ')[0]}` : '' };
   let detail = '';
   if (genre === 'faite') detail = detailSeance(s);
-  else if (['prevue', 'avenir', 'cours'].includes(genre) && x && x.type === 'course') { const { objectif, propose } = semaineCourse(planActif(), x, lundiDe(date)); detail = `${texteCourse(objectif)}${propose ? ' · proposé' : ''}`; }
+  else if (['prevue', 'avenir', 'cours'].includes(genre) && x && x.type === 'course') { const { objectif, propose } = coursePrevue(x, lundiDe(date)); detail = `${texteCourse(objectif)}${propose ? ' · proposé' : ''}`; }
   else if (['prevue', 'avenir'].includes(genre)) {
-    const grands = x.exercices.filter((e) => reglageExercice(e).cycle).map((e) => `${e.nom} ${celluleTexte(semaineExercice(planActif(), x, e, lundiDe(date)).objectif)}`);
+    const grands = x.exercices.filter((e) => reglageExercice(e).cycle).map((e) => `${e.nom} ${celluleTexte(semainePrevue(x, e, lundiDe(date)).objectif)}`);
     detail = grands.length ? grands.join(' · ') : x.exercices.length ? compter(x.exercices.length, 'exercice', 'exercices') : '';
   }
   const bloc = creer('span', '', creer('strong', s && genre === 'faite' ? nomSeance(s) : x ? x.nom : majuscule(brouillon.nom) || 'Musculation'), creer('span', etats[genre] || ''), ...(detail ? [creer('small', detail)] : []));
@@ -4902,9 +5052,9 @@ function afficherSeances() {
   const ou = plan && lundi >= plan.debut ? semaineDuPlan(plan, lundi) : null;
   ecrire('seances-semaine', ou ? `Semaine ${ou.numero}/${plan.semaines}${ou.allegee ? ' · décharge' : ou.vide ? ' · reportée' : ''}` : lundi === courante ? 'Cette semaine' : 'Semaine');
   ecrire('seances-dates', periode(lundi, jours[6]));
-  const premiere = lundiDe([aujourdhui, ...(plan ? [plan.debut] : []), ...etat.seances.map((s) => s.date)].sort()[0]);
+  const premiere = lundiDe([aujourdhui, ...(plan ? [plan.debut] : []), ...etat.seances.map((s) => s.date), ...Object.keys(etat.jours)].sort()[0]);
   $('seances-avant').disabled = lundi <= premiere;
-  $('seances-apres').disabled = joursEntre(courante, lundi) >= (plan ? plan.semaines * 7 : 0);
+  $('seances-apres').disabled = joursEntre(courante, lundi) >= SEMAINES_CYCLE * 7;
   const garderFocus = $('seances-jours').contains(document.activeElement);
   $('seances-jours').replaceChildren(...jours.map((jour, i) => {
     const seances = contenus[i].filter((c) => !['repos', 'ailleurs'].includes(c.genre)), faites = seances.filter((c) => c.genre === 'faite');
@@ -4950,7 +5100,10 @@ function afficherSeances() {
     $('seances-tete').replaceChildren(creerTete(ici ? "Aujourd'hui" : dateEntiere(jourSeances), '', retour));
     $('seances-contenu').replaceChildren(...(contenu.length ? contenu.map((c) => { const carte = creerCarte(c, jourSeances); carte.className = 'repas'; return carte; }) : [creer('p', plan ? 'Rien de prévu.' : 'Aucune séance.')]));
   }
-  $('seances-ajout').hidden = vueSemaine() || jourSeances > aujourdhui;
+  $('seances-ajout').hidden = vueSemaine();
+  $('seance-preparer').hidden = jourSeances < aujourdhui;
+  $('seances-noter').hidden = jourSeances > aujourdhui;
+  $('jour-retablir').hidden = !plan || lundi < plan.debut || !(etat.jours[jourSeances] || { sans: [] }).sans.length;
 
   ecrire('programme-ouvrir', plan ? 'Modifier' : 'Ajouter un programme');
   $('plan-ouvrir').hidden = !plan;
@@ -4968,6 +5121,13 @@ $('nouvelle-course').addEventListener('click', () => ouvrirCourse(null, null, jo
 function afficherBilan(id, lignes) {
   $(id).replaceChildren(...lignes.map(([nom, valeur, precision]) => creer('div', '', creer('dt', nom), creer('dd', valeur), ...(precision ? [creer('dd', precision)] : []))));
 }
+const erreurNomSeance = (nom) => (nom ? '' : 'Donne un nom à la séance.');
+/* Noms déjà utilisés, proposés à la saisie : le même nom relie les séances entre elles. */
+function proposerNoms(type) {
+  const plan = planActif(), noms = new Map();
+  for (const x of [...(plan ? lireProgramme(plan.texte).seances : []), ...seancesRecentes()]) if (x.type === type && x.nom && !noms.has(x.nom.toLowerCase())) noms.set(x.nom.toLowerCase(), x.nom);
+  $('noms-seances').replaceChildren(...[...noms.values()].map((n) => { const o = creer('option'); o.value = n; return o; }));
+}
 function erreurDateSeance(date) {
   if (!dateValide(date)) return 'Cette date est incomplète.';
   return date > dateLocale() ? 'Cette date est à venir : une séance se note une fois faite.' : '';
@@ -4978,9 +5138,16 @@ function enregistrerSeance(seance, message) {
   jourSeances = seance.date; /* le calendrier montre le jour de la séance notée */
   return changerListe('seances', existe ? etat.seances.map((s) => (s.id === seance.id ? seance : s)) : [...etat.seances, seance], message);
 }
-function supprimerSeance(seance, fenetre) {
-  $(fenetre).close();
+function supprimerSeance(seance, fenetre = null) {
+  if (fenetre) $(fenetre).close();
   changerListe('seances', etat.seances.filter((s) => s.id !== seance.id), 'Séance supprimée');
+}
+/* Séance commencée, abandonnée : la séance prévue redevient à faire. */
+function effacerSaisie() {
+  const efface = lireBrouillon();
+  garderBrouillon(null);
+  afficherSeances();
+  annoncer('Saisie supprimée', { nom: 'Annuler', faire: () => { garderBrouillon(efface); afficherSeances(); } });
 }
 /* ===== FIN MODULE : VUE SEANCES ===== */
 
@@ -5003,7 +5170,7 @@ function garderBrouillon(brut) {
   } catch { /* stockage bloqué : l'alerte de démarrage l'a déjà signalé */ }
 }
 const enSaisie = (v) => String(v).replace('.', ',');
-const versSaisie = (exercices) => exercices.map((x) => ({ nom: majuscule(x.nom), series: x.series.map((s) => ({ reps: enSaisie(s.reps), charge: s.chargeKg ? enSaisie(s.chargeKg) : '' })) }));
+const versSaisie = (exercices) => exercices.map((x) => ({ nom: majuscule(x.nom), adapte: Boolean(x.adapte), series: x.series.map((s) => ({ reps: enSaisie(s.reps), charge: s.chargeKg ? enSaisie(s.chargeKg) : '' })) }));
 
 $('muscu-intensite').append(...Object.entries(INTENSITES).map(([cle, n]) => {
   const radio = creer('input');
@@ -5042,7 +5209,7 @@ function creerSerie({ reps = '', charge = '', vise = '', inconnue = false } = {}
   colonne.className = 'serie';
   return colonne;
 }
-function creerExercice({ nom = '', series = [{}], prevu = '', objectif = '' } = {}) {
+function creerExercice({ nom = '', series = [{}], prevu = '', objectif = '', adapte = false } = {}) {
   const bouton = (texte, action, classe) => {
     const b = creer('button', texte);
     b.type = 'button';
@@ -5090,6 +5257,7 @@ function creerExercice({ nom = '', series = [{}], prevu = '', objectif = '' } = 
   bloc.className = 'exo';
   bloc.dataset.prevu = prevu; /* sous le nom : évolution et note */
   bloc.dataset.objectif = objectif; /* dans le détail */
+  if (adapte) bloc.dataset.adapte = '1'; /* objectif choisi pour ce jour : il ne pénalise pas la progression */
   return bloc;
 }
 /* Ouvre ou ferme le détail d'un exercice sans faire bouger la ligne touchée */
@@ -5104,7 +5272,7 @@ function lireMuscu() {
   return {
     date: $('muscu-date').value, nom: $('muscu-nom').value.trim(), duree: $('muscu-duree').value.trim(), intensite: $('form-muscu').elements.intensite.value,
     exercices: [...$('muscu-exercices').children].map((bloc) => ({
-      nom: bloc.querySelector('.exo-nom').value.trim(), prevu: bloc.dataset.prevu, objectif: bloc.dataset.objectif,
+      nom: bloc.querySelector('.exo-nom').value.trim(), prevu: bloc.dataset.prevu, objectif: bloc.dataset.objectif, adapte: Boolean(bloc.dataset.adapte),
       series: [...bloc.querySelectorAll('.exo-series .serie')].map((l) => ({ reps: l.querySelector('.reps').value.trim(), charge: l.querySelector('.charge').value.trim(), vise: l.querySelector('.reps').placeholder, inconnue: l.querySelector('.charge').placeholder === '?' }))
     }))
   };
@@ -5113,7 +5281,7 @@ function lireMuscu() {
 /* Saisie -> { seance, erreurs, vides }. Une charge vide vaut 0 : poids du corps. Les lignes entièrement vides sont ignorées.
    « vides » : séries prévues par le plan et laissées sans répétitions, donc non faites. */
 function validerMuscu(brut) {
-  const erreurs = { date: erreurDateSeance(brut.date), exercices: [], rangs: [] };
+  const erreurs = { nom: erreurNomSeance(brut.nom), date: erreurDateSeance(brut.date), exercices: [], rangs: [] };
   const dureeMin = lireNombre(brut.duree);
   erreurs.duree = erreurNombre('dureeMin', dureeMin);
   const noms = nomsExercices();
@@ -5133,20 +5301,19 @@ function validerMuscu(brut) {
       return { reps, chargeKg };
     });
     if (message) erreurs.exercices[i] = message;
-    exercices.push({ nom: majuscule(noms.get(cleExercice(x.nom)) || x.nom), series }); /* même orthographe d'une séance à l'autre */
+    exercices.push({ nom: majuscule(noms.get(cleExercice(x.nom)) || x.nom), ...(x.adapte ? { adapte: true } : {}), series }); /* même orthographe d'une séance à l'autre */
   });
   const seance = { id: muscuOuverte ? muscuOuverte.id : nouvelId(), date: brut.date, type: 'muscu', nom: majuscule(brut.nom), dureeMin, met: null, intensite: brut.intensite, exercices };
   /* Un MET venu d'un fichier reste valable tant que l'intensité n'est pas changée. */
   if (muscuOuverte && muscuOuverte.met !== null && muscuOuverte.intensite === brut.intensite) seance.met = muscuOuverte.met;
   if (vides && !exercices.length) erreurs.rien = 'Note au moins une série : tape tes répétitions, ou touche ✓.';
-  return { seance, erreurs, vides, valide: !erreurs.date && !erreurs.duree && !erreurs.rien && !erreurs.exercices.some(Boolean) };
+  return { seance, erreurs, vides, valide: !erreurs.nom && !erreurs.date && !erreurs.duree && !erreurs.rien && !erreurs.exercices.some(Boolean) };
 }
 
 function montrerErreursMuscu({ erreurs, valide }) {
-  signalerErreur('muscu-date', erreurs.date);
-  signalerErreur('muscu-duree', erreurs.duree);
+  for (const c of ['nom', 'date', 'duree']) signalerErreur('muscu-' + c, erreurs[c]);
   [...$('muscu-exercices').children].forEach((bloc, i) => { bloc.querySelector('.erreur').textContent = insecable(erreurs.exercices[i] || ''); });
-  ecrire('err-muscu', valide ? '' : erreurs.rien || 'Séance non enregistrée : corrige les points en rouge plus haut.');
+  ecrire('err-muscu', valide ? '' : erreurs.rien || 'Séance non enregistrée : corrige les points en rouge.');
 }
 
 /* « saisie » : l'appel vient d'un geste de l'utilisateur. Un simple préremplissage ne crée pas de brouillon. */
@@ -5212,8 +5379,7 @@ function remplirMuscu({ date, nom, duree, intensite, exercices }) {
   $('muscu-duree').value = duree;
   $('form-muscu').elements.intensite.value = Object.hasOwn(INTENSITES, intensite) ? intensite : 'classique';
   $('muscu-exercices').replaceChildren(...(exercices.length ? exercices : [{}]).map(creerExercice));
-  signalerErreur('muscu-date', '');
-  signalerErreur('muscu-duree', '');
+  for (const c of ['nom', 'date', 'duree']) signalerErreur('muscu-' + c, '');
   ecrire('err-muscu', '');
   actualiserMuscu();
 }
@@ -5222,13 +5388,12 @@ function departPrevu(prevue, date = dateLocale()) {
   const plan = planActif(), lundi = lundiDe(date);
   const passee = seancesRecentes().find((s) => s.type === 'muscu' && s.nom.toLowerCase() === prevue.nom.toLowerCase());
   const exercices = prevue.exercices.map((x) => {
-    let semaine = semaineExercice(plan, prevue, x, lundi);
+    let semaine = semainePrevue(prevue, x, lundi);
     if (semaine.etat === 'fait') semaine = semaineExercice(plan, prevue, x, ajouterJours(lundiDe(dateLocale()), 7)); /* déjà faite cette semaine : objectif suivant */
-    if (semaine.etat === 'manque') semaine = { ...semaine, objectif: objectifManque(plan, prevue, x, lundi) };
     const { objectif, r, reserve, allegee } = semaine, sansCharge = objectif[0].chargeKg === null;
     const conseil = !r.cycle ? '' : objectif.some((o) => o.max) ? 'Dernière série : le plus de répétitions propres, sécurités réglées.' : allegee ? 'Décharge : sans forcer.' : `Garde ${reserve} rép. en réserve.`;
     return {
-      nom: x.nom, prevu: [r.cycle && sansCharge ? `Charge à trouver : garde ${reserve ?? 5} rép. en réserve` : texteEcart(semaine), objectif.some((o) => o.max) ? 'Dernière série au maximum' : '', x.note].filter(Boolean).join('\n'),
+      nom: x.nom, adapte: Boolean(semaine.adapte), prevu: [semaine.adapte ? 'Adapté ce jour' : r.cycle && sansCharge ? `Charge à trouver : garde ${reserve ?? 5} rép. en réserve` : texteEcart(semaine), objectif.some((o) => o.max) ? 'Dernière série au maximum' : '', x.note].filter(Boolean).join('\n'),
       objectif: [texteSeries(objectif, r.secondes), conseil].filter(Boolean).join('\n'),
       series: objectif.map((o) => ({ reps: '', vise: `${o.reps}${o.max ? '+' : ''}`, charge: o.chargeKg ? enSaisie(o.chargeKg) : '', inconnue: o.chargeKg === null }))
     };
@@ -5244,6 +5409,8 @@ function preparerMuscu(seance = null, prevue = null, date = dateLocale()) {
   muscuTentee = videsAcceptees = false;
   const brouillon = seance ? null : lireBrouillon();
   if (seance) ecrire('muscu-titre', 'Modifier la séance');
+  ecrire('muscu-valider', seance ? 'Enregistrer' : 'Valider la séance');
+  proposerNoms('muscu');
   $('muscu-brouillon').hidden = !brouillon;
   if (brouillon) {
     const autre = prevue && brouillon.nom && brouillon.nom.toLowerCase() !== prevue.nom.toLowerCase();
@@ -5276,7 +5443,7 @@ function ouvrirMuscu(...choix) {
 
 $('muscu-modele').addEventListener('change', () => {
   const s = etat.seances.find((x) => x.id === $('muscu-modele').value);
-  if (s) remplirMuscu({ ...lireMuscu(), nom: s.nom, intensite: s.intensite, exercices: versSaisie(s.exercices) });
+  if (s) remplirMuscu({ ...lireMuscu(), nom: s.nom, intensite: s.intensite, exercices: versSaisie(s.exercices).map((x) => ({ ...x, adapte: false })) });
 });
 $('muscu-vider').addEventListener('click', () => {
   const efface = lireMuscu();
@@ -5365,7 +5532,7 @@ $('form-muscu').addEventListener('submit', (evt) => {
     const i = erreurs.exercices.findIndex(Boolean);
     const bloc = $('muscu-exercices').children[i];
     if (bloc && !bloc.querySelector('.exo-nom').value.trim()) ouvrirDetail(bloc, true);
-    const fautif = bloc ? (bloc.querySelector('.exo-nom').value.trim() ? bloc.querySelectorAll('.serie')[erreurs.rangs[i] || 0].querySelector('.reps') : bloc.querySelector('.exo-nom')) : erreurs.date ? $('muscu-date') : $('muscu-duree');
+    const fautif = bloc ? (bloc.querySelector('.exo-nom').value.trim() ? bloc.querySelectorAll('.serie')[erreurs.rangs[i] || 0].querySelector('.reps') : bloc.querySelector('.exo-nom')) : $('muscu-' + ['date', 'nom', 'duree'].find((c) => erreurs[c] || c === 'duree'));
     if (!erreurs.rien) fautif.focus();
     return;
   }
@@ -5575,15 +5742,16 @@ function ouvrirExercice(prevue, i, date) {
 function terminerSeance() {
   if ($('fen-exo').open) $('fen-exo').close();
   if (!$('fen-muscu').open) ouvrirFenetre('fen-muscu');
-  $('muscu-duree').scrollIntoView({ block: 'center' });
-  $('muscu-duree').focus({ preventScroll: true });
+  const champ = $($('muscu-nom').value.trim() ? 'muscu-duree' : 'muscu-nom');
+  champ.scrollIntoView({ block: 'center' });
+  champ.focus({ preventScroll: true });
 }
 
 /* ---------- Lecture ---------- */
 const enLecture = (l, faite) => l.map((v) => ({ reps: faite ? String(v.reps) : '', vise: `${v.reps}${v.max ? '+' : ''}`, charge: v.chargeKg ? enSaisie(v.chargeKg) : '', inconnue: v.chargeKg === null, faite }));
 const contenuPrevu = (prevue, lundi) => (i) => {
-  const x = prevue.exercices[i], w = semaineExercice(planActif(), prevue, x, lundi), objectif = w.objectif || w.fait;
-  return { nom: x.nom, series: enLecture(objectif, false), conseil: w.r.cycle && w.reserve && !objectif.some((o) => o.max) ? `Garde ${w.reserve} rép. en réserve.` : '', infos: [['Objectif', texteSeries(objectif, w.r.secondes)], ['À noter', [texteEcart(w), x.note].filter(Boolean).join(' · ')]] };
+  const x = prevue.exercices[i], w = semainePrevue(prevue, x, lundi), objectif = w.objectif || w.fait;
+  return { nom: x.nom, series: enLecture(objectif, false), conseil: w.r.cycle && w.reserve && !objectif.some((o) => o.max) ? `Garde ${w.reserve} rép. en réserve.` : '', infos: [['Objectif', texteSeries(objectif, w.r.secondes)], ['À noter', [w.adapte ? 'Adapté ce jour' : texteEcart(w), x.note].filter(Boolean).join(' · ')]] };
 };
 function lireSeries(lecture) {
   exo = { n: 0, ...lecture };
@@ -5597,7 +5765,7 @@ function lireExerciceFait(s, prevue, i) {
     titre: `${nomSeance(s)} · faite`, i, nombre: s.exercices.length, action: { nom: 'Corriger', faire: () => ouvrirMuscu(s) },
     lire: (rang) => {
       const e = s.exercices[rang], x = prevue && prevue.exercices.find((y) => cleExercice(y.nom) === cleExercice(e.nom));
-      const v = x && suivreExercice(plan, prevue, x).passages.find((y) => y.id === s.id);
+      const v = x && plan && suivreExercice(plan, prevue, x).passages.find((y) => y.id === s.id);
       return { nom: e.nom, series: enLecture(e.series, true), infos: [['Fait', texteSeries(e.series, enSecondes(e.nom))], ['Ensuite', v && v.objectif ? texteSeries(v.objectif, enSecondes(e.nom)) : '']] };
     }
   });
@@ -5727,7 +5895,27 @@ function afficherEditeur() {
     const jour = choisirJour(s.jour);
     jour.setAttribute('aria-label', `Jour de ${s.nom}`);
     jour.addEventListener('change', () => changerLignes((l) => { l[s.ligne] = l[s.ligne].replace(/\p{L}+/u, majuscule(JOURS_SEMAINE[jour.value])); }));
-    const tete = creer('div', '', creer('h2', s.nom || 'Séance sans nom'), jour, petit('×', `Retirer ${s.nom}`, () => changerLignes((l) => { l.splice(s.ligne, suivante(s) - s.ligne); }, 'Séance retirée')));
+    const nom = creer('input');
+    nom.className = 'nom-seance';
+    nom.value = s.nom;
+    nom.maxLength = 80;
+    nom.autocomplete = 'off';
+    nom.setAttribute('aria-label', `Nom de ${s.nom || 'la séance'}`);
+    /* Le texte suit la frappe sans redessiner la liste : le bouton touché ensuite répond du premier coup. */
+    nom.addEventListener('input', () => {
+      const nouvelle = { ...s, nom: majuscule(nom.value.trim()) }, lignes = $('programme-texte').value.split(/\r?\n/);
+      if (erreurNomProgramme(nouvelle)) return;
+      s.nom = nouvelle.nom;
+      lignes[s.ligne] = ecrireSeance(s);
+      $('programme-texte').value = lignes.join('\n');
+    });
+    nom.addEventListener('change', () => {
+      const erreur = erreurNomProgramme({ ...s, nom: majuscule(nom.value.trim()) });
+      if (erreur) annoncer(erreur);
+      nom.value = s.nom;
+    });
+    nom.addEventListener('keydown', (evt) => { if (evt.key === 'Enter') { evt.preventDefault(); nom.blur(); } });
+    const tete = creer('div', '', creer('h2', '', nom), jour, petit('×', `Retirer ${s.nom}`, () => changerLignes((l) => { l.splice(s.ligne, suivante(s) - s.ligne); }, 'Séance retirée')));
     tete.className = 'carte-tete';
     const liste = creer('ul', '', ...s.exercices.map((x, i) => {
       const regler = creer('button', '', creer('strong', x.nom), creer('small', resumeExercice(x)));
@@ -5761,7 +5949,8 @@ function afficherEditeur() {
 }
 let programmeEnregistre = true;
 $('programme-jour').replaceChildren(...choisirJour(0).children);
-$('programme-ouvrir').addEventListener('click', () => {
+/* « cle » : séance à montrer en premier (voir cleSeance) */
+function ouvrirProgramme(cle = '') {
   $('programme-texte').value = etat.programme ? etat.programme.texte : '';
   $('programme-supprimer').hidden = !etat.programme;
   $('programme-details').open = false;
@@ -5771,7 +5960,20 @@ $('programme-ouvrir').addEventListener('click', () => {
   signalerErreur('programme-nom', '');
   afficherEditeur();
   ouvrirFenetre('fen-programme');
-});
+  const rang = lireProgramme($('programme-texte').value).seances.findIndex((s) => cleSeance(s) === cle);
+  if (rang >= 0) $('programme-apercu').children[rang].scrollIntoView({ block: 'start' });
+}
+$('programme-ouvrir').addEventListener('click', () => ouvrirProgramme());
+/* Ligne de titre d'une séance : « Samedi : Sortie longue 14 km 300 m D+, note » */
+const ecrireSeance = ({ jour, nom, distanceKm = null, deniveleM = null, note = '' }) => `${majuscule(JOURS_SEMAINE[jour])} : ${nom}${distanceKm ? ` ${enSaisie(distanceKm)} km` : ''}${deniveleM ? ` ${enSaisie(deniveleM)} m D+` : ''}${note ? `, ${note}` : ''}`;
+/* Un nom doit se relire tel quel dans le texte du programme. */
+function erreurNomProgramme(s) {
+  if (!s.nom) return 'Donne un nom à la séance.';
+  const { seances: [lue], erreurs } = lireProgramme(ecrireSeance(s));
+  return erreurs.length || !lue || lue.nom !== s.nom ? 'Pour une séance de chaque semaine, le nom ne contient ni virgule, ni parenthèse, ni distance.' : '';
+}
+/* Texte du programme changé hors de l'éditeur : mêmes points de départ que depuis l'éditeur */
+const programmeAvec = (texte) => (texte.trim() ? { ...PLAN_PAR_DEFAUT, debut: lundiDe(dateLocale()), ...(etat.programme || {}), texte: texte.trim(), modifieLe: dateLocale(), bases: basesDuPlan(texte, planActif()) } : null);
 function ajouterSeance() {
   const nom = $('programme-nom').value.trim(), ligne = `${majuscule(JOURS_SEMAINE[$('programme-jour').value])} : ${majuscule(nom)}`;
   const [erreur] = nom ? lireProgramme(ligne).erreurs : ['Donne un nom à la séance, ou écris « Repos ».'];
@@ -5779,7 +5981,7 @@ function ajouterSeance() {
   if (erreur) { $('programme-nom').focus(); return; }
   changerLignes((l) => { l.push('', ligne); });
   $('programme-nom').value = '';
-  const carte = [...$('programme-apercu').children].find((b) => b.querySelector('h2').textContent === insecable(lireProgramme(ligne).seances[0].nom));
+  const carte = [...$('programme-apercu').children].find((b) => b.querySelector('.nom-seance').value === lireProgramme(ligne).seances[0].nom);
   if (carte) carte.scrollIntoView({ block: 'center' });
 }
 $('programme-ajouter').addEventListener('click', ajouterSeance);
@@ -5802,8 +6004,7 @@ $('form-programme').addEventListener('submit', (evt) => {
   if (erreurs.length) { if (texte) { $('programme-details').open = true; $('programme-texte').focus(); } return; }
   programmeEnregistre = true;
   $('fen-programme').close();
-  const ancien = planActif();
-  changerListe('programme', { ...PLAN_PAR_DEFAUT, debut: lundiDe(dateLocale()), ...(etat.programme || {}), texte, modifieLe: dateLocale(), bases: basesDuPlan(texte, ancien) }, 'Programme enregistré');
+  changerListe('programme', programmeAvec(texte), 'Programme enregistré');
 });
 $('programme-supprimer').addEventListener('click', () => { programmeEnregistre = true; $('fen-programme').close(); changerListe('programme', null, 'Programme supprimé'); });
 /* Fermeture sans enregistrer : la modification reste rattrapable. */
@@ -5849,13 +6050,13 @@ function tableauSeance(s, semaines) {
     const b = creer('button', x.nom);
     b.type = 'button';
     b.className = 'nom-exo';
-    b.addEventListener('click', () => ouvrirReglage(s, x));
+    b.addEventListener('click', () => { if (x.ligne === undefined || x.fixe) { $('fen-plan').close(); preparerSeance({ date: s.date, x: s }); } else ouvrirReglage(s, x); });
     return b;
   };
   if (!semaines.some((w) => w.etat === 'fait')) {
     return creerTableau(['Exercice', 'Séries', 'Charge', 'Évolution'], semaines.map((w, i) => {
       const m = morceauxSeries(w.objectif, w.r.secondes);
-      return [enDeux(nom(s.exercices[i]), w.pause && w.premiere ? 'Après une pause' : ''), m.series, m.charge, texteEcart(w)];
+      return [enDeux(nom(s.exercices[i]), w.pause && w.premiere ? 'Après une pause' : ''), m.series, m.charge, w.adapte ? 'Adapté' : texteEcart(w)];
     }), 'sans-titres');
   }
   return creerTableau(['Exercice', 'Prévu', 'Fait', 'Ensuite'], semaines.map((w, i) => {
@@ -5879,7 +6080,7 @@ const PHRASE_PROPOSEE = 'Distance proposée : ta première sortie la remplace.';
 const phraseLimite = ({ limite }) => ({ plafond: 'Plafond : 10 % de plus que ta plus longue course en 30 jours.', reprise: 'Reprise à 70 % après 30 jours sans course.' }[limite] || '');
 /* Effet d'une séance faite sur la fois suivante, en un ou deux mots */
 function verdictCourt({ verdict, objectif, fait, r }) {
-  const fixe = { ancien: 'Non compté', allegee: 'Décharge', maintien: 'À refaire', incomplet: 'À refaire', reporte: 'À refaire', reps: texteHausse(r), vitesse: 'Plus vite' }[verdict];
+  const fixe = { ancien: 'Non compté', allegee: 'Décharge', adapte: 'Adapté', maintien: 'À refaire', incomplet: 'À refaire', reporte: 'À refaire', reps: texteHausse(r), vitesse: 'Plus vite' }[verdict];
   if (fixe) return fixe;
   if (!Array.isArray(objectif)) return texteCourse({ km: objectif.km });
   if (verdict === 'plafond') return 'Maximum';
@@ -5898,7 +6099,7 @@ function resumeSuite(seance) {
   }
   const notes = s.exercices.map((x) => ({ x, r: reglageExercice(x), v: suivreExercice(plan, s, x).passages.find((v) => v.id === seance.id) })).filter(({ v }) => v);
   const grands = notes.filter(({ r }) => r.cycle).map(({ x, v }) => `${x.nom} ${texteSeries(v.objectif)}${v.verdict === 'record' ? ' (record)' : ''}`);
-  const verdicts = notes.filter(({ r, v }) => !r.cycle && v.verdict !== 'allegee').map(({ v }) => v.verdict);
+  const verdicts = notes.filter(({ r, v }) => !r.cycle && !['allegee', 'adapte'].includes(v.verdict)).map(({ v }) => v.verdict);
   const n = (...v) => verdicts.filter((x) => v.includes(x)).length;
   const parts = [...grands, n('charge') ? compter(n('charge'), 'charge en hausse', 'charges en hausse') : '', n('reps') ? `${compter(n('reps'), 'exercice', 'exercices')} à +1 rép.` : '', n('baisse') ? compter(n('baisse'), 'charge en baisse', 'charges en baisse') : '',
     n('maintien', 'incomplet', 'plafond') ? `${compter(n('maintien', 'incomplet', 'plafond'), 'exercice stable', 'exercices stables')}` : ''].filter(Boolean);
@@ -5981,18 +6182,18 @@ function afficherPlan() {
   ecrire('plan-dates', `${periode(planLundi, ajouterJours(planLundi, 6))}${planLundi > courante ? ' · prévision' : ''}`);
   $('plan-avant').disabled = planLundi <= plan.debut;
   $('plan-apres').disabled = joursEntre(courante, planLundi) >= plan.semaines * 7;
-  const blocs = seances.filter((s) => s.type !== 'repos').map((s) => {
+  const blocs = prevuesSemaine(planLundi, plan).filter((s) => s.type !== 'repos').map((s) => { /* changements du jour compris */
     let faite = false, contenu;
     if (s.type === 'course') {
-      const w = semaineCourse(plan, s, planLundi);
+      const suivie = semaineCourse(plan, s, planLundi), w = suivie.etat === 'prevu' ? coursePrevue(s, planLundi) : suivie;
       faite = w.etat === 'fait';
       contenu = faite ? creerTableau(['Prévu', 'Fait', 'Ensuite'], [[w.avant ? texteCourse(w.avant) : '–', enDeux(texteCourse(w.fait), chrono(w.fait.dureeMin * 60)), verdictCourt(w)]], 'fait course')
         : w.etat === 'manque' ? creer('p', 'Non faite, objectif reporté.')
           : creerListe([{ nom: texteCourse(w.objectif), droite: texteEcart(w), detail: w.propose ? `${PHRASE_PROPOSEE} Tu peux aussi écrire « 8 km » après son nom dans le programme.` : w.premiere ? phraseLimite(w) : '' }]);
     } else {
-      const semaines = s.exercices.map((x) => semaineExercice(plan, s, x, planLundi));
+      const semaines = s.exercices.map((x) => { const w = semaineExercice(plan, s, x, planLundi); return w.etat === 'prevu' ? semainePrevue(s, x, planLundi) : w; });
       faite = semaines.some((w) => w.etat === 'fait');
-      contenu = semaines.length ? tableauSeance(s, semaines) : creer('p', 'Séance libre, sans exercice au programme.');
+      contenu = semaines.length ? tableauSeance(s, semaines) : creer('p', 'Séance libre, sans exercice prévu.');
     }
     let noter = null;
     if (planLundi === courante && !faite) {
@@ -6131,7 +6332,7 @@ function validerCourse() {
   const distanceKm = lireNombre($('course-distance').value), deniveleM = lireNombre($('course-denivele').value);
   const { dureeMin, erreur } = lireDuree($('course-h').value, $('course-m').value, $('course-s').value);
   const erreurs = {
-    date: erreurDateSeance(date), distance: erreurNombre('distanceKm', distanceKm),
+    date: erreurDateSeance(date), nom: erreurNomSeance($('course-nom').value.trim()), distance: erreurNombre('distanceKm', distanceKm),
     denivele: deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM), duree: erreur
   };
   if (!erreurs.distance && !erreurs.denivele && !erreurs.duree) Object.assign(erreurs, erreursCourse({ distanceKm, deniveleM, dureeMin }));
@@ -6154,7 +6355,7 @@ function actualiserCourse() {
   ]);
 }
 function montrerErreursCourse(erreurs) {
-  for (const c of ['date', 'distance', 'denivele']) signalerErreur('course-' + c, erreurs[c] || '');
+  for (const c of ['date', 'nom', 'distance', 'denivele']) signalerErreur('course-' + c, erreurs[c] || '');
   ecrire('err-course-duree', erreurs.duree || '');
   for (const c of ['h', 'm', 's']) { if (erreurs.duree) $('course-' + c).setAttribute('aria-invalid', 'true'); else $('course-' + c).removeAttribute('aria-invalid'); }
 }
@@ -6162,11 +6363,13 @@ function ouvrirCourse(seance = null, prevue = null, date = dateLocale()) {
   courseOuverte = seance;
   courseTentee = false;
   ecrire('course-titre', seance ? 'Modifier la course' : prevue ? prevue.nom : 'Course');
+  ecrire('course-valider', seance ? 'Enregistrer' : 'Valider la séance');
+  proposerNoms('course');
   $('course-supprimer').hidden = !seance;
   $('course-date').value = seance ? seance.date : date;
   $('course-date').max = dateLocale();
   $('course-nom').value = seance ? seance.nom : prevue ? prevue.nom : '';
-  let semaine = prevue && semaineCourse(planActif(), prevue, lundiDe(dateLocale()));
+  let semaine = prevue && coursePrevue(prevue, lundiDe(dateLocale()));
   if (semaine && semaine.etat === 'fait') semaine = semaineCourse(planActif(), prevue, ajouterJours(lundiDe(dateLocale()), 7));
   const vise = semaine && lundiDe(date) >= lundiDe(dateLocale()) && semaine.objectif;
   $('course-objectif').hidden = !vise;
@@ -6198,6 +6401,246 @@ $('form-course').addEventListener('submit', (evt) => {
 });
 $('course-supprimer').addEventListener('click', () => supprimerSeance(courseOuverte, 'fen-course'));
 /* ===== FIN MODULE : VUE COURSE ===== */
+
+/* ===== DEBUT MODULE : VUE SEANCE DU JOUR ===== */
+/* Ajouter, modifier ou déplacer une séance pour une seule date. Le programme des autres semaines ne bouge pas. */
+let prevueReglee = null; /* { date, x (séance modifiée, ou null), exercices: [{ nom, series, reps, charge }] }. Champ vide : objectif du plan. */
+const typePrevue = () => $('form-seance').elements['seance-type'].value;
+
+/* Séance du programme dont vient celle que l'on modifie, même renommée ou déplacée */
+const origineReglee = () => { const { x } = prevueReglee; return !x ? null : x.id ? x.suit : cleSeance(x); };
+/* La séance telle qu'elle serait sans réglage du jour : elle donne les objectifs affichés en gris. */
+function prevueSansReglage(exercices = prevueReglee.exercices) {
+  const date = dateValide($('seance-date').value) ? $('seance-date').value : prevueReglee.date;
+  return { lundi: lundiDe(date), prevue: composerPrevue({ id: 'x', suit: origineReglee(), nom: majuscule($('seance-nom').value.trim()) || (prevueReglee.x ? prevueReglee.x.nom : ''), type: typePrevue(), exercices: exercices.map((e) => ({ nom: e.nom })) }, date, planActif()) };
+}
+function objectifSansReglage(i) {
+  const { prevue, lundi } = prevueSansReglage(), w = semainePrevue(prevue, prevue.exercices[i], lundi);
+  return w.objectif || w.fait;
+}
+/* Séries réglées -> champs. Une valeur commune à toutes les séries s'affiche ; sinon, une liste : « 8, 8, 6 ». */
+function resumerSeries(series) {
+  const commune = (l) => (new Set(l).size === 1 ? l[0] : l.join(' / '));
+  const charges = series.map((v) => (v.chargeKg === null ? '?' : enSaisie(v.chargeKg)));
+  return { series: String(series.length), reps: String(commune(series.map((v) => enSaisie(v.reps)))), charge: String(commune(charges)) };
+}
+/* Champs -> { series, erreur }. Rien de saisi : pas de réglage. */
+function lireReglageJour(e, i) {
+  if (!e.series && !e.reps && !e.charge) return { series: undefined, erreur: '' };
+  const plan = objectifSansReglage(i), garde = e.fixe && resumerSeries(e.fixe), n = e.series ? lireNombre(e.series) : plan.length;
+  if (!Number.isInteger(n) || n < 1 || n > 20) return { erreur: 'Le nombre de séries doit être un entier entre 1 et 20.' };
+  /* Chaque champ : vide, l'objectif du plan ; inchangé, le réglage déjà enregistré ; sinon, la valeur tapée. */
+  const lire = (champ, cle) => {
+    const source = !e[champ] ? plan : garde && garde[champ] === e[champ] ? e.fixe : null, v = source ? null : lireNombre(e[champ]);
+    return { erreur: source ? '' : erreurNombre(cle, v), valeur: (k) => (source ? source[Math.min(k, source.length - 1)][cle] : v) };
+  };
+  const reps = lire('reps', 'reps'), charge = lire('charge', 'chargeKg');
+  return { erreur: reps.erreur || charge.erreur, series: Array.from({ length: n }, (_, k) => ({ reps: reps.valeur(k), chargeKg: charge.valeur(k) })) };
+}
+
+function afficherExercicesPrevus() {
+  const liste = prevueReglee.exercices;
+  const changer = (faire) => { faire(liste); prevueReglee.touchee = true; afficherExercicesPrevus(); };
+  const petit = (texte, nom, faire) => { const b = creerBouton(texte, faire, 'retirer'); b.setAttribute('aria-label', nom); return b; };
+  $('seance-exercices').replaceChildren(...liste.map((e, i) => {
+    const champ = (cle, nom, mode) => {
+      const c = creer('input');
+      c.className = cle;
+      c.inputMode = mode;
+      c.autocomplete = 'off';
+      c.value = e[cle];
+      c.setAttribute('aria-label', `${e.nom}, ${nom.toLowerCase()}`);
+      c.addEventListener('input', () => { e[cle] = c.value.trim(); if (prevueReglee.tentee) controlerPrevue(); });
+      return creer('label', '', creer('span', nom), c);
+    };
+    const reglages = creer('div', '', champ('series', 'Séries', 'numeric'), champ('reps', enSecondes(e.nom) ? 'Secondes' : 'Répétitions', 'numeric'), champ('charge', 'Charge (kg)', 'decimal'));
+    reglages.className = 'regler';
+    const erreur = creer('p');
+    erreur.className = 'erreur';
+    const monter = petit('↑', `Monter ${e.nom}`, () => changer((l) => { [l[i - 1], l[i]] = [l[i], l[i - 1]]; }));
+    monter.disabled = !i;
+    return creer('li', '', creerVignette(e.nom), creer('strong', e.nom), monter, petit('×', `Retirer ${e.nom}`, () => {
+      const avant = [...liste];
+      changer((l) => l.splice(i, 1));
+      annoncer('Exercice retiré', { nom: 'Annuler', faire: () => { if ($('fen-seance').open) { prevueReglee.exercices = avant; afficherExercicesPrevus(); } } });
+    }), reglages, erreur);
+  }));
+  griserObjectifs();
+}
+/* Objectifs du plan en gris, sans redessiner les champs : celui que l'on vient de toucher garde le clavier. */
+function griserObjectifs() {
+  [...$('seance-exercices').children].forEach((li, i) => {
+    const gris = resumerSeries(objectifSansReglage(i));
+    for (const c of ['series', 'reps', 'charge']) li.querySelector('.' + c).placeholder = c === 'charge' && gris.charge === '0' ? 'PDC' : gris[c];
+  });
+}
+/* Nom, date ou type changés : les objectifs en gris suivent. */
+function actualiserPrevue() {
+  const course = typePrevue() === 'course';
+  $('seance-muscu').hidden = course;
+  $('seance-course').hidden = !course;
+  if (course) {
+    const { prevue, lundi } = prevueSansReglage([]), w = coursePrevue(prevue, lundi), objectif = w.objectif || w.fait;
+    $('seance-distance').placeholder = prevue.nom && objectif ? enSaisie(objectif.km) : '';
+    $('seance-denivele').placeholder = prevue.nom && objectif && objectif.dplus ? enSaisie(objectif.dplus) : 'Facultatif';
+  } else griserObjectifs();
+  proposerNoms(typePrevue());
+}
+const champsExercice = (x) => ({ nom: x.nom, series: '', reps: '', charge: '', ...(x.fixe ? { fixe: x.fixe, ...resumerSeries(x.fixe) } : {}) });
+function preparerSeance({ date, x = null }) {
+  prevueReglee = { date, x, exercices: x ? x.exercices.map(champsExercice) : [], tentee: false };
+  const plan = planActif(), duProgramme = Boolean(x && (!x.id || x.remplace));
+  ecrire('seance-titre', x ? 'Modifier la séance' : 'Ajouter une séance');
+  ecrire('seance-portee', duProgramme ? 'Ce jour seulement' : '');
+  $('seance-type').hidden = Boolean(x);
+  for (const c of $('seance-type').querySelectorAll('input')) c.checked = c.value === (x ? x.type : 'muscu');
+  $('seance-nom').value = x ? x.nom : '';
+  $('seance-date').value = date;
+  $('seance-distance').value = x && x.fixe ? enSaisie(x.fixe.km) : '';
+  $('seance-denivele').value = x && x.fixe && x.fixe.dplus ? enSaisie(x.fixe.dplus) : '';
+  $('bloc-seance-repeter').hidden = Boolean(x);
+  $('seance-repeter').checked = false;
+  $('seance-programme').hidden = !duProgramme;
+  /* Point de départ d'une nouvelle séance : le programme, puis les séances déjà faites */
+  const modeles = new Map();
+  for (const m of [...(plan ? lireProgramme(plan.texte).seances : []), ...seancesRecentes()]) if (m.type !== 'repos' && m.nom && !modeles.has(cleSeance(m))) modeles.set(cleSeance(m), m);
+  prevueReglee.modeles = [...modeles.values()].slice(0, 30);
+  $('bloc-seance-modele').hidden = Boolean(x) || !modeles.size;
+  $('seance-modele').replaceChildren(...['Choisir…', ...prevueReglee.modeles.map((m) => m.nom)].map((nom, i) => { const o = creer('option', nom); o.value = i || ''; return o; }));
+  for (const c of ['nom', 'date', 'distance', 'denivele']) signalerErreur('seance-' + c, '');
+  ecrire('err-seance', '');
+  afficherExercicesPrevus();
+  actualiserPrevue();
+  ouvrirFenetre('fen-seance');
+}
+
+/* Saisie -> { seance, erreurs, valide }. « seance » a la forme gardée dans « jours ». */
+function lirePrevue() {
+  const nom = majuscule($('seance-nom').value.trim()), date = $('seance-date').value, type = typePrevue(), repeter = !prevueReglee.x && $('seance-repeter').checked;
+  const erreurs = { nom: erreurNomSeance(nom), exercices: [] };
+  erreurs.date = !dateValide(date) ? 'Cette date est incomplète.' : joursEntre(dateLocale(), date) > SEMAINES_CYCLE * 7 ? `Choisis une date dans les ${SEMAINES_CYCLE} prochaines semaines.` : '';
+  const { x } = prevueReglee, suit = origineReglee(), seance = { id: x && x.id ? x.id : nouvelId(), nom, type, ...(suit ? { suit } : {}) };
+  const elle = (y) => x && date === prevueReglee.date && (x.id ? y.id === x.id : !y.id && memeSeance(x, y));
+  if (!erreurs.nom && !erreurs.date && prevuesDu(date).some((y) => memeSeance(y, seance) && !elle(y))) erreurs.nom = 'Une séance du même nom est déjà prévue ce jour-là.';
+  if (type === 'course') {
+    const distanceKm = lireNombre($('seance-distance').value), deniveleM = lireNombre($('seance-denivele').value);
+    erreurs.distance = distanceKm !== null ? erreurNombre('distanceKm', distanceKm) : deniveleM !== null ? 'Note aussi la distance.' : '';
+    erreurs.denivele = deniveleM === null ? '' : erreurNombre('deniveleM', deniveleM);
+    Object.assign(seance, { distanceKm, deniveleM });
+  } else {
+    seance.exercices = prevueReglee.exercices.map((e, i) => {
+      const { series, erreur } = lireReglageJour(e, i);
+      erreurs.exercices[i] = erreur;
+      return { nom: e.nom, ...(series ? { series } : {}) };
+    });
+  }
+  if (repeter && !erreurs.nom) {
+    erreurs.nom = erreurNomProgramme({ jour: 0, nom });
+    const lue = erreurs.nom || erreurs.distance ? null : lireProgramme(texteChaqueSemaine(seance, 0)).seances[0];
+    if (lue && lue.type !== type) erreurs[type === 'course' ? 'distance' : 'tout'] = type === 'course' ? 'Note la distance de départ.' : 'Ajoute au moins un exercice pour la répéter chaque semaine.';
+  }
+  return { seance, date, repeter, erreurs, valide: !erreurs.nom && !erreurs.date && !erreurs.distance && !erreurs.denivele && !erreurs.tout && !erreurs.exercices.some(Boolean) };
+}
+function controlerPrevue() {
+  const lu = lirePrevue();
+  for (const c of ['nom', 'date', 'distance', 'denivele']) signalerErreur('seance-' + c, lu.erreurs[c] || '');
+  [...$('seance-exercices').children].forEach((li, i) => { li.querySelector('.erreur').textContent = insecable(lu.erreurs.exercices[i] || ''); });
+  ecrire('err-seance', lu.valide ? '' : lu.erreurs.tout || 'Séance non enregistrée : corrige les points en rouge.');
+  return lu;
+}
+/* Lignes de programme d'une nouvelle séance. Les chiffres saisis servent de point de départ à la progression. */
+function texteChaqueSemaine(seance, jour) {
+  const lignes = (seance.exercices || []).map((e) => {
+    const auCorps = lignePrevue(e.nom).chargeKg === 0;
+    if (!e.series) return `${e.nom}${auCorps ? ' : PDC' : ''}`;
+    const [{ reps, chargeKg }] = e.series;
+    return `${e.nom} : ${e.series.length} × ${reps}${chargeKg === null ? '' : chargeKg === 0 ? ' PDC' : ` à ${enSaisie(chargeKg)} kg`}`;
+  });
+  return [ecrireSeance({ jour, nom: seance.nom, distanceKm: seance.distanceKm, deniveleM: seance.deniveleM }), ...lignes].join('\n');
+}
+
+$('form-seance').addEventListener('submit', (evt) => {
+  evt.preventDefault();
+  prevueReglee.tentee = true;
+  const { seance, date, repeter, erreurs, valide } = controlerPrevue();
+  if (!valide) {
+    const champ = ['nom', 'date', 'distance', 'denivele'].find((c) => erreurs[c]), i = erreurs.exercices.findIndex(Boolean);
+    if (champ) $('seance-' + champ).focus(); else if (i >= 0) $('seance-exercices').children[i].querySelector('input').focus();
+    return;
+  }
+  const { x, date: avant } = prevueReglee;
+  if (repeter) {
+    const texte = [planActif() ? planActif().texte : '', texteChaqueSemaine(seance, joursEntre(lundiDe(date), date))].filter(Boolean).join('\n\n');
+    const { erreurs: refus } = lireProgramme(texte);
+    if (refus.length || texte.length > 20000) { ecrire('err-seance', refus[0] || 'Le programme est trop long.'); return; }
+    prevueReglee.touchee = false;
+    $('fen-seance').close();
+    jourSeances = date;
+    changerListe('programme', programmeAvec(texte), `Ajoutée chaque ${JOURS_SEMAINE[joursEntre(lundiDe(date), date)]}`);
+    return;
+  }
+  prevueReglee.touchee = false;
+  $('fen-seance').close();
+  const deplacee = Boolean(x) && date !== avant;
+  const pareille = x && !deplacee && seance.nom === x.nom && !seance.distanceKm && !(seance.exercices || []).some((e) => e.series)
+    && (seance.exercices || []).map((e) => e.nom).join('|') === x.exercices.map((e) => e.nom).join('|');
+  if (pareille && !x.id) return; /* rien de changé : la séance reste celle du programme */
+  if (x && !deplacee && (x.remplace || !x.id)) seance.remplace = x.remplace || cleSeance(x);
+  let { jours } = etat;
+  const rang = x && x.id && !deplacee ? jours[avant].avec.findIndex((s) => s.id === x.id) : -1;
+  if (x) jours = sansPrevue(jours, x, avant);
+  const { sans, avec } = jours[date] || { sans: [], avec: [] }, liste = [...avec];
+  if (rang >= 0) liste.splice(rang, 0, seance); else liste.push(seance);
+  jourSeances = date;
+  changerListe('jours', poserJour(jours, date, { sans, avec: liste }), !x ? 'Séance ajoutée' : deplacee ? `Séance déplacée au ${dateEntiere(date).toLowerCase()}` : 'Séance modifiée pour ce jour');
+});
+$('form-seance').addEventListener('change', ({ target }) => {
+  prevueReglee.touchee = true;
+  if (target === $('seance-modele') && target.value) {
+    const m = prevueReglee.modeles[target.value - 1];
+    $('seance-nom').value = m.nom;
+    for (const c of $('seance-type').querySelectorAll('input')) c.checked = c.value === m.type;
+    prevueReglee.exercices = (m.exercices || []).map((e) => champsExercice({ nom: majuscule(e.nom) }));
+    afficherExercicesPrevus();
+  } else if (![$('seance-nom'), $('seance-date')].includes(target) && target.name !== 'seance-type') return;
+  actualiserPrevue();
+  if (prevueReglee.tentee) controlerPrevue();
+});
+$('form-seance').addEventListener('input', () => { prevueReglee.touchee = true; if (prevueReglee.tentee) controlerPrevue(); });
+$('form-seance').addEventListener('keydown', (evt) => { if (evt.key === 'Enter' && evt.target.tagName === 'INPUT') { evt.preventDefault(); evt.target.blur(); } });
+$('seance-ajouter').addEventListener('click', () => ouvrirBibliotheque({
+  deja: prevueReglee.exercices.map((e) => e.nom),
+  ajouter: (noms) => { prevueReglee.touchee = true; prevueReglee.exercices.push(...noms.map((nom) => champsExercice({ nom }))); afficherExercicesPrevus(); $('seance-exercices').lastElementChild.scrollIntoView({ block: 'center' }); }
+}));
+/* Fermeture sans enregistrer : la saisie reste rattrapable. */
+$('fen-seance').addEventListener('close', () => { if (prevueReglee.touchee) annoncer('Séance non enregistrée', { nom: 'Reprendre', faire: () => ouvrirFenetre('fen-seance') }); });
+$('seance-preparer').addEventListener('click', () => preparerSeance({ date: jourSeances }));
+$('seance-programme').addEventListener('click', () => { const { x } = prevueReglee; prevueReglee.touchee = false; $('fen-seance').close(); ouvrirProgramme(x.remplace || cleSeance(x)); });
+$('jour-retablir').addEventListener('click', () => changerListe('jours', poserJour(etat.jours, jourSeances, { sans: [], avec: etat.jours[jourSeances].avec.filter((s) => !s.remplace) }), 'Programme rétabli'));
+
+/* ---------- Supprimer ---------- */
+let aRetirer = null; /* { x, date } */
+function retirerPrevue(x, date) {
+  aRetirer = { x, date };
+  if (x.ajoutee && x.id) { changerListe('jours', sansPrevue(etat.jours, x, date), 'Séance supprimée'); return; }
+  ecrire('retirer-titre', `Supprimer ${x.nom}`);
+  ecrire('retirer-jour', `Seulement ${dateEntiere(date).toLowerCase()}`);
+  ouvrirFenetre('fen-retirer');
+}
+$('retirer-jour').addEventListener('click', () => {
+  $('fen-retirer').close();
+  changerListe('jours', sansPrevue(etat.jours, aRetirer.x, aRetirer.date), 'Séance supprimée pour ce jour');
+});
+$('retirer-semaines').addEventListener('click', () => {
+  const { x, date } = aRetirer, cle = x.remplace || cleSeance(x), plan = planActif(), lignes = plan.texte.split(/\r?\n/);
+  const { seances } = lireProgramme(plan.texte), s = seances.find((y) => y.jour === x.jour && cleSeance(y) === cle);
+  $('fen-retirer').close();
+  const jours = sansPrevue(etat.jours, x, date);
+  if (s) lignes.splice(s.ligne, Math.min(lignes.length, ...seances.map((y) => y.ligne).filter((l) => l > s.ligne)) - s.ligne);
+  const texte = lignes.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  changerListes({ jours, programme: programmeAvec(seances.length > (s ? 1 : 0) ? texte : '') }, 'Séance supprimée du programme');
+});
+/* ===== FIN MODULE : VUE SEANCE DU JOUR ===== */
 
 /* ===== DEBUT MODULE : IMPORT CSV DES SEANCES ===== */
 const COLONNES_CSV = ['date', 'type', 'seance', 'exercice', 'serie', 'reps', 'charge_kg', 'distance_km', 'denivele_m', 'duree_min', 'met'];

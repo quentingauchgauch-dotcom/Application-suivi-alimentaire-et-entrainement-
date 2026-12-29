@@ -86,7 +86,9 @@ const relever = ([charte, tailles]) => {
     ['Repas par jour', async (p) => { await fermer(p); await p.click('#repas-choisir'); }],
     ['Séances, jour', async (p) => { await fermer(p); await p.click('[data-partie=seances]'); }],
     ['Séances, semaine', (p) => p.click('#seances-vue label:nth-child(2)')],
-    ['Page d\'exercice', async (p) => { await p.click('#seances-vue label:nth-child(1)'); await p.click('#seances-apres'); await p.click('#seances-jours button:nth-child(4)'); await p.click('#seances-contenu .fiches button'); }],
+    ['Séance du jour, refusée', async (p) => { await p.click('#seances-vue label:nth-child(1)'); await p.click('#seances-apres'); await p.click('#seances-jours button:nth-child(4)'); await p.click('#seances-contenu .gerer button:nth-child(1)'); await p.fill('#seance-nom', ''); await p.fill('#seance-exercices .reps', '-2'); await p.click('#form-seance [type=submit]'); }],
+    ['Supprimer une séance', async (p) => { await fermer(p); await p.click('#seances-contenu .gerer button:nth-child(2)'); }],
+    ['Page d\'exercice', async (p) => { await fermer(p); await p.click('#seances-jours button:nth-child(4)'); await p.click('#seances-contenu .fiches button'); }],
     ['Tableau de séance', async (p) => { await fermer(p); await p.click('#seances-jours button:nth-child(1)'); await p.click('#seances-avant'); await p.click('#seances-jours button:nth-child(2)'); await p.click('#nouvelle-muscu'); }],
     ['Course', async (p) => { await fermer(p); await p.click('#nouvelle-course'); await p.click('#form-course .bouton'); }],
     ['Plan', async (p) => { await fermer(p); await p.click('#plan-ouvrir'); }],
@@ -112,7 +114,7 @@ const relever = ([charte, tailles]) => {
   const tous = (cle) => [...new Set(LARGEURS.flatMap((l) => Object.entries(releves[l]).flatMap(([vue, r]) => r[cle].map((x) => `${vue} : ${x}`))))];
 
   /* ---------- 1. Couleurs ---------- */
-  verifier('20 écrans et fenêtres, 4 largeurs : aucune couleur hors charte', [], tous('horsCharte'));
+  verifier('22 écrans et fenêtres, 4 largeurs : aucune couleur hors charte', [], tous('horsCharte'));
   verifier('Textes : contraste d\'au moins 4,5 (3 pour les grands)', [], tous('contrastes'));
   verifier('Textes mesurés à 390 px : plus de 500', true, Object.values(releves[390]).reduce((t, r) => t + r.textes, 0) > 500);
   verifier('Jaune : jamais en texte sur fond clair, toujours avec du bleu', [], tous('jaune'));

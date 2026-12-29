@@ -16,8 +16,9 @@
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` }, `mesures` (facultatif : poids d'une unité corrigés ou pesés par toi, par exemple { `soupe`: 12 }) | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite` (toujours en g ou en ml), `saisie` (facultatif : { `nombre`, `unite` } quand la quantité n'est pas saisie en g ou en ml), copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
-| `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (vide accepté), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
+| `seances[]` | `id`, `date`, `type` (`muscu` ou `course`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
+| `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
 Schéma 2 : ajout de `objectif`, `poidsCibleKg` et `dateCible`. Les données et sauvegardes du schéma 1 sont converties à la lecture ; l'objectif se déduit du signe de l'écart.
@@ -81,7 +82,7 @@ Dimanche : Sortie longue 12 km, 300 m D+
 
 ## Calendrier et page d'exercice
 
-Écran Séances : une semaine à la fois, sept jours en haut, vue « Jour » ou « Semaine ». Rien n'est enregistré en plus : tout se déduit du programme, des séances notées et de la saisie en cours.
+Écran Séances : une semaine à la fois, sept jours en haut, vue « Jour » ou « Semaine ». Tout se déduit du programme, des changements du jour (`jours`), des séances notées et de la saisie en cours.
 
 | Séance prévue | Affichage |
 |---|---|
@@ -98,6 +99,18 @@ Dimanche : Sortie longue 12 km, 300 m D+
 - Elle lit et écrit les cases du tableau ci-dessous : une seule saisie, un seul brouillon. La charge changée se reporte sur les séries suivantes pas encore faites. Les répétitions ne comptent qu'une fois validées.
 - Boutons − et + : 1 répétition ou 5 secondes ; 1 kg sous 40 kg, puis 2,5 kg. Toute valeur peut être tapée.
 - Une seule séance en cours à la fois : les exercices des autres restent consultables, sans saisie.
+
+### Séances d'un jour : ajouter, modifier, déplacer, supprimer
+
+- **Séance prévue** : « Modifier » change le nom, la date, les exercices, leur ordre, les séries, les répétitions, la charge ou la distance, pour cette date seulement. « Supprimer » demande : ce jour, ou toutes les semaines.
+- **Ajouter une séance** : aujourd'hui et jusqu'à 10 semaines plus tard, avec ou sans programme. « Répéter chaque semaine » l'écrit dans le programme, et les chiffres saisis deviennent le point de départ de la progression.
+- **Séance notée** : « Modifier » et « Supprimer », quelle que soit sa date.
+- « Rétablir le programme de ce jour » annule les retraits et les modifications d'une date, sans toucher aux séances ajoutées. Chaque changement s'annule aussi depuis le message affiché.
+- Un champ laissé vide suit l'objectif du plan. Un chiffre tapé devient l'objectif de ce jour, et l'exercice est noté avec `adapte: true`.
+- **Progression d'un exercice adapté** : plus léger que le plan, il ne compte ni comme un échec ni comme une réussite. Aussi lourd ou plus lourd et réussi, il compte normalement.
+- La progression suit le nom : une séance déplacée la garde. Une séance renommée part des objectifs de l'originale, puis a sa propre progression.
+- Une séance ajoutée remplace le repos du jour. Deux séances du même nom sont refusées à la même date.
+- **Nom obligatoire** pour valider une séance, en musculation comme en course. Sans nom, la saisie reste en cours et n'est pas perdue. Une séance dont toutes les séries sont faites affiche « À valider » : elle ne compte dans les dépenses et l'historique qu'une fois validée.
 
 ## Tableau de la séance
 

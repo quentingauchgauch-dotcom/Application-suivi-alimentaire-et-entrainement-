@@ -45,12 +45,12 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   verifier('Jour : chaque exercice avec ses répétitions et sa charge en grand', ['Squat4 × 880kg', 'Tractions9, 8, 7PDC', 'Curl pupitre2 × 10?kg', 'Planche2 × 30 sPDC'], (await p.locator('#seances-contenu .fiches button').allTextContents()).map(court));
   await jour(p, 1);
   /* 10 km/h : MET 9,42 ; (9,42 − 1) × 75 kg × 0,8 h = 505 kcal */
-  verifier('Lundi : la course faite', ['Lundi 28 décembreAujourd\'hui', ['FootingFaite8 km · 48:00 · 6:00 /km · ≈ 505 kcalModifier']], [await texte(p, 'seances-tete'), await cartes(p)]);
+  verifier('Lundi : la course faite', ['Lundi 28 décembreAujourd\'hui', ['FootingFaite8 km · 48:00 · 6:00 /km · ≈ 505 kcalModifierSupprimer']], [await texte(p, 'seances-tete'), await cartes(p)]);
   await jour(p, 3); verifier('Mercredi : rien', 'Rien de prévu.', await texte(p, 'seances-contenu'));
   await jour(p, 7); verifier('Dimanche : repos', ['Repos'], await cartes(p));
-  verifier('Jour à venir : aucune séance libre à ajouter', false, await p.isVisible('#seances-ajout'));
+  verifier('Jour à venir : une séance s\'ajoute, sans pouvoir être notée', [true, false], [await p.isVisible('#seance-preparer'), await p.isVisible('#seances-noter')]);
   await jour(p, 6);
-  verifier('Samedi : distance en grand', ['Sortie longueRien de noté la semaine dernière : même objectif.14km · 300 m D+Faire aujourd\'hui'], await cartes(p));
+  verifier('Samedi : distance en grand', ['Sortie longueRien de noté la semaine dernière : même objectif.14km · 300 m D+Faire aujourd\'huiModifierSupprimer'], await cartes(p));
   await p.click('#seances-tete button');
   verifier('Bouton « Aujourd\'hui » : retour', 'Aujourd\'hui', await texte(p, 'seances-tete'));
   await vue(p, 2);
@@ -139,11 +139,11 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   await a.fill('#muscu-duree', '30'); await a.click('#form-muscu button[type=submit]');
   verifier('Séance de jeudi faite mardi : notée au 29', ['2026-12-29', 'Force B'], [(await etatDe(a)).seances[0].date, (await etatDe(a)).seances[0].nom]);
   await jour(a, 4);
-  verifier('... jeudi renvoie à mardi', ['Force BFaite mardi 29 décembre.VoirLa refaire'], await cartes(a));
+  verifier('... jeudi renvoie à mardi', ['Force BFaite mardi 29 décembre.VoirLa refaireSupprimer'], await cartes(a));
   await bouton(a, 'Voir');
   verifier('« Voir » : retour au jour de la séance', ['Aujourd\'hui', ['Force A', 'Force B']], [await texte(a, 'seances-tete'), await a.locator('#seances-contenu h2').allTextContents()]);
   await a.click('#seances-avant'); await jour(a, 2);
-  verifier('Semaine 1 oubliée', ['Force ANon faiteAvec un amiComptée comme non faite : mêmes objectifs la fois suivante.Faite comme prévuNoter après coup'], await cartes(a));
+  verifier('Semaine 1 oubliée', ['Force ANon faiteAvec un amiComptée comme non faite : mêmes objectifs la fois suivante.Faite comme prévuNoter après coupModifierSupprimer'], await cartes(a));
   await bouton(a, 'Noter après coup');
   verifier('Notée après coup : date et objectif de cette semaine-là (108 ÷ 1,4 = 77,5 kg)', ['2026-12-22', '77,5', '8'], [await a.inputValue('#muscu-date'), await a.inputValue('#muscu-exercices .charge'), await a.getAttribute('#muscu-exercices .reps', 'placeholder')]);
   await a.click('#fen-muscu [data-fermer]'); await jour(a, 1); await bouton(a, 'Noter après coup');
@@ -153,7 +153,7 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   await a.click('#fen-muscu [data-fermer]');
 
   const l = await ouvrir(etat([], null));
-  verifier('Sans programme', ['Cette semaine', 'Aucune séance.', false, true], [await texte(l, 'seances-semaine'), await texte(l, 'seances-contenu'), await l.isVisible('#plan-ouvrir'), await l.isDisabled('#seances-apres')]);
+  verifier('Sans programme : les semaines suivantes restent ouvertes, pour y ajouter des séances', ['Cette semaine', 'Aucune séance.', false, false], [await texte(l, 'seances-semaine'), await texte(l, 'seances-contenu'), await l.isVisible('#plan-ouvrir'), await l.isDisabled('#seances-apres')]);
   await l.click('#nouvelle-muscu'); await l.click('#muscu-ajouter'); await l.fill('#bibliotheque-mot', 'Pompes'); await l.click('#bibliotheque-liste label:has(strong:text-is("Pompes"))'); await l.click('#bibliotheque-valider');
   await l.click('#muscu-exercices .exo-titre');
   verifier('Séance libre : répétitions à noter', ['PDC', 'Répétitions à noter'], await grand(l));
@@ -163,7 +163,7 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   verifier('Renommer ou retirer : réglages de l\'exercice dans le tableau', [true, 'Pompes'], [await l.isVisible('#muscu-exercices .exo-detail'), await l.inputValue('#muscu-exercices .exo-nom')]);
   await l.click('#muscu-exercices .exo-titre'); await l.click('#fen-muscu [data-fermer]');
   await l.waitForSelector('#seances-contenu .repas'); /* l'écran se redessine juste après la fermeture */
-  verifier('Séance libre en cours : proposée aujourd\'hui', ['Musculation1/3 sériesPompes1/3 sériesPDCReprendreTableau'], await cartes(l));
+  verifier('Séance libre en cours : proposée aujourd\'hui', ['Musculation1/3 sériesPompes1/3 sériesPDCReprendreTableauSupprimer la saisie'], await cartes(l));
 
   const neuf = [[8, 77.5], [8, 80], [9, 80], [6, 82.5], [6, 85], [5, 65], [5, 87.5], [4, 90], [3, 92.5]].map(([r, c], i) => muscu('n' + i, new Date(Date.UTC(2026, 9, 27 + 7 * i)).toISOString().slice(0, 10), 'Force A', [['Squat', c, r, r, r, r]]));
   const m = await ouvrir(etat(neuf, { ...PLAN, debut: '2026-10-26', modifieLe: '2026-10-26' })); /* 29 décembre : semaine 10 */
