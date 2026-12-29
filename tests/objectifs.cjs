@@ -104,7 +104,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   verifier('Un seul jour : refusé', 'Choisis au moins 2 jours.', await texte(p, 'err-objectif-jours'));
   for (const n of [3, 4, 6]) await p.click(`#objectif-jours label:nth-child(${n})`);
   await attendreAvis(p); await p.waitForTimeout(300);
-  verifier('Aperçu : réaliste. Aujourd\'hui 1 h 51, puis −5,4 % en 15,7 semaines : 1 h 45', 'RéalisteAujourd\'hui ≈ 1 h 51. Si tu valides tout le plan : ≈ 1 h 45, pour 1 h 50 visé.', await texte(p, 'objectif-avis'));
+  verifier('Aperçu : réaliste. Aujourd\'hui 1 h 51, puis −5,4 % en 15,7 semaines : 1 h 45 ; 8 courses validées en 24 jours sur 14 attendues : −3,1 %, 1 h 48', 'RéalisteAujourd\'hui ≈ 1 h 51. Le jour J ≈ 1 h 48 à ton rythme actuel. Si tu valides tout le plan : ≈ 1 h 45, pour 1 h 50 visé.', await texte(p, 'objectif-avis'));
   verifier('Rien n\'est enregistré avant la validation', undefined, (await etatDe(p)).objectifs);
   await p.click('#objectif-apercu summary');
   verifier('Aperçu du plan : du 28 décembre au 12 avril, 16 semaines', [16, 'Jour J'], [await p.locator('#objectif-apercu tbody tr').count(), court(await p.textContent('#objectif-apercu tbody tr:last-child td:last-child'))]);

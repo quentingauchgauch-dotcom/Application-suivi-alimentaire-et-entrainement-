@@ -110,7 +110,8 @@ const relever = ([charte, tailles]) => {
     ['Bilan', async (p) => { await fermer(p); await p.click('[data-partie=bilan]'); await p.click('#progression-details summary'); }],
     ['Estimation', async (p) => { await p.click('[data-partie=reglages]'); await p.click('#ecran-estimation details summary'); }],
     ['Profil', (p) => p.click('[data-ecran=profil]')],
-    ['Données', async (p) => { await p.click('[data-ecran=donnees]'); await p.click('#ecran-donnees details summary'); }]
+    ['Données', async (p) => { await p.click('[data-ecran=donnees]'); await p.click('#ecran-donnees details summary'); }],
+    ['Effacer le plan', (p) => p.click('#plan-effacer')]
   ];
   const parcourir = async (largeur, prefixe) => {
     const p = await ouvrir({ viewport: { width: largeur, height: 844 } }), releves = {};

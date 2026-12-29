@@ -225,8 +225,8 @@ La sortie longue va de préférence au week-end, la séance intense à 2 jours d
 | Prévision, force | Aujourd'hui + hausses à venir du plan × régularité |
 | Aujourd'hui, course | Meilleure course validée des 12 dernières semaines |
 | Prévision, course | Temps d'aujourd'hui × (1 − gain du plan × régularité) |
-| Régularité | Séances validées ÷ séances prévues, depuis le début du plan, sur 4 semaines au plus. 100 % au maximum |
-| Aucune séance du plan validée ni prévue avant aujourd'hui | Pas de prévision, seulement « Si tu valides tout le plan » |
+| Régularité | Séances validées ÷ séances prévues, sur 4 semaines au plus. 100 % au maximum. Avant le début du plan, les séances attendues sont celles que ce plan demande par semaine, à partir de la première validée |
+| Aucune séance validée ni prévue en 4 semaines | Pas de prévision, seulement « Si tu valides tout le plan » |
 | Objectif manqué au rythme actuel, ou moins de 70 % des sorties validées ; dès 3 séances prévues | Verdict « Ambitieux », avec le compte des séances |
 
 Les charges affichées pour les semaines à venir supposent, elles, que chaque semaine est validée : c'est ce qu'il faudra soulever si le plan est suivi. La régularité comme multiplicateur est un choix de l'application, aucune étude trouvée ne le chiffre.
@@ -234,6 +234,8 @@ Les charges affichées pour les semaines à venir supposent, elles, que chaque s
 Le niveau déclaré d'un objectif de course (`depart`) lance le plan. Après deux semaines terminées avec au moins une sortie validée, seules les sorties validées comptent.
 
 `references.valide` (facultatif) : maximum gardé issu d'une séance validée.
+
+**Effacer le plan** (Réglages → Données). Retire les objectifs et les changements de jour. Le programme garde ses exercices et repart de la semaine 1 : maximum de chaque grand exercice tiré des séances validées, calculé sans les objectifs effacés. Au choix, le programme part aussi : il reste le niveau d'aujourd'hui, tiré directement des séries. Séances validées, pesées, journal et profil ne changent pas. « Annuler » rétablit tout.
 
 
 - **Course** : meilleure performance des 12 dernières semaines sur 3 km ou plus. Temps = temps connu × (distance ÷ distance connue)^1,07. 100 m de montée comptent comme 1 km ([km-effort](https://itra.run/About/DiscoverTrailRunning)). Rien au-delà de 4,5 fois la distance courue.

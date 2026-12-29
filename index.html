@@ -1029,6 +1029,11 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <button type="button" class="bouton second" id="csv-annuler">Annuler</button>
     </div>
     </div>
+    <div class="carte pile" id="bloc-plan-effacer">
+    <h2>Plan</h2>
+    <p>Repartir à neuf en gardant tes séances validées.</p>
+    <button type="button" class="bouton second" id="plan-effacer">Effacer le plan</button>
+    </div>
     <div class="carte">
     <details>
       <summary>Méthode et sources</summary>
@@ -1043,7 +1048,7 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
         <dt>Double progression</dt><dd>Autres exercices. Toutes les séries en haut de la plage : charge en hausse.</dd>
         <dt>Décharge</dt><dd>Semaine 6 : moitié des séries, 60&nbsp;% des distances.</dd>
         <dt>Courses</dt><dd>Au plus 10&nbsp;% au-delà de la plus longue des 30 derniers jours (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110" target="_blank" rel="noopener">Frandsen, 2025</a>).</dd>
-        <dt>Évaluation et prévisions</dt><dd>Séances validées seulement. Prévision : la hausse du plan, multipliée par la part de séances validées sur les 4 dernières semaines, choix de l'application. La charge écrite au programme et le niveau déclaré servent uniquement de départ au plan. Charge maximale : elle suppose que tu gardes en réserve les répétitions demandées.</dd>
+        <dt>Évaluation et prévisions</dt><dd>Séances validées seulement. Prévision : la hausse du plan, multipliée par la part de séances validées sur les 4 dernières semaines, même avant le début du plan. Choix de l'application. La charge écrite au programme et le niveau déclaré servent uniquement de départ au plan. Charge maximale : elle suppose que tu gardes en réserve les répétitions demandées.</dd>
         <dt>Temps de course</dt><dd>Meilleure course des 12 dernières semaines, ramenée à chaque distance (Riegel, exposant 1,07). Marathon : kilomètres par semaine compris (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/" target="_blank" rel="noopener">Vickers, 2016</a>). 100&nbsp;m de montée comptent comme 1&nbsp;km.</dd>
         <dt>Plan de course</dt><dd>Une seule séance intense par semaine, le reste facile (<a href="https://pubmed.ncbi.nlm.nih.gov/23752040/" target="_blank" rel="noopener">Muñoz, 2014</a>). Une semaine légère sur 4. Sorties longues d'après <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/" target="_blank" rel="noopener">Fokkema, 2020</a> et <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11065819/" target="_blank" rel="noopener">Knopp, 2024</a> pour le semi et le marathon, choix de l'application pour les autres distances. Volume réduit de 41 à 60&nbsp;% avant le jour J (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/" target="_blank" rel="noopener">Wang, 2023</a>).</dd>
         <dt>Plan de force</dt><dd>Maximum relevé de 10&nbsp;% au plus en 10 semaines, puis moitié des séries les 2 dernières semaines, charges tenues (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/" target="_blank" rel="noopener">Travis, 2020</a>).</dd>
@@ -1417,6 +1422,16 @@ details summary { min-height: 44px; padding: 12px 0; font-weight: 600; line-heig
       <p class="erreur" id="err-seance" role="alert"></p>
       <button type="submit" class="bouton large">Enregistrer</button>
     </div>
+  </form>
+</dialog>
+<dialog class="feuille" id="fen-effacer" aria-labelledby="effacer-titre">
+  <div class="tete"><div class="tete-ligne"><h2 id="effacer-titre" tabindex="-1" autofocus>Effacer le plan</h2><button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div></div>
+  <form class="corps pile" id="form-effacer" novalidate>
+    <p id="effacer-garde"></p>
+    <label class="case" id="bloc-effacer-objectifs"><input type="checkbox" id="effacer-objectifs"><span id="effacer-objectifs-nom"></span></label>
+    <label class="case" id="bloc-effacer-programme"><input type="checkbox" id="effacer-programme"><span>Effacer aussi le programme et ses exercices</span></label>
+    <p id="effacer-suite" aria-live="polite"></p>
+    <button type="submit" class="bouton large">Effacer le plan</button>
   </form>
 </dialog>
 <dialog class="feuille" id="fen-retirer" aria-labelledby="retirer-titre">
@@ -4191,19 +4206,22 @@ function maxNote(nom, avant = ajouterJours(dateLocale(), 1)) {
 }
 /* Niveau évalué : séances validées seulement. null tant qu'il n'y en a pas, même si le programme donne une charge. */
 const maxActuel = (nom, f = suiviForce(nom)) => (f && f.suivi.prouve ? f.suivi.max : maxNote(nom));
-/* Séances validées et prévues depuis le début du plan, sur 4 semaines au plus. « part » : null si le plan n'a pas encore commencé. */
-function regularite(depuis, estPrevue, compte) {
+/* Séances validées et prévues sur 4 semaines au plus. Avant le début du plan, « parSemaine » donne le nombre de séances attendues,
+   à partir de la première validée : un plan neuf ou remis à zéro a donc une prévision dès le départ.
+   « part » : null sans rien de prévu ni de validé. « plan » : le même compte, pour ce plan seul. */
+function regularite(depuis, estPrevue, compte, parSemaine) {
   const aujourdhui = dateLocale(), limite = ajouterJours(aujourdhui, 1 - FENETRE_REGULARITE), debut = depuis > limite ? depuis : limite, plan = planActif();
   let prevues = 0;
   for (let d = debut; d < aujourdhui; d = ajouterJours(d, 1)) prevues += prevuesDu(d, plan).filter(estPrevue).length;
-  const validees = etat.seances.filter((s) => s.date >= debut && s.date <= aujourdhui && compte(s)).length;
-  return { validees, prevues: Math.max(prevues, validees), part: prevues + validees ? Math.min(1, validees / Math.max(1, prevues)) : null };
+  const recentes = etat.seances.filter((s) => s.date >= limite && s.date <= aujourdhui && compte(s)).map((s) => s.date).sort(), validees = recentes.filter((d) => d >= debut).length, avant = recentes.length - validees;
+  const attendues = avant ? Math.max(1, Math.round((parSemaine * Math.max(7, joursEntre(recentes[0], debut < aujourdhui ? debut : aujourdhui))) / 7)) : 0, total = prevues + attendues;
+  return { validees: recentes.length, prevues: Math.max(total, recentes.length), part: total + recentes.length ? Math.min(1, recentes.length / Math.max(1, total)) : null, plan: { validees, prevues } };
 }
 function regulariteForce({ plan, s, x }) {
   const base = baseSuivi(plan, cleSuivi(s.nom, x.nom)), avec = (v) => v.type === 'muscu' && v.exercices.some((e) => memeExercice(e.nom, x.nom));
-  return regularite(base > plan.debut ? base : plan.debut, avec, avec);
+  return regularite(base > plan.debut ? base : plan.debut, avec, avec, seancesProgramme(plan).filter(avec).length);
 }
-const regulariteSortie = (o) => regularite(o.debut, (x) => x.objectif === o.id, (s) => compteVers(o.type, s));
+const regulariteSortie = (o) => regularite(o.debut, (x) => x.objectif === o.id, (s) => compteVers(o.type, s), o.jours.length);
 /* Maximum prévu à une date, au rythme des séances validées. null sans séance validée dans le plan. */
 function maxPrevu(nom, date, f = suiviForce(nom), part = f && f.suivi.prouve ? regulariteForce(f).part : null) {
   return part === null ? null : maxCycle(f.plan, f.suivi, lundiDe(date), part);
@@ -4427,7 +4445,7 @@ function evaluerObjectif(o, plan = null) {
   const longue = Math.max(recente, declaree, ...suite.filter((w) => w.lundi >= courante).map((w) => w.longue)), part = longue / pic;
   let possible = part >= 0.93 ? 'realiste' : part >= 0.7 ? 'ambitieux' : 'court';
   if (possible !== 'realiste') raisons.push(`Ta plus longue sortie atteindrait ${nombre(longue, 1)} km, contre ${nombre(pic)} km conseillés.`);
-  const rythme = regulariteSortie(o), irregulier = rythme.part !== null && rythme.part < PART_REGULIERE;
+  const rythme = regulariteSortie(o), irregulier = rythme.plan.validees < PART_REGULIERE * rythme.plan.prevues;
   if (o.type === 'rando') { const t = dureeRando(o.distanceKm, o.deniveleM); return { verdict: jugerRythme(possible, rythme, irregulier, raisons), possible, raisons, actuel: null, prevu: t, siPlan: t, longue: recente, pic }; }
   const actuel = tempsPrevu(o), gain = gainCourse(semaines);
   const siPlan = actuel === null ? null : actuel * (1 - gain), prevu = actuel === null || rythme.part === null ? null : actuel * (1 - gain * rythme.part);
@@ -4436,8 +4454,8 @@ function evaluerObjectif(o, plan = null) {
   return { verdict: jugerRythme(possible, rythme, irregulier || (Boolean(o.tempsMin) && prevu !== null && o.tempsMin < prevu * 0.99 && o.tempsMin >= siPlan * 0.99), raisons), possible, raisons, actuel, prevu, siPlan, longue: recente, pic };
 }
 /* Trop de séances manquées pour tenir la date, alors que le plan entier suffirait */
-function jugerRythme(possible, { validees, prevues }, manque, raisons) {
-  if (!manque || prevues < REGULARITE_MIN || validees >= prevues) return possible;
+function jugerRythme(possible, { plan: { validees, prevues } = {} }, manque, raisons) {
+  if (!manque || !prevues || prevues < REGULARITE_MIN || validees >= prevues) return possible;
   raisons.push(`${compter(validees, 'séance validée', 'séances validées')} sur ${prevues} prévues : à ce rythme, l'objectif t'échappe.`);
   return pire(possible, 'ambitieux');
 }
@@ -4481,7 +4499,7 @@ function creer(balise, texte, ...enfants) {
   return el;
 }
 let minuterieAnnonce;
-/* « action » facultative : { nom, faire }. Le message se place dans la fenêtre ouverte, sinon elle le cacherait. */
+/* « action » facultative : { nom, faire, duree }. Le message se place dans la fenêtre ouverte, sinon elle le cacherait. */
 function annoncer(texte, action = null) {
   const boite = $('annonce');
   ([...document.querySelectorAll('dialog[open]')].at(-1) || document.body).append(boite);
@@ -4494,7 +4512,7 @@ function annoncer(texte, action = null) {
   }
   boite.classList.add('visible');
   clearTimeout(minuterieAnnonce);
-  minuterieAnnonce = setTimeout(() => boite.classList.remove('visible'), action ? 6000 : 2600);
+  minuterieAnnonce = setTimeout(() => boite.classList.remove('visible'), action ? action.duree || 6000 : 2600);
 }
 /* Ajoute une phrase au message affiché, sans perdre son bouton */
 /* Titre d'un bloc : nom, valeur, puis bouton facultatif */
@@ -4884,7 +4902,7 @@ function creerListe(lignes) {
 }
 
 /* Remplace une partie de l'état (« journal », « seances », « programme », « objectifs », « pesees »…), enregistre, et propose d'annuler. */
-function changerListes(nouveau, message) {
+function changerListes(nouveau, message, duree) {
   const avant = Object.fromEntries(Object.keys(nouveau).map((c) => [c, etat[c]]));
   const rafraichir = () => {
     afficherDonnees();
@@ -4899,7 +4917,7 @@ function changerListes(nouveau, message) {
   Object.assign(etat, nouveau);
   if (!enregistrerEtat()) { Object.assign(etat, avant); annoncer("Non enregistré : le stockage est plein ou bloqué"); rafraichir(); return false; }
   rafraichir();
-  annoncer(message, { nom: 'Annuler', faire: () => { Object.assign(etat, avant); enregistrerEtat(); rafraichir(); } });
+  annoncer(message, { nom: 'Annuler', duree, faire: () => { Object.assign(etat, avant); enregistrerEtat(); rafraichir(); } });
   return true;
 }
 const changerListe = (liste, nouveau, message) => changerListes({ [liste]: nouveau }, message);
@@ -6897,20 +6915,58 @@ function reglerPlan(changements, message) {
 }
 $('plan-allegee').addEventListener('change', () => reglerPlan({ allegee: $('plan-allegee').value === '1' }, 'Semaine 6 modifiée'));
 $('plan-marge').addEventListener('change', () => reglerPlan({ margeCoursePct: Number($('plan-marge').value) }, 'Marge des courses modifiée'));
-/* Retour en semaine 1 : le maximum atteint par chaque grand exercice est gardé comme départ. */
-$('plan-recommencer').addEventListener('click', () => {
+/* Programme remis en semaine 1 : le maximum validé de chaque grand exercice est gardé comme départ.
+   « partout » : à défaut de séance validée dans ce plan, toutes celles des 12 dernières semaines comptent. */
+function programmeRecommence(partout) {
   const plan = planActif(), references = { ...plan.references }, bases = { ...plan.bases };
   for (const s of lireProgramme(plan.texte).seances) {
     for (const x of s.exercices) {
       const r = reglageExercice(x);
       const suivi = r.cycle ? suivreCycle(plan, s, x) : null, cle = cleSuivi(s.nom, x.nom);
-      if (!suivi || !suivi.prouve) continue; /* rien de validé : le programme reste le point de départ */
-      references[cle] = { depart: departCycle(x, r), max: arrondir(suivi.max + (suivi.clos && suivi.valide ? r.gain : 0)), valide: true };
+      const max = !suivi ? null : suivi.prouve ? suivi.max + (suivi.clos && suivi.valide ? r.gain : 0) : partout ? maxNote(x.nom) : null;
+      if (max === null) continue; /* rien de validé : le programme reste le point de départ */
+      references[cle] = { depart: departCycle(x, r), max: arrondir(max), valide: true };
       bases[cle] = baseDuJour(s.nom, 'muscu');
     }
   }
+  return { ...plan, debut: lundiDe(dateLocale()), references, bases };
+}
+$('plan-recommencer').addEventListener('click', () => {
   planLundi = lundiDe(dateLocale());
-  reglerPlan({ debut: planLundi, references, bases }, 'Le cycle repart de la semaine 1');
+  reglerPlan(programmeRecommence(false), 'Le cycle repart de la semaine 1');
+});
+
+/* ---------- Effacer le plan : les séances validées restent, les prévisions repartent d'elles ---------- */
+const planVide = () => !etat.programme && !etat.objectifs.length && !Object.keys(etat.jours).length;
+function actualiserEffacement() {
+  const garde = etat.programme && !$('effacer-programme').checked;
+  ecrire('effacer-suite', garde ? 'Tes exercices restent. Le plan repart de la semaine 1, avec les charges tirées de tes séances validées.' : 'Sans programme, l\'accueil montre ton niveau actuel, sans prévision de force.');
+}
+$('plan-effacer').addEventListener('click', () => {
+  const n = etat.objectifs.length;
+  ecrire('effacer-garde', `Rien d'autre n'est touché : ${compter(etat.seances.length, 'séance validée', 'séances validées')}, pesées, journal et profil.`);
+  ecrire('effacer-objectifs-nom', `Effacer ${n > 1 ? `les ${n} objectifs` : "l'objectif"}`);
+  $('bloc-effacer-programme').hidden = !etat.programme;
+  $('bloc-effacer-objectifs').hidden = !n;
+  $('effacer-programme').checked = false;
+  $('effacer-objectifs').checked = true;
+  actualiserEffacement();
+  ouvrirFenetre('fen-effacer');
+});
+$('effacer-programme').addEventListener('change', actualiserEffacement);
+$('form-effacer').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const aujourdhui = dateLocale(), lundi = lundiDe(aujourdhui);
+  /* Les changements d'un jour partent aussi, sauf ceux de cette semaine déjà suivis d'une séance validée. */
+  const jours = Object.fromEntries(Object.entries(etat.jours).filter(([d]) => d >= lundi && d <= aujourdhui && seancesDu(d).length));
+  const avant = etat.objectifs, objectifs = $('effacer-objectifs').checked ? [] : avant;
+  let programme = null;
+  /* Départ calculé comme si les objectifs effacés n'avaient jamais existé : leurs charges plus dures ne pèsent plus. */
+  etat.objectifs = objectifs;
+  try { if (etat.programme && !$('effacer-programme').checked) programme = programmeRecommence(true); } finally { etat.objectifs = avant; }
+  $('fen-effacer').close();
+  montrerEcran('accueil');
+  changerListes({ programme, jours, objectifs }, 'Plan effacé, prévisions recalculées', 20000);
 });
 
 /* ---------- Réglage d'un exercice : depuis le plan (« s » et « x » enregistrés) ou depuis l'éditeur du programme ---------- */
@@ -7717,7 +7773,7 @@ function afficherAccueil() {
   const cellule = (km, min, precis) => enDeux(`≈ ${tempsEstime(min)}`, km === 42.195 && base.km < KM_AFFUTAGE_LONG && precis ? `${chrono(Math.round(min - 6.5) * 60).slice(0, -3)} à ${chrono(Math.round(min + 10) * 60).slice(0, -3)}` : `${chrono(Math.round(min * 60 / km / 5) * 5)} /km`);
   $('accueil-courses').replaceChildren(creerTete('Courses', 'temps estimés'), ...(temps.length
     ? [creerTableau(['Distance', "Aujourd'hui", ...(gain ? [`Le ${jourMois(course.date).replace(/ \d{4}$/, '')}`] : [])], temps.map((x) => [x.nom, cellule(x.km, x.temps, true), ...(gain ? [cellule(x.km, x.temps * gain, false)] : [])]), 'predictions'),
-      discret(`D'après ${texteCourse({ km: base.seance.course.distanceKm, dplus: base.seance.course.deniveleM })} en ${chrono(base.dureeMin * 60)} le ${jourMois(base.seance.date)}${gain ? `, et ${compter(rythme.validees, 'séance validée', 'séances validées')} sur ${rythme.prevues}` : ''}`)]
+      discret(`D'après ${texteCourse({ km: base.seance.course.distanceKm, dplus: base.seance.course.deniveleM })} en ${chrono(base.dureeMin * 60)} le ${jourMois(base.seance.date)}${gain ? `, régularité : ${compter(rythme.validees, 'séance', 'séances')} sur ${rythme.prevues}` : ''}`)]
     : [creer('p', `Note une course de ${KM_BASE_MIN} km ou plus.`)]));
   for (const id of ['accueil-force', 'accueil-courses']) { const v = $(id).querySelector('.tete-bloc > span'); if (v) v.className = 'leger'; }
 
@@ -8300,6 +8356,7 @@ function afficherDonnees() {
     ['Dernière sauvegarde', etat.reglages.dernierExport ? dateLisible(etat.reglages.dernierExport) : 'jamais']
   ];
   $('inventaire').replaceChildren(...lignes.map(([t, v]) => creer('div', '', creer('dt', t), creer('dd', v))));
+  $('bloc-plan-effacer').hidden = planVide();
 }
 
 /* Sur téléphone : feuille de partage. Ailleurs : téléchargement. Renvoie false si l'utilisateur annule. */

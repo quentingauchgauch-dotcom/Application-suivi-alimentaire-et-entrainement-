@@ -123,6 +123,43 @@ const SEMI = (d) => ({ id: 'semi', type: 'course', nom: 'Semi', debut: jour(0), 
   verifier('... sans séance validée, rien n\'est gardé', 0, await rien.evaluate(() => Object.keys(etat.programme.references || {}).length));
   verifier('Sauvegarde relue avec ces réglages', true, await sansLien.evaluate(() => { try { return normaliser(verifierEtat(JSON.parse(JSON.stringify(etat)))).seances.length === 3; } catch (e) { return e.message; } }));
 
+  /* ---------- 9. Effacer le plan, garder les séances validées ---------- */
+  const seances = [force('a', -21, 1), force('b', -14, 2), force('c', -7, 3), muscu('d', -5, 'Force B', [['Développé couché', 70, 8, 8, 8, 8]]), course('r', -9, '10 km', 10, 50)];
+  const changes = { ...renommee, [jour(9)]: { sans: [], avec: [{ id: 'z', nom: 'Extra', type: 'muscu', exercices: [{ nom: 'Squat' }] }] } };
+  const plein = () => ouvrir(etat(seances, plan(-22, { bases: { 'force a|rowing barre': jour(-22) } }), { jours: changes, objectifs: [SQUAT(), SEMI({ debut })] }));
+  const effacer = async (p, ...cases) => { await p.click('[data-partie=reglages]'); await p.click('[data-ecran=donnees]'); await p.click('#plan-effacer'); for (const c of cases) await p.click(`#bloc-effacer-${c}`); };
+  const etatDe = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('suivi.etat')));
+  const [garde, tousEffaces] = await Promise.all([plein(), plein()]);
+  await effacer(garde);
+  verifier('Fenêtre : ce qui reste est écrit', ['Rien d\'autre n\'est touché : 5 séances validées, pesées, journal et profil.', 'Effacer les 2 objectifs', true, false], [await texte(garde, 'effacer-garde'), await texte(garde, 'effacer-objectifs-nom'), await garde.isChecked('#effacer-objectifs'), await garde.isChecked('#effacer-programme')]);
+  if (captures) await garde.screenshot({ path: captures + '/v3-effacer.png' });
+  verifier('Rien n\'est effacé avant l\'appui', 2, (await etatDe(garde)).objectifs.length);
+  await garde.click('#form-effacer button[type=submit]');
+  const net = await etatDe(garde);
+  verifier('Effacé : objectifs et changements de jour partis, 5 séances et exercices gardés', [[], {}, seances, TEXTE], [net.objectifs, net.jours, net.seances, net.programme.texte]);
+  verifier('Le plan repart de la semaine 1', ['2026-12-28', 1], [net.programme.debut, await garde.evaluate(() => semaineDuPlan(planActif(), dateLocale()).numero)]);
+  verifier('Accueil rouvert, prévisions recalculées : squat 3 sur 3, 101 + 5 ; développé couché 70 × 8 = 88,7, 1 sur 1, + 2,5', [true, ['Squat', '≈ 101 kg', '≈ 106 kg'], ['Développé couché barre', '≈ 89 kg', '≈ 91 kg']], [await garde.isVisible('#ecran-accueil'), await ligne(garde, 'Squat'), await ligne(garde, 'Développé couché barre')]);
+  verifier('Charges tirées des séances validées : 101,3 ÷ 1,4 → 72,5 kg ; 88,7 ÷ 1,4 = 63,3 → 62,5 kg au lieu de 55', ['prevu 4 × 72.5 × 8', 'prevu 4 × 62.5 × 8'], [await vise(garde, 'Squat', CETTE), await vise(garde, 'Développé couché', CETTE, 1)]);
+  if (!captures) { /* le message est masqué sur les images */
+    await garde.click('#annonce button');
+    verifier('Annuler : tout revient', [2, 2, '2026-12-07'], await etatDe(garde).then((e) => [e.objectifs.length, Object.keys(e.jours).length, e.programme.debut]));
+  }
+
+  await effacer(tousEffaces, 'programme');
+  verifier('Programme coché : l\'effet est annoncé', 'Sans programme, l\'accueil montre ton niveau actuel, sans prévision de force.', await texte(tousEffaces, 'effacer-suite'));
+  await tousEffaces.click('#form-effacer button[type=submit]'); await tousEffaces.reload();
+  const vide = await etatDe(tousEffaces);
+  verifier('Tout effacé, après rechargement : seules les séances validées restent', [null, [], {}, seances, 1, 1], [vide.programme, vide.objectifs, vide.jours, vide.seances, vide.profils.length, vide.pesees.length]);
+  verifier('Niveau tiré des séries : 75 kg × 9 = 97,5 kg, sans prévision', ['Squat', '≈ 98 kg'], await ligne(tousEffaces, 'Squat'));
+  verifier('Course : le niveau d\'aujourd\'hui reste', true, (await texte(tousEffaces, 'accueil-courses')).includes('≈ 50:00'));
+  await tousEffaces.click('[data-partie=reglages]'); await tousEffaces.click('[data-ecran=donnees]');
+  verifier('Plus de plan : le bouton disparaît', false, await tousEffaces.isVisible('#plan-effacer'));
+  const seulObjectif = await ouvrir(etat([], null, { objectifs: [SEMI()] })); await effacer(seulObjectif, 'objectifs');
+  await seulObjectif.click('#form-effacer button[type=submit]');
+  verifier('Objectif décoché : gardé', 1, (await etatDe(seulObjectif)).objectifs.length);
+  await effacer(liee); await liee.click('#form-effacer button[type=submit]');
+  verifier('Sans objectif ni changement cette semaine : effacé sans erreur', [{}, 3], await etatDe(liee).then((e) => [e.jours, e.seances.length]));
+
   verifier('Aucune erreur JavaScript', [], pages.flatMap((x) => x.erreurs));
   await navigateur.close();
   terminer();

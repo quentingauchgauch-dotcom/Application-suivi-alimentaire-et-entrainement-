@@ -40,7 +40,7 @@ const etat = (seances = [], programme = null, autres = {}) => ({ application: 's
   verifier('Un seul bouton rouge : commencer', ['Commencer Force A'], await p.locator('#ecran-accueil .bouton:not(.second):visible').allTextContents());
   const force = await tableau(p, 'accueil-force');
   verifier('Force aujourd\'hui : 80 × (1 + 8 ÷ 30) = 101 kg ; 100 × (1 + 5 ÷ 30) = 117 ; développé couché au programme mais jamais validé', [['Développé couché barre', 'À noter'], ['Squat', '≈ 101 kg'], ['Soulevé de terre', '≈ 117 kg']], force.map((l) => l.slice(0, 2)));
-  verifier('Aucune séance validée dans ce plan : pas de prévision', ['Exercice', "Aujourd'hui"], await p.locator('#accueil-force th').allTextContents().then((l) => l.map(court)));
+  verifier('Squat validé une fois en une semaine, avant ce plan : 101,3 + 5 = 106 kg ; soulevé de terre hors programme : pas de prévision', ['Le 7 mars', '≈ 106 kg', '–'], [court(await p.locator('#accueil-force th').last().textContent()), force[1][2], force[2][2]]);
   const debute = await ouvrir(etat([muscu('a', jour(0), 'Force A', [['Squat', 72.5, 8, 8, 8, 8]])], PLAN));
   verifier('Première séance du plan validée, 72,5 × (1 + 12 ÷ 30) = 101 kg : prévision de fin de cycle, 101 + 5 = 106 kg le 7 mars', [['Exercice', "Aujourd'hui", 'Le 7 mars'], ['Développé couché barre', 'À noter', '–'], ['Squat', '≈ 101 kg', '≈ 106 kg'], ['Soulevé de terre', 'À noter', '–']], [(await debute.locator('#accueil-force th').allTextContents()).map(court), ...(await tableau(debute, 'accueil-force'))]);
   verifier('Courses, d\'après 10 km en 50 min', [['5 km', '≈ 23:504:45 /km'], ['10 km', '≈ 50:005:00 /km'], ['Semi', '≈ 1 h 515:15 /km']], (await tableau(p, 'accueil-courses')).slice(0, 3));
