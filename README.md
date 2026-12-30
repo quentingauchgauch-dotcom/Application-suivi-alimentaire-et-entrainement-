@@ -3,7 +3,7 @@ Application qui permet de suivre l'apport calorique quotidiennement et le suivi 
 
 - `index.html` : l'application complète (un seul fichier, sans serveur ni dépendance).
 - `MODELE.md` : modèle de données, liste des écrans, sources nutritionnelles, format CSV.
-- `tests/` : tests automatiques (`node tests/lot1.cjs`, `lot2.cjs`, `lot3.cjs`, `lot4.cjs`, `plan.cjs`, `idees.cjs`, `cycle.cjs`, `calendrier.cjs`, `previsions.cjs`, `charte.cjs`, `unites.cjs`, `miennes.cjs`, `jours.cjs`, `objectifs.cjs`, `accueil.cjs`, `validees.cjs` et `trail.cjs`, avec Playwright et Chromium).
+- `tests/` : tests automatiques (`node tests/lot1.cjs`, `lot2.cjs`, `lot3.cjs`, `lot4.cjs`, `plan.cjs`, `idees.cjs`, `cycle.cjs`, `calendrier.cjs`, `previsions.cjs`, `charte.cjs`, `unites.cjs`, `miennes.cjs`, `jours.cjs`, `objectifs.cjs`, `accueil.cjs`, `validees.cjs`, `trail.cjs` et `allures.cjs`, avec Playwright et Chromium).
 - `outils/` : scripts qui ont produit la table Ciqual, la table des mesures ménagères, le lecteur de codes-barres et les polices intégrés à la page.
 - `licences/` : licences des polices.
 

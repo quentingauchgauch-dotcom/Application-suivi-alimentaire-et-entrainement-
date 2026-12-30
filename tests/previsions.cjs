@@ -118,7 +118,7 @@ const saisie = (date, nom, ...exercices) => ({ date, nom, duree: '', intensite: 
   verifier('Aucune course notée : distances proposées et prévisions', [['5 km', '5,3 km', '5,6 km'], ['5 km', '5 km'], ['8 km', '8,4 km']], [await suite(vierge, 'EF', 3), await suite(vierge, 'Fractionné', 2), await suite(vierge, 'Sortie longue', 2)]);
   verifier('D\'autres courses notées : distance du milieu, la plus longue pour la sortie longue', ['10 km', '14 km'], [await vise(coureur, 'EF'), await vise(coureur, 'Sortie longue')]);
   await jour(vierge, 6);
-  verifier('... affichées comme des propositions', ['Sortie longue8kmDistance proposée : ta première sortie la remplace.Faire aujourd\'huiModifierSupprimer'], await carte(vierge));
+  verifier('... affichées comme des propositions', ['Sortie longue8kmEndurancefacileTu parles sans effort.Au ressenti : aucun effort connu pour calculer tes allures.Distance proposée : ta première sortie la remplace.Faire aujourd\'huiModifierSupprimer'], await carte(vierge));
   await bouton(vierge, 'Faire aujourd\'hui');
   verifier('... la saisie reste vide', ['', 'Proposition : 8 km'], [await vierge.inputValue('#course-distance'), await texte(vierge, 'course-objectif')]);
   await vierge.fill('#course-distance', '12'); await vierge.fill('#course-m', '75'); await vierge.click('#form-course button[type=submit]');

@@ -36,7 +36,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   verifier('... semi = 50 × (21,0975 ÷ 10)^1,07', 111.1469, await f(() => predireTemps({ dureeMin: 50, km: 10 }, 21.0975, 0)));
   verifier('... marathon, 40 km par semaine : modèle de Vickers et Vertosick', 249.0635, await f(() => predireTemps({ dureeMin: 50, km: 10 }, 42.195, 40)));
   verifier('... marathon sans volume : plus lent', 263.9913, await f(() => predireTemps({ dureeMin: 50, km: 10 }, 42.195, 0)));
-  verifier('Distance tenue une heure : 10 × (60 ÷ 50)^(1 ÷ 1,07)', 11.8577, await f(() => kmEnUneHeure({ dureeMin: 50, km: 10 })));
+  verifier('Allure tenue une heure : 60 ÷ (10 × (60 ÷ 50)^(1 ÷ 1,07))', 5.06, await f(() => allureTenue({ dureeMin: 50, km: 10 }, 60)));
   verifier('Gain d\'un plan suivi 10 semaines : 4,3 %', 0.043, await f(() => gainCourse(10)), 1e-9);
   verifier('Randonnée 20 km, 1 200 m : 6,4 h de pente + 5 h ÷ 2 = 8 h 54', 534, await f(() => dureeRando(20, 1200)));
   verifier('Randonnée 12 km, 900 m, 3 h : (3,5 + 6,67 + 9) ÷ 3,5 = 5,48 MET', 5.4762, await f(() => metSeance({ type: 'rando', met: null, dureeMin: 180, course: { distanceKm: 12, deniveleM: 900 } })));
@@ -67,7 +67,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
         if (w.genre !== 'affutage') fort = Math.max(fort, w.km); else if (semaines.length > 8 && w === semaines.at(-1) && w.km > 0.75 * fort && fort > 15) r.affutage++;
         if (new Set(w.seances.map((x) => x.nom)).size < w.seances.length || new Set(w.seances.map((x) => x.date)).size < w.seances.length) r.noms++;
         for (const x of w.seances) {
-          if (!x.note || /undefined|NaN|null/.test(x.note)) r.note++;
+          if (!(x.note || x.blocs) || /undefined|NaN|null/.test(x.note + JSON.stringify(x.blocs || ''))) r.note++;
           if (x.jourJ) continue;
           if (!jours.includes(x.jour) || x.date < debut) r.jour++;
           if (x.date >= ajouterJours(o.date, -1)) r.veille++;
@@ -97,7 +97,7 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   verifier('Date du jour : refusée', 'Choisis une date à venir.', await texte(p, 'err-objectif-date'));
   await p.selectOption('#objectif-distance', ''); await p.fill('#objectif-km', '-5'); await p.click('#objectif-valider');
   verifier('Distance négative : refusée', true, (await texte(p, 'err-objectif-km')).length > 10);
-  await p.selectOption('#objectif-distance', '21.0975'); await p.fill('#objectif-date', '2027-04-18'); await p.fill('#objectif-m', '30'); await p.click('#objectif-valider');
+  await p.selectOption('#objectif-distance', '21.0975'); await p.fill('#objectif-date', '2027-04-18'); await p.click('#objectif-but label:nth-child(2)'); await p.fill('#objectif-m', '30'); await p.click('#objectif-valider');
   verifier('Semi en 30 min : refusé, 42,2 km/h', 'Cela ferait 42,2 km/h. Vérifie la distance et la durée.', await texte(p, 'err-objectif-temps'));
   await p.fill('#objectif-h', '1'); await p.fill('#objectif-m', '50');
   await p.click('#objectif-jours label:nth-child(6)'); await p.click('#objectif-valider');
@@ -144,8 +144,8 @@ const SEMI = { id: 'semi', type: 'course', nom: 'Semi du printemps', debut: jour
   await p.click('#jour-retablir');
   verifier('Rétablir : la distance du plan revient', [longue, {}], [Number(court(await p.textContent('#seances-contenu .distance')).replace(',', '.').match(/[\d.]+/)[0]), (await etatDe(p)).jours]);
   await gerer('Modifier'); await p.fill('#seance-date', '2027-01-03'); await p.click('#form-seance button[type=submit]');
-  const deplacee = await p.evaluate(() => [prevuesDu('2027-01-02').length, prevuesDu('2027-01-03').map((x) => [x.nom, x.fixe.km, x.note.slice(0, 6)])]);
-  verifier('Déplacée au dimanche, avec sa distance et sa consigne', [0, [['Sortie longue', longue, 'Facile']]], deplacee);
+  const deplacee = await p.evaluate(() => [prevuesDu('2027-01-02').length, prevuesDu('2027-01-03').map((x) => [x.nom, x.fixe.km, x.blocs.map((b) => b.zone).join()])]);
+  verifier('Déplacée au dimanche, avec sa distance et sa consigne', [0, [['Sortie longue', longue, 'facile']]], deplacee);
   await gerer('Supprimer');
   verifier('Supprimée : plus rien samedi ni dimanche', [0, 0], await p.evaluate(() => [prevuesDu('2027-01-02').length, prevuesDu('2027-01-03').filter((x) => x.type !== 'repos').length]));
 

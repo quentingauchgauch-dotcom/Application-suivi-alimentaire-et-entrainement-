@@ -79,7 +79,7 @@ const relever = ([charte, tailles]) => {
   const VUES = [
     ['Accueil', (p) => p.click('[data-partie=accueil]')],
     ['Objectif refusé', async (p) => { await p.click('#accueil-objectifs .bouton.large'); await p.selectOption('#objectif-distance', ''); await p.fill('#objectif-km', '-1'); await p.click('#objectif-valider'); }],
-    ['Objectif de course, trop court', async (p) => { await p.selectOption('#objectif-distance', '21.0975'); await p.fill('#objectif-h', '1'); await p.fill('#objectif-m', '20'); await p.fill('#objectif-date', '2027-02-14'); await p.waitForTimeout(320); await p.click('#objectif-apercu summary'); }],
+    ['Objectif de course, trop court', async (p) => { await p.selectOption('#objectif-distance', '21.0975'); await p.click('#objectif-but label:nth-child(2)'); await p.fill('#objectif-h', '1'); await p.fill('#objectif-m', '20'); await p.fill('#objectif-date', '2027-02-14'); await p.waitForTimeout(320); await p.click('#objectif-apercu summary'); }],
     ['Objectif de trail', async (p) => { await p.click('#objectif-type label:has([value=trail])'); await p.fill('#objectif-km', '25'); await p.fill('#objectif-denivele', '1500'); await p.waitForTimeout(320); }],
     ['Objectif de randonnée', async (p) => { await p.click('#objectif-type label:has([value=rando])'); await p.fill('#objectif-km', '20'); await p.fill('#objectif-denivele', '900'); await p.waitForTimeout(320); }],
     ['Objectif de musculation', async (p) => { await p.click('#objectif-type label:has([value=muscu])'); await p.selectOption('#objectif-exercice', 'Squat'); await p.fill('#objectif-charge', '110'); await p.waitForTimeout(320); }],

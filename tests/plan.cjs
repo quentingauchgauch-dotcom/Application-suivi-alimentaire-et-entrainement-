@@ -163,7 +163,7 @@ const [S1, S4, S5, S6, S7] = ['2026-11-30', '2026-12-21', '2026-12-28', '2027-01
   verifier('Plus longue course récente 8 km : 21 km ramenés à 8,8', [8.8, null, 'plafond'], await vise(pic, 'Grand tour', null, S4));
   verifier('Programme enregistré avant cette version : le cycle de 10 semaines démarre cette semaine', ['Semaine 1/10', [80, '6-6-6', '']], [await texte(vieux, 'seances-semaine'), await vise(vieux, 'Force A', 'Squat', S4)]);
   await vide.click('#plan-ouvrir');
-  verifier('Course sans distance ni historique : distance proposée, signalée comme telle', true, (await texte(vide, 'plan-seances')).includes('5 kmDistance proposée : ta première sortie la remplace.'));
+  verifier('Course sans distance ni historique : distance proposée, signalée comme telle', true, (await texte(vide, 'plan-seances')).includes('5 kmFacile. Distance proposée : ta première sortie la remplace.'));
   await vide.click('#fen-plan [data-fermer]'); await vide.click('#seances-contenu .bouton');
   verifier('... jamais remplie d\'office dans la saisie', ['Proposition : 5 km', ''], [await texte(vide, 'course-objectif'), await vide.inputValue('#course-distance')]);
   const refus = (changements) => p.evaluate((x) => { try { verifierEtat(x); return 'accepté'; } catch (err) { return err.message; } }, etat([], { ...PLAN, ...changements }));

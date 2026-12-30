@@ -16,10 +16,10 @@
 | `pesees[]` | `date` (une par jour), `poidsKg` | 1, écran dédié au lot 4 |
 | `aliments[]` (seulement ceux déjà utilisés ou créés) | `id` (`ciqual:<code>`, `off:<code-barres>` ou `saisie:<unique>`), `nom`, `marque`, `unite` (`g` ou `ml`), `pour100` { `kcal`, `protG`, `glucG`, `lipG` } (`null` = inconnu), `mentions` (« traces », « < 0,5 »), `portion`, `code`, `source` { `type` (`ciqual`, `off`, `saisie`), `ref` }, `mesures` (facultatif : poids d'une unité corrigés ou pesés par toi, par exemple { `soupe`: 12 }) | 2 |
 | `journal[]` | `id`, `date`, `repas` (`petit-dejeuner`, `matin`, `dejeuner`, `gouter`, `diner`, `collation`), `alimentId`, `quantite` (toujours en g ou en ml), `saisie` (facultatif : { `nombre`, `unite` } quand la quantité n'est pas saisie en g ou en ml), copie figée de `nom`, `unite`, `kcal`, `protG`, `glucG`, `lipG` | 2 |
-| `seances[]` | `id`, `date`, `type` (`muscu`, `course`, `trail` ou `rando`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou, pour une course, un trail et une randonnée, `course` { `distanceKm`, `deniveleM` (ou `null`) } | 3 |
-| `objectifs[]`, facultatif, triés par date | `id`, `type` (`course`, `trail`, `muscu`, `rando`), `nom`, `debut` (jour de création), `date` (jour J, 104 semaines au plus). Course, trail et randonnée : `distanceKm`, `deniveleM`, `tempsMin` (ou `null`), `jours[]` (0 = lundi), `depart` { `km` par semaine, `longue`, `dplus` (trail : plus gros dénivelé du mois, facultatif) }. Musculation : `exercice`, `chargeKg`, `reps`, `departKg` (maximum estimé au départ) | Objectifs |
+| `seances[]` | `id`, `date`, `type` (`muscu`, `course`, `trail` ou `rando`), `nom` (obligatoire à la saisie ; vide accepté dans une ancienne sauvegarde ou un CSV), `dureeMin`, `met` (`null`, sauf MET fourni par un CSV), puis `intensite` (`classique`, `lourde`, `intense`) et `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` (0 = poids du corps) } }, ou, pour une course, un trail et une randonnée, `course` { `distanceKm`, `deniveleM` (ou `null`), `test` (facultatif : { `distanceKm`, `dureeMin` }, test chronométré à l'intérieur de la sortie) } | 3 |
+| `objectifs[]`, facultatif, triés par date | `id`, `type` (`course`, `trail`, `muscu`, `rando`), `nom`, `debut` (jour de création), `date` (jour J, 104 semaines au plus). Course, trail et randonnée : `distanceKm`, `deniveleM`, `tempsMin` (ou `null`), `jours[]` (0 = lundi), `depart` { `km` par semaine, `longue`, `dplus` (trail : plus gros dénivelé du mois, facultatif), `reference` (facultatif : résultat déclaré { `distanceKm`, `deniveleM`, `dureeMin`, `date` }), `fcMax` (facultatif, bpm) }, `jourLongue` (facultatif : jour choisi pour la sortie longue), `pentePct` (trail, facultatif : pente de la côte d'entraînement, 10 % sinon). Musculation : `exercice`, `chargeKg`, `reps`, `departKg` (maximum estimé au départ) | Objectifs |
 | `programme` (ou `null`) | `texte` (tel que tu l'écris), `modifieLe`. Plan, facultatif dans une ancienne sauvegarde : `debut` (lundi de la semaine 1), `semaines` (10 ; une ancienne durée est convertie à la lecture et le cycle démarre cette semaine-là), `allegee` (décharge en semaine 6), `margeCoursePct` (0, 3, 5 ou 10), `bases` (par exercice ou course : date à partir de laquelle l'historique compte), `references` (par grand exercice : `max` gardé au dernier retour manuel en semaine 1, et `depart`, la ligne du programme à laquelle il correspond) | 3, plan |
-| `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée ; `plan\|<id>` pour une séance créée par un objectif), `note` (consigne, facultatif), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
+| `jours` { date : … }, facultatif | Changements d'une seule date. `sans[]` : séances du programme retirées, écrites `type\|nom` en minuscules. `avec[]` { `id`, `nom`, `type`, `remplace` (séance du programme modifiée, même écriture ; absent pour un ajout), `suit` (séance du programme d'origine, facultatif : elle donne les objectifs d'une séance renommée ou déplacée ; `plan\|<id>` pour une séance créée par un objectif), `note` (consigne, facultatif), `blocs[]` (facultatif : contenu d'une séance de plan déplacée), puis `exercices[]` { `nom`, `series[]` { `reps`, `chargeKg` } absent si l'objectif reste celui du plan } ou `distanceKm`, `deniveleM` (`null` : ceux du plan) } |
 | `mesSeances[]`, facultatif | Séances créées une fois, à placer ensuite. { `id`, `nom`, `type`, puis `exercices[]` { `nom`, `series[]` (départ écrit, facultatif), `depuis` (date de ce départ) }, ou `distanceKm` et `deniveleM` }. Une séance placée un jour en est une copie dans `jours`, où `series` devient `depart` |
 | `calibrages[]` | `id`, `date`, `debut`, `fin`, `poidsPrevuKg`, `poidsObserveKg`, `correctionKcal` (total en vigueur, en kcal par jour), `statut` (`accepte`, `refuse`, `retire`). Une proposition n'est pas enregistrée tant que tu n'as pas décidé | 4 |
 
@@ -235,18 +235,49 @@ Un objectif a une date. Le plan n'est jamais enregistré : il est recalculé à 
 |---|---|---|
 | Unité | km-effort = km + montée ÷ 100. La table des sorties longues et des volumes se lit en km-effort, puis se partage entre distance et montée comme le jour J. Exemple : 25 km et 1 500 m, 40 km-effort, sortie la plus grosse de 18 km et 1 080 m | [ITRA](https://itra.run/About/DiscoverTrailRunning) ; rapport proche de celui des courses de montagne, 1 m monté pour 8 à 10 m à plat ([Scarf, 2007](https://salford-repository.worktribe.com/output/1445738/route-choice-in-mountain-navigation-naismiths-rule-and-the-equivalence-of-distance-and-climb)) |
 | Montée d'une sortie | au plus + 20 % ou + 100 m sur la plus grosse des 30 derniers jours | choix de l'application |
-| Séance intense | côtes de 1 min, puis montées soutenues de 6 min, puis blocs de 10 min en terrain vallonné | côtes : gain sur 5 km en 6 semaines, 20 coureurs ([2013](https://pubmed.ncbi.nlm.nih.gov/23538293/)) ; enchaînement et durées : choix de l'application |
+| Séance intense | côtes de 1 ou 2 min, puis montées au seuil de 6 ou 10 min, puis blocs de 10 ou 15 min en terrain vallonné | côtes : gain sur 5 km en 6 semaines, 20 coureurs ([2013](https://pubmed.ncbi.nlm.nih.gov/23538293/)) ; enchaînement et durées : choix de l'application |
 | Descentes | courues en début et milieu de plan, marchées pendant l'affûtage | qui s'entraîne en descente semble mieux protéger ses muscles : étude exploratoire, 36 coureurs ([2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12846201/)). Dosage : choix de l'application, confiance faible |
 | Temps prévu | meilleure course ou meilleur trail des 12 dernières semaines, en km-effort | aucune correction pour le terrain technique, la chaleur ou l'altitude |
-| Durée d'une sortie longue | km-effort × 1,3 fois l'allure au seuil | choix de l'application |
+| Durée d'une sortie longue | km-effort × milieu de l'allure facile (1,275 fois le seuil) | choix de l'application |
 
-La sortie longue va de préférence au week-end, la séance intense à 2 jours de là, et loin des séances de jambes du programme.
+La sortie longue va au jour choisi, sinon de préférence au week-end ; la séance intense à 2 jours de là, et loin des séances de jambes du programme.
 
 **Musculation.** L'exercice suit le cycle de force. Les étapes se comptent à rebours pour finir sur les charges lourdes. Le maximum monte au rythme demandé par l'objectif, 1 % par semaine au plus, et jamais moins vite que le cycle normal. Les deux dernières semaines gardent les charges et divisent les séries par deux ([Travis, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/)). Le jour J est une montée progressive, plafonnée au maximum prévu.
 
 **Verdict.** « Réaliste », « Ambitieux » ou « Trop court », avec la première date réaliste si elle existe avant 2 ans.
 - Course, trail et randonnée : part de la sortie longue conseillée atteinte par le plan (93 %, 70 %), en km-effort pour le trail, puis temps visé face au temps prévu.
 - Musculation : gain demandé par tranche de 10 semaines (5 %, 10 %). Les programmes étudiés gagnent 2 à 11 % en 6 à 10 semaines.
+
+## Allures et séances détaillées
+
+**Niveau de départ des allures**, dans l'ordre : le meilleur effort validé des 12 dernières semaines (sortie entière ou `test`), ou le résultat déclaré avec l'objectif s'il est meilleur. Un test validé après le résultat déclaré l'efface. Sans aucun effort connu, les séances se décrivent au ressenti, sans chiffre.
+
+| Zone | Allure | Exemple, 10 km en 50 min | Origine |
+|---|---|---|---|
+| Endurance | 1,20 à 1,35 × seuil | 6:05 à 6:50 /km | usage des entraîneurs, confiance moyenne |
+| Objectif | temps visé, au plus 5 % plus vite que le niveau ; sinon temps prévu. Ramené au km-effort s'il y a du dénivelé | 5:00 /km | choix de l'application |
+| Seuil | tenable 60 min (Riegel) | 5:05 /km | usage des entraîneurs |
+| 5 km | temps prévu sur 5 km (Riegel) | 4:45 /km | |
+| VMA | tenable 6 min (Riegel) | 4:20 /km | durée très variable d'une personne à l'autre ([Billat, 1996](https://pubmed.ncbi.nlm.nih.gov/8857705/)) |
+
+- **Côte** : allure × coût(pente) ÷ coût(0), avec coût = 155,4 i⁵ − 30,4 i⁴ − 43,3 i³ + 46,3 i² + 19,5 i + 3,6 ([Minetti, 2002](https://archive-ouverte.unige.ch/unige:10359), 10 coureurs). Soit × 1,30 à 5 %, × 1,66 à 10 %, × 2,06 à 15 %, × 2,50 à 20 %. Coefficients relevés dans une source secondaire et cohérents avec les valeurs mesurées de l'étude. Au-delà de 15 à 20 %, beaucoup marchent.
+- **Pouls**, seulement si le maximum est saisi : endurance 64 à 76 %, seuil 88 à 92 %. Rien pour les répétitions courtes : le cœur réagit trop tard. Pas d'estimation d'après l'âge, à 10 bpm près ([Tanaka, 2001](https://pubmed.ncbi.nlm.nih.gov/11153730/)).
+- Affichage à 5 s près. Les allures ne montent pas avec les semaines : elles changent quand un test ou une meilleure course est validé.
+
+**Blocs.** Une séance est une liste de blocs { `nom`, `zone`, `min` ou `km` ou `reste`, `fois`, `recup` (min), `pause`, `pente`, `monteeKm`, `ecart`, `moyenne`, `passages`, `detail` }. Aucune allure n'y est écrite : elle se calcule à l'affichage. Échauffement 15 min et retour au calme 10 min ; si la séance dépasse la sortie longue, jusqu'à 40 % de répétitions en moins, puis 10 et 5 min.
+
+| Phase du plan | Course | Trail |
+|---|---|---|
+| 1er tiers | n × 1 min à VMA, n × 3 min ou n × 2 min à l'allure 5 km ; côtes si le parcours monte | côtes de 1 min à VMA ou 2 min à l'allure 5 km |
+| 2e tiers | seuil : n × 8 min, n × 5 min ou 2 longs blocs | montées au seuil de 6 ou 10 min |
+| Dernier tiers | allure visée : blocs de 500 m à 5 km selon la distance ; dès 15 km, dernier quart de la sortie longue à cette allure | blocs vallonnés de 10 ou 15 min |
+| Semaine légère | test de 5 km, ou 3 km si la semaine est trop courte | le même |
+| Jour J | départ retenu de 5 s par km, allure, fin libre, temps de passage | allure moyenne, sur plat et en montée |
+
+- Bornes : 12 min à VMA, 15 min à l'allure 5 km, 40 min au seuil, 30 % du temps d'une semaine de charge. Si la distance prévue en demande plus, le surplus allonge l'échauffement.
+- Le format change d'une semaine à l'autre. Les blocs de 8 min viennent de [Seiler, 2013](https://pubmed.ncbi.nlm.nih.gov/21812820/) (cyclistes, 9 par groupe). Le test de 5 km est reproductible à 1 % près ([étude](https://pure.canterbury.ac.uk/en/publications/reproducibility-of-outdoor-5-km-running-time-trial-in-a-competiti-2/)) ; rien trouvé pour 3 km. Le dosage est un usage d'entraîneur ou un choix de l'application, confiance moyenne.
+- **Séances du programme et créées à la main** : blocs déduits du nom (fractionné ou VMA, seuil ou tempo, côtes, test, sinon endurance), répétitions ajustées à la distance. Un nom comme « 10 × 400 » décrit déjà la séance : rien n'est ajouté.
+- **Test** : une séance nommée « Test 5 km » demande le temps du test, à part de la sortie. Il recalcule les allures.
 
 ## Prédictions
 
@@ -263,6 +294,8 @@ La sortie longue va de préférence au week-end, la séance intense à 2 jours d
 | Objectif manqué au rythme actuel, ou moins de 70 % des sorties validées ; dès 3 séances prévues | Verdict « Ambitieux », avec le compte des séances |
 
 Les charges affichées pour les semaines à venir supposent, elles, que chaque semaine est validée : c'est ce qu'il faudra soulever si le plan est suivi. La régularité comme multiplicateur est un choix de l'application, aucune étude trouvée ne le chiffre.
+
+Un résultat déclaré (`reference`) fixe les allures et sert au verdict « Si tu valides tout le plan ». Il n'apparaît jamais comme une performance.
 
 Le niveau déclaré d'un objectif de course (`depart`) lance le plan. Après deux semaines terminées avec au moins une sortie validée, seules les sorties validées comptent.
 

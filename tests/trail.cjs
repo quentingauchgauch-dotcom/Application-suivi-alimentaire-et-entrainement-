@@ -95,8 +95,9 @@ const DIX = sortie('dix', '2026-12-20', 'course', '10 km', 10, null, 50);
   /* ---------- 4. Objectif et plan ---------- */
   (async () => {
     const p = await ouvrir(etat([DIX]));
-    await objectifTrail(p, { 'objectif-km': '25', 'objectif-date': '2027-04-04' });
+    await objectifTrail(p, { 'objectif-km': '25', 'objectif-date': '2027-04-04' }); await p.click('#objectif-but label:nth-child(2)');
     verifier('Trail : distance libre, montée, temps et montée du mois', [false, true, true, true, true], [await p.isVisible('#objectif-distance'), await p.isVisible('#objectif-km'), await p.isVisible('#objectif-denivele'), await p.isVisible('#objectif-h'), await p.isVisible('#objectif-dplus')]);
+    await p.click('#objectif-but label:nth-child(1)');
     await p.click('#objectif-valider');
     verifier('Montée oubliée : refus', 'Le dénivelé est à renseigner.', await texte(p, 'err-objectif-denivele'));
     await p.fill('#objectif-denivele', '-5'); verifier('Montée négative : refus', true, (await texte(p, 'err-objectif-denivele')).includes('négatif'));
@@ -117,7 +118,7 @@ const DIX = sortie('dix', '2026-12-20', 'course', '10 km', 10, null, 50);
     verifier('Semaine 1 : 10,5 km et 300 m, puis 400 et 500 m', [[10.5, 300], [11, 400], [11.5, 500]], longues.slice(0, 3).map((x) => [x.fixe.km, x.fixe.dplus]));
     verifier('Séances : côtes, montées au seuil, terrain vallonné, footing', true, ['Trail en côtes', 'Trail au seuil', 'Trail vallonné', 'Endurance'].every((n) => plan.some((w) => w.seances.some((x) => x.nom === n))));
     verifier('Jour J : 25 km, 1 500 m, le 4 avril', ['2027-04-04', 25, 1500, 'trail'], plan.at(-1).seances.filter((x) => x.jourJ).map((x) => [x.date, x.fixe.km, x.fixe.dplus, x.type])[0]);
-    verifier('Durée annoncée pour la sortie longue', true, longues[0].note.includes('Compte ≈ '));
+    verifier('Durée annoncée pour la sortie longue : 10,5 km et 300 m à 6:27 /km d\'effort', 87.1, await p.evaluate((x) => detailSortie(x, x.fixe).dureeMin, longues[0]), 0.2);
     verifier('Sortie à atteindre affichée', 'Plus grosse sortie validée : 10 km. À atteindre : 18 km · 1 080 m D+.', await texte(p, 'suivi-semaine'));
     await p.click('#fen-suivi [data-fermer]');
     verifier('Accueil : temps du trail avec ceux des courses', [true, true], await texte(p, 'accueil-courses').then((t) => [t.includes('Trail 25 km≈ 4 h 05') || t.includes('Trail 25 km≈ 4 h 06'), t.includes('10 km≈ 50:00')]));
@@ -155,7 +156,7 @@ const DIX = sortie('dix', '2026-12-20', 'course', '10 km', 10, null, 50);
           const recents = faits.filter((x) => x.date < w.lundi && joursEntre(x.date, w.lundi) <= 30), declare = joursEntre(lundiDe(auj), w.lundi) < 30, max = Math.max(3, declare ? o.depart.longue : 0, ...recents.map((x) => x.km)), haut = Math.max(declare ? o.depart.dplus : 0, ...recents.map((x) => x.dplus), 0);
           if (w.genre === 'charge' && w.lundi > auj && w.seances.length < 2) c.seule++;
           for (const x of w.seances) {
-            if (!x.note || /undefined|NaN|null/.test(x.note)) c.note++;
+            if (!(x.note || x.blocs) || /undefined|NaN|null/.test(x.note + JSON.stringify(x.blocs || ''))) c.note++;
             if (!x.jourJ) {
               if (x.fixe.km > max * 1.1 + 0.05 && max > 3) c.km++;
               if ((x.fixe.dplus || 0) > Math.max(haut * 1.2, haut + 100) + 0.01) c.montee++;

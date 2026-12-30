@@ -98,7 +98,7 @@ const etat = (seances = SEMAINE_1, programme = PLAN, autres = {}) => ({ applicat
     await p.fill('#seance-nom', 'Footing du soir'); await p.click('#seance-type label:nth-child(2)'); await p.fill('#seance-distance', '-4'); await valider(p);
     verifier('Course de −4 km : refus', 'La distance doit dépasser 0 km.', await texte(p, 'err-seance-distance'));
     await p.fill('#seance-distance', '6,5'); await valider(p);
-    verifier('Deux séances le même jour', ['Bras et épaules', 'Footing du soir6,5kmFaire aujourd\'huiModifierSupprimer'], [(await noms(p))[0], (await cartes(p))[1]]);
+    verifier('Deux séances le même jour', ['Bras et épaules', 'Footing du soir6,5kmEndurancefacileTu parles sans effort.Au ressenti : aucun effort connu pour calculer tes allures.Faire aujourd\'huiModifierSupprimer'], [(await noms(p))[0], (await cartes(p))[1]]);
     await jour(p, 7); await p.click('#seance-preparer'); await p.selectOption('#seance-modele', { label: 'Force B' });
     verifier('Partir de Force B : exercices et objectifs repris', ['Force B', ['Presse à cuisses'], '100'], [await p.inputValue('#seance-nom'), await p.locator('#seance-exercices strong').allTextContents(), await champ(p, 1, 'charge').getAttribute('placeholder')]);
     await valider(p);

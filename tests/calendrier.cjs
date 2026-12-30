@@ -50,11 +50,11 @@ const etat = (seances = [], programme = PLAN) => ({ application: 'suivi', versio
   await jour(p, 7); verifier('Dimanche : repos', ['Repos'], await cartes(p));
   verifier('Jour à venir : une séance s\'ajoute, sans pouvoir être notée', [true, false], [await p.isVisible('#seance-preparer'), await p.isVisible('#seances-noter')]);
   await jour(p, 6);
-  verifier('Samedi : distance en grand', ['Sortie longueRien de noté la semaine dernière : même objectif.14km · 300 m D+Faire aujourd\'huiModifierSupprimer'], await cartes(p));
+  verifier('Samedi : distance en grand', ['Sortie longueRien de noté la semaine dernière : même objectif.14km · 300 m D+Compte ≈ 1 h 50.Endurance7:20 à 8:15 /kmTu parles sans effort.Faire aujourd\'huiModifierSupprimer'], await cartes(p));
   await p.click('#seances-tete button');
   verifier('Bouton « Aujourd\'hui » : retour', 'Aujourd\'hui', await texte(p, 'seances-tete'));
   await vue(p, 2);
-  verifier('Semaine : les sept jours en liste', ['Lun.28Footing✓8 km · 48:00 · 6:00 /km', 'Mar.29Force ASquat 4 × 8 à 80 kg', 'Mer.30–', 'Jeu.31Force B1 exercice', 'Ven.1–', 'Sam.2Sortie longue14 km · 300 m D+', 'Dim.3Repos'], (await p.locator('.agenda li').allTextContents()).map(court));
+  verifier('Semaine : les sept jours en liste', ['Lun.28Footing✓8 km · 48:00 · 6:00 /km', 'Mar.29Force ASquat 4 × 8 à 80 kg', 'Mer.30–', 'Jeu.31Force B1 exercice', 'Ven.1–', 'Sam.2Sortie longue14 km · 300 m D+ · 7:20 à 8:15 /km', 'Dim.3Repos'], (await p.locator('.agenda li').allTextContents()).map(court));
   if (captures) await p.screenshot({ path: captures + '/80-semaine.png', fullPage: true });
   await p.click('#seances-avant');
   verifier('Semaine passée : fait et non fait', ['Semaine 1/10', 'Lun.21FootingNon faite', 'Mar.22Force A✓1 h · 7 séries · 2 480 kg', 'Jeu.24Force BNon faite', true], [await texte(p, 'seances-semaine'), ...(await p.locator('.agenda li').allTextContents()).map(court).filter((_, i) => [0, 1, 3].includes(i)), await p.isDisabled('#seances-avant')]);
